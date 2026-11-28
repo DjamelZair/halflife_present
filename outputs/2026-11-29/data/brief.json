@@ -1,0 +1,151 @@
+{
+  "date": "2026-11-29",
+  "mode": "mistral",
+  "demo": false,
+  "status": {
+    "demo": false,
+    "counts": {
+      "clinic/PubMed": 58,
+      "clinic/bioRxiv": 7,
+      "clinic/medRxiv": 2,
+      "clinic/ClinicalTrials.gov": 20,
+      "clinic/Lareb": 1,
+      "discovery/EMA": 8,
+      "discovery/FDA": 10,
+      "discovery/PubMed": 19,
+      "discovery/ClinicalTrials.gov": 50
+    },
+    "errors": {
+      "ChEMBL": "ChEMBL failed: 500 Server Error: Internal Server Error for url: https://www.ebi.ac.uk/chembl/api/data/molecule.json?pref_name__iexact=LENIOLISIB&limit=1",
+      "ChEMBL ATC levels": "ChEMBL ATC levels failed: 500 Server Error: Internal Server Error for url: https://www.ebi.ac.uk/chembl/api/data/atc_class/L03AX22.json"
+    },
+    "sources": {
+      "PubMed": 58,
+      "Preprints": 9,
+      "ClinicalTrials.gov": 20,
+      "Lareb": 1,
+      "EMA": 8,
+      "FDA": 10,
+      "PubMed discovery": 21,
+      "Phase 3 results": 50,
+      "EUDA": 0
+    },
+    "zero_streaks": {
+      "ClinicalTrials.gov": 0,
+      "EMA": 0,
+      "EUDA": 26,
+      "FDA": 0,
+      "Lareb": 0,
+      "Phase 3 results": 0,
+      "Preprints": 0,
+      "PubMed": 0,
+      "PubMed discovery": 0
+    }
+  },
+  "cards": [
+    {
+      "title": "Real-World Medication Utilization and Potential Pharmacokinetic Drug-Drug Interaction Liabilities in Patients with Heart Failure and Chronic Kidney Disease.",
+      "what": "Background/Objectives: Patients with heart failure (HF) and chronic kidney disease (CKD) frequently receive complex multidrug regimens, increasing the potential for pharmacokinetic drug-drug interactions (DDIs). Methods: This study used U.S.",
+      "why": "Many commonly used medications have established substrate or inhibitor liabilities involving CYP3A, CYP2D6, and various transporters.",
+      "pkpd_hook": "CYP3A liabilities were identified in 13 of the 25 most frequently used medications in each population.",
+      "source": "PubMed, Pharmaceutics",
+      "url": "https://doi.org/10.3390/pharmaceutics18111462",
+      "peer_reviewed": true,
+      "original_title": "Real-World Medication Utilization and Potential Pharmacokinetic Drug-Drug Interaction Liabilities in Patients with Heart Failure and Chronic Kidney Disease.",
+      "drugs": [
+        "atorvastatin",
+        "furosemide",
+        "metformin",
+        "metoprolol"
+      ],
+      "lane": "clinic",
+      "topic": "Interaction",
+      "headline": "Real-World Medication Utilization and Potential Pharmacokinetic Drug-Drug Interaction Liabilities in Patients with Heart Failure and Chronic Kidney Disease"
+    },
+    {
+      "title": "Population Pharmacokinetic Modeling and Simulation of Quetiapine in Chinese Psychiatric Patients for Individualized Dosing and Missed-Dose Management.",
+      "what": "To develop a population pharmacokinetic (PPK) model for quetiapine using real-world therapeutic drug monitoring (TDM) data from psychiatric patients, evaluate the influence of demographic characteristics, pharmacogenetic factors, and concomitant medications on quetiapine pharmacokinetics, and develop model-informed remedial dosing strategies for missed-dose scenarios. A retrospective PPK analysis was conducted using TDM data from patients receiving quetiapine.",
+      "why": "Model suggests age and concomitant sertraline use influence quetiapine exposure, and remedial dosing strategies improve target attainment following missed doses.",
+      "pkpd_hook": "Estimated apparent clearance (CL/F) and volume of distribution (V/F)",
+      "source": "PubMed, Drug design, development and therapy",
+      "url": "https://doi.org/10.2147/DDDT.S626667",
+      "peer_reviewed": true,
+      "original_title": "Population Pharmacokinetic Modeling and Simulation of Quetiapine in Chinese Psychiatric Patients for Individualized Dosing and Missed-Dose Management.",
+      "drugs": [
+        "quetiapine"
+      ],
+      "lane": "clinic",
+      "topic": "Dosing",
+      "headline": "Population Pharmacokinetic model for Quetiapine in Chinese Psychiatric Patients"
+    },
+    {
+      "title": "Pegcetacoplan Long Term Safety and Efficacy Extension Study",
+      "what": "This is an Open-label, Non-Randomized, Multi-Center Extension Study. Eligible subjects will have previously completed a pegcetacoplan study.",
+      "why": "Extension study for patients who completed previous pegcetacoplan trials.",
+      "pkpd_hook": "",
+      "source": "ClinicalTrials.gov, Phase 3 results",
+      "url": "https://clinicaltrials.gov/study/NCT03531255?tab=results",
+      "peer_reviewed": true,
+      "original_title": "Pegcetacoplan Long Term Safety and Efficacy Extension Study",
+      "drugs": [
+        "pegcetacoplan"
+      ],
+      "lane": "discovery",
+      "topic": "",
+      "headline": "Long-term safety and efficacy extension of pegcetacoplan"
+    }
+  ],
+  "molecule": {
+    "name": "leniolisib",
+    "smiles": "CCC(=O)N1CC[C@@H](C1)NC2=NC=NC3=C2CN(CC3)C4=CC(=C(N=C4)OC)C(F)(F)F",
+    "source": "PubChem",
+    "url": "https://pubchem.ncbi.nlm.nih.gov/compound/57495353",
+    "Formula": "C21H25F3N6O2",
+    "Molecular weight": 450.5,
+    "logP": 2.88,
+    "H bond donors": 1,
+    "H bond acceptors": 7,
+    "TPSA": 83.5,
+    "Rotatable bonds": 5,
+    "Rings": 4,
+    "Rule of five violations": 0,
+    "reason": {
+      "kind": "interaction",
+      "text": "In today's interaction: leniolisib and dronedarone",
+      "url": "#lab?a=leniolisib&b=dronedarone"
+    },
+    "atc": [
+      {
+        "code": "L03AX22",
+        "levels": [],
+        "substance": null
+      }
+    ],
+    "atc_status": "assigned",
+    "atc_source": "EMA",
+    "used_for": {
+      "text": "Leniolisib is a medicine used to treat activated phosphoinositide 3-kinase delta syndrome (APDS) in adults and adolescents from 12 years of age and weighing 45 kg or more.",
+      "source": "EMA summary of one medicine with this substance",
+      "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/joenja"
+    },
+    "mechanisms": [
+      {
+        "text": "Leniolisib inhibits PI3K-delta by blocking the active binding site of PI3K-delta. In cell-free isolated enzyme assays, leniolisib was selective for PI3K-delta over PI3K-alpha (28-fold), PI3K-beta (43-fold), and PI3K-gamma (257-fold), as well as the broader kinome. In cell-based assays, leniolisib reduced pAkt pathway activity and inhibited proliferation and activation of B and T cell subsets.",
+        "source": "FDA label",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=eefbcef8-2130-4654-8f29-b58077e08212"
+      }
+    ]
+  },
+  "pair": {
+    "a": "leniolisib",
+    "b": "dronedarone",
+    "sentences": [
+      "dronedarone is a moderate inhibitor of CYP3A and leniolisib is a moderate sensitive substrate of CYP3A, so leniolisib exposure can be higher."
+    ],
+    "fm": 0.7,
+    "i_over_ki": 5.0,
+    "induction_fold": 1.0,
+    "illustrative_auc_ratio": 2.4,
+    "category": "moderate increase"
+  }
+}
