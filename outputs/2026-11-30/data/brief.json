@@ -1,0 +1,159 @@
+{
+  "date": "2026-11-30",
+  "mode": "mistral",
+  "demo": false,
+  "status": {
+    "demo": false,
+    "counts": {
+      "clinic/PubMed": 34,
+      "clinic/Lareb": 1,
+      "discovery/EMA": 8,
+      "discovery/FDA": 10,
+      "discovery/PubMed": 10,
+      "discovery/ClinicalTrials.gov": 45
+    },
+    "errors": {},
+    "sources": {
+      "PubMed": 34,
+      "Preprints": 0,
+      "ClinicalTrials.gov": 0,
+      "Lareb": 1,
+      "EMA": 8,
+      "FDA": 10,
+      "PubMed discovery": 11,
+      "Phase 3 results": 45,
+      "EUDA": 0
+    },
+    "zero_streaks": {
+      "ClinicalTrials.gov": 1,
+      "EMA": 0,
+      "EUDA": 27,
+      "FDA": 0,
+      "Lareb": 0,
+      "Phase 3 results": 0,
+      "Preprints": 1,
+      "PubMed": 0,
+      "PubMed discovery": 0
+    }
+  },
+  "cards": [
+    {
+      "title": "Pharmaceutical interventions in Spanish intensive care units: Results from the National Multicenter FARMACRITIC registry.",
+      "what": "To describe and analyze pharmaceutical interventions recorded in a national multicentre cohort of critically ill patients, with the aim of characterizing the clinical pharmacist's activity in intensive care units (ICUs). Prospective, observational, multicentre study conducted in 37 Spanish adult ICUs.",
+      "why": "Most interventions were proactive, addressing dose optimization, pharmacokinetic monitoring, medication reconciliation, and nutritional support.",
+      "pkpd_hook": "Dose optimization and pharmacokinetic monitoring were common interventions.",
+      "source": "PubMed, Farmacia hospitalaria : organo oficial de expresion cientifica de la Sociedad Espanola de Farmacia Hospitalaria",
+      "url": "https://doi.org/10.1016/j.farma.2026.10.017",
+      "peer_reviewed": true,
+      "original_title": "Pharmaceutical interventions in Spanish intensive care units: Results from the National Multicenter FARMACRITIC registry.",
+      "drugs": [],
+      "lane": "clinic",
+      "topic": "Clinic",
+      "headline": "Pharmaceutical interventions in Spanish ICUs: characterizing clinical pharmacist's activity"
+    },
+    {
+      "title": "Linezolid Use, Platelet Dynamics, and Bleeding Risk in Critically Ill Patients with Advanced Chronic Liver Disease.",
+      "what": "Linezolid is frequently used in critically ill patients against multidrug-resistant Gram-positive pathogens. In advanced chronic liver disease (ACLD), impaired hepatic clearance may aggravate thrombocytopenia and bleeding, yet data on linezolid in this population remain limited.",
+      "why": "Linezolid was associated with a more pronounced platelet decline and more frequent severe thrombocytopenia, but no increase in bleeding events.",
+      "pkpd_hook": "No independent association of linezolid with thrombocytopenia or bleeding events found.",
+      "source": "PubMed, Journal of thrombosis and haemostasis : JTH",
+      "url": "https://doi.org/10.1016/j.jtha.2026.11.013",
+      "peer_reviewed": true,
+      "original_title": "Linezolid Use, Platelet Dynamics, and Bleeding Risk in Critically Ill Patients with Advanced Chronic Liver Disease.",
+      "drugs": [],
+      "lane": "clinic",
+      "topic": "Clinic",
+      "headline": "Linezolid and Platelet Dynamics in Critically Ill Patients with Advanced Liver Disease"
+    },
+    {
+      "title": "EMANATE: A Study of Setmelanotide in Patients With Specific Gene Variants in the MC4R Pathway",
+      "what": "The protocol describes a randomized, double-blind, placebo-controlled trial with independent sub-studies of setmelanotide in participants with obesity and at least one of the specific gene variants in the Melanocortin-4 Receptor pathway:\n\n* Pro-opiomelanocortin (POMC) or proprotein convertase subtilisin/kexin type 1 (PCSK1; Sub-study 035a)\n* Leptin receptor (LEPR; Sub-study 035b)\n* Nuclear receptor coactivator 1 (NCOA1; steroid receptor coactivator 1 \\[SCR1\\]; Sub-study 035c)\n* Steroid receptor coactivator-1 homology 2 B adapter protein 1 (SH2B1; Sub-study 035d)\n\nThe objectives and endpoints are identical for these sub-studies.",
+      "why": "This trial investigates the effect of setmelanotide on obesity in patients carrying specific gene variants in the Melanocortin-4 Receptor pathway.",
+      "pkpd_hook": "The study focuses on participants with POMC, PCSK1, LEPR, NCOA1, and SH2B1 gene variants.",
+      "source": "ClinicalTrials.gov, Phase 3 results",
+      "url": "https://clinicaltrials.gov/study/NCT05093634?tab=results",
+      "peer_reviewed": true,
+      "original_title": "EMANATE: A Study of Setmelanotide in Patients With Specific Gene Variants in the MC4R Pathway",
+      "drugs": [
+        "setmelanotide"
+      ],
+      "lane": "discovery",
+      "topic": "",
+      "headline": "Study of Setmelanotide in Patients with MC4R Pathway Gene Variants"
+    }
+  ],
+  "molecule": {
+    "name": "setmelanotide",
+    "smiles": "C[C@@H]1C(=O)N[C@H](C(=O)N[C@@H](C(=O)N[C@H](C(=O)N[C@H](C(=O)N[C@@H](CSSC[C@@H](C(=O)N1)NC(=O)[C@H](CCCN=C(N)N)NC(=O)C)C(=O)N)CC2=CNC3=CC=CC=C32)CCCN=C(N)N)CC4=CC=CC=C4)CC5=CN=CN5",
+    "source": "PubChem",
+    "url": "https://pubchem.ncbi.nlm.nih.gov/compound/11993702",
+    "Formula": "C49H68N18O9S2",
+    "Molecular weight": 1117.3,
+    "logP": -3.18,
+    "H bond donors": 15,
+    "H bond acceptors": 14,
+    "TPSA": 449.2,
+    "Rotatable bonds": 18,
+    "Rings": 5,
+    "Rule of five violations": 3,
+    "reason": {
+      "kind": "discovery",
+      "text": "From today's Discovery card",
+      "url": "https://clinicaltrials.gov/study/NCT05093634?tab=results"
+    },
+    "atc": [
+      {
+        "code": "A08AA12",
+        "levels": [
+          {
+            "level": 1,
+            "code": "A",
+            "name": "Alimentary tract and metabolism"
+          },
+          {
+            "level": 2,
+            "code": "A08",
+            "name": "Antiobesity preparations, excl. diet products"
+          },
+          {
+            "level": 3,
+            "code": "A08A",
+            "name": "Antiobesity preparations, excl. diet products"
+          },
+          {
+            "level": 4,
+            "code": "A08AA",
+            "name": "Centrally acting antiobesity products"
+          }
+        ],
+        "substance": "setmelanotide"
+      }
+    ],
+    "atc_status": "assigned",
+    "atc_source": "ChEMBL",
+    "used_for": {
+      "text": "Setmelanotide is a medicine used to treat obesity and help control hunger caused by certain conditions that affect how the brain controls feelings of hunger. It is used: in adults and children aged 4 years and older with acquired hypothalamic obesity (aHO), a condition that occurs when the hypothalamus (a part of the brain) does not work properly, either following an injury or because of an underlying disease; in adults and children aged 2 years and older who have pro-opiomelanocortin (POMC) deficiency, proprotein convertase subtilisin/kexin type 1 (PCSK1) deficiency, or leptin receptor (LEPR) deficiency; these genetic conditions result from changes (mutations) in both copies of the genes responsible for making POMC, PCSK1 or LEPR; in adults and children aged 2 years and older with a genetic condition called Bardet Biedl syndrome (BBS).",
+      "source": "EMA summary of one medicine with this substance",
+      "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/imcivree"
+    },
+    "mechanisms": [
+      {
+        "text": "Melanocortin receptor 4 agonist",
+        "source": "ChEMBL",
+        "url": "https://www.ebi.ac.uk/chembl/explore/compound/CHEMBL3301624"
+      }
+    ]
+  },
+  "pair": {
+    "a": "propafenone",
+    "b": "lorcaserin",
+    "sentences": [
+      "lorcaserin is a moderate inhibitor of CYP2D6 and propafenone is a moderate sensitive substrate of CYP2D6, so propafenone exposure can be higher."
+    ],
+    "fm": 0.7,
+    "i_over_ki": 5.0,
+    "induction_fold": 1.0,
+    "illustrative_auc_ratio": 2.4,
+    "category": "moderate increase"
+  }
+}
