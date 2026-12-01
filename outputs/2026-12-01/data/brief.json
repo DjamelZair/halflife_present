@@ -1,0 +1,166 @@
+{
+  "date": "2026-12-01",
+  "mode": "mistral",
+  "demo": false,
+  "status": {
+    "demo": false,
+    "counts": {
+      "clinic/PubMed": 38,
+      "clinic/bioRxiv": 8,
+      "clinic/medRxiv": 1,
+      "clinic/ClinicalTrials.gov": 20,
+      "clinic/Lareb": 2,
+      "discovery/EMA": 8,
+      "discovery/FDA": 4,
+      "discovery/PubMed": 7,
+      "discovery/ClinicalTrials.gov": 45
+    },
+    "errors": {},
+    "sources": {
+      "PubMed": 38,
+      "Preprints": 10,
+      "ClinicalTrials.gov": 20,
+      "Lareb": 2,
+      "EMA": 8,
+      "FDA": 4,
+      "PubMed discovery": 8,
+      "Phase 3 results": 45,
+      "EUDA": 0
+    },
+    "zero_streaks": {
+      "ClinicalTrials.gov": 0,
+      "EMA": 0,
+      "EUDA": 28,
+      "FDA": 0,
+      "Lareb": 0,
+      "Phase 3 results": 0,
+      "Preprints": 0,
+      "PubMed": 0,
+      "PubMed discovery": 0
+    }
+  },
+  "cards": [
+    {
+      "title": "Investigating in vivo pharmacokinetic cross-talk between venetoclax and metformin employing a customized UHPLC-MS/MS approach: Insights into potential mechanisms.",
+      "what": "Chemoresistance is a major challenge in the treatment of Acute myeloid leukemia (AML) patients, highlighting the need for effective as well as less toxic therapeutic strategies. Venetoclax (VTX) in combination with Metformin (MTF) is reported to have a synergistic effect in enhancing the anti-leukemic efficacy.",
+      "why": "Study finds significant differences in pharmacokinetic profiles of Venetoclax and Metformin after co-administration.",
+      "pkpd_hook": "Significant alterations observed in AUC0-72, AUC0-∞, Cmax, Tmax, t½, and Kel.",
+      "source": "PubMed, Journal of pharmaceutical and biomedical analysis",
+      "url": "https://doi.org/10.1016/j.jpba.2026.117812",
+      "peer_reviewed": true,
+      "original_title": "Investigating in vivo pharmacokinetic cross-talk between venetoclax and metformin employing a customized UHPLC-MS/MS approach: Insights into potential mechanisms.",
+      "drugs": [
+        "metformin"
+      ],
+      "lane": "clinic",
+      "topic": "PK",
+      "headline": "Investigating venetoclax and Metformin interaction in AML patients"
+    },
+    {
+      "title": "Aangepaste doseringen tijdens de zwangerschap voor ceftazidim, piperacilline-tazocabactam, fluoxetine, escitalopram en venlafaxine",
+      "what": "Bij sommige medicijnen is het nodig om tijdens de zwangerschap de dosering aan te passen. Dit is ook het geval bij de antibiotica ceftazidim en piperacilline-tazocabactam, en bij d...",
+      "why": "",
+      "pkpd_hook": "Unknown (dosage adjustment required)",
+      "source": "Lareb, Pharmacovigilance signal (Dutch)",
+      "url": "https://www.lareb.nl/news/aangepaste-doseringen-tijdens-de-zwangerschap-voor-ceftazidim-piperacilline-tazocabactam-fluoxetine-escitalopram-en-venlafaxine/",
+      "peer_reviewed": true,
+      "original_title": "Aangepaste doseringen tijdens de zwangerschap voor ceftazidim, piperacilline-tazocabactam, fluoxetine, escitalopram en venlafaxine",
+      "drugs": [
+        "fluoxetine"
+      ],
+      "lane": "clinic",
+      "topic": "Signal",
+      "headline": "Aangepaste doseringen tijdens de zwangerschap voor ceftazidim, piperacilline-tazocabactam, fluoxetine"
+    },
+    {
+      "title": "Bezuclastinib approved by the FDA",
+      "what": "",
+      "why": "",
+      "pkpd_hook": "",
+      "source": "FDA, Novel drug approval",
+      "url": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=221283",
+      "peer_reviewed": true,
+      "original_title": "Bezuclastinib approved by the FDA",
+      "drugs": [
+        "bezuclastinib"
+      ],
+      "lane": "discovery",
+      "topic": "",
+      "headline": "Bezuclastinib approved by the FDA"
+    }
+  ],
+  "molecule": {
+    "name": "simvastatin",
+    "smiles": "CCC(C)(C)C(=O)O[C@H]1C[C@H](C=C2[C@H]1[C@H]([C@H](C=C2)C)CC[C@@H]3C[C@H](CC(=O)O3)O)C",
+    "source": "PubChem",
+    "url": "https://pubchem.ncbi.nlm.nih.gov/compound/54454",
+    "Formula": "C25H38O5",
+    "Molecular weight": 418.6,
+    "logP": 4.59,
+    "H bond donors": 1,
+    "H bond acceptors": 5,
+    "TPSA": 72.8,
+    "Rotatable bonds": 6,
+    "Rings": 3,
+    "Rule of five violations": 0,
+    "reason": {
+      "kind": "interaction",
+      "text": "In today's interaction: simvastatin and isavuconazole",
+      "url": "#lab?a=simvastatin&b=isavuconazole"
+    },
+    "atc": [
+      {
+        "code": "C10AA01",
+        "levels": [
+          {
+            "level": 1,
+            "code": "C",
+            "name": "Cardiovascular system"
+          },
+          {
+            "level": 2,
+            "code": "C10",
+            "name": "Lipid modifying agents"
+          },
+          {
+            "level": 3,
+            "code": "C10A",
+            "name": "Lipid modifying agents, plain"
+          },
+          {
+            "level": 4,
+            "code": "C10AA",
+            "name": "HMG CoA reductase inhibitors"
+          }
+        ],
+        "substance": "simvastatin"
+      }
+    ],
+    "atc_status": "assigned",
+    "atc_source": "ChEMBL",
+    "used_for": {
+      "text": "Simvastatin tablets USP are indicated: To reduce the risk of total mortality by reducing risk of coronary heart disease death, non-fatal myocardial infarction and stroke, and the need for coronary and non-coronary revascularization procedures in adults with established coronary heart disease, cerebrovascular disease, peripheral vascular disease, and/or diabetes, who are at high risk of coronary heart disease events. As an adjunct to diet to reduce low-density lipoprotein cholesterol (LDL-C): In adults with primary hyperlipidemia. In adults and pediatric patients aged 10 years and older with heterozygous familial hypercholesterolemia (HeFH).",
+      "source": "FDA label",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f71f71db-e0dd-6609-e053-6294a90a4450"
+    },
+    "mechanisms": [
+      {
+        "text": "HMG-CoA reductase inhibitor",
+        "source": "ChEMBL",
+        "url": "https://www.ebi.ac.uk/chembl/explore/compound/CHEMBL1064"
+      }
+    ]
+  },
+  "pair": {
+    "a": "simvastatin",
+    "b": "isavuconazole",
+    "sentences": [
+      "isavuconazole is a moderate inhibitor of CYP3A and simvastatin is a sensitive substrate of CYP3A, so simvastatin exposure can be higher."
+    ],
+    "fm": 0.9,
+    "i_over_ki": 5.0,
+    "induction_fold": 1.0,
+    "illustrative_auc_ratio": 4.0,
+    "category": "moderate increase"
+  }
+}
