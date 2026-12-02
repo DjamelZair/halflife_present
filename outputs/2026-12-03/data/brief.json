@@ -1,0 +1,164 @@
+{
+  "date": "2026-12-03",
+  "mode": "mistral",
+  "demo": false,
+  "status": {
+    "demo": false,
+    "counts": {
+      "clinic/PubMed": 55,
+      "clinic/bioRxiv": 18,
+      "clinic/medRxiv": 1,
+      "clinic/ClinicalTrials.gov": 20,
+      "clinic/Lareb": 2,
+      "discovery/EMA": 8,
+      "discovery/FDA": 2,
+      "discovery/PubMed": 18,
+      "discovery/ClinicalTrials.gov": 50
+    },
+    "errors": {},
+    "sources": {
+      "PubMed": 55,
+      "Preprints": 20,
+      "ClinicalTrials.gov": 20,
+      "Lareb": 2,
+      "EMA": 8,
+      "FDA": 2,
+      "PubMed discovery": 18,
+      "Phase 3 results": 50,
+      "EUDA": 0
+    },
+    "zero_streaks": {
+      "ClinicalTrials.gov": 0,
+      "EMA": 0,
+      "EUDA": 29,
+      "FDA": 0,
+      "Lareb": 0,
+      "Phase 3 results": 0,
+      "Preprints": 0,
+      "PubMed": 0,
+      "PubMed discovery": 0
+    }
+  },
+  "cards": [
+    {
+      "title": "Focused Review: Clinically Relevant Interactions Between Direct Oral Anticoagulants (DOACs) and Systemically Administered Azole Antifungals.",
+      "what": "Direct oral anticoagulants (DOACs) are widely used for prevention and treatment of thrombotic events. Their metabolism is largely catalysed by cytochrome P450 enzymes, especially CYP3A4, and mediated through P-glycoprotein (P-gp) transport, making them susceptible to DDIs.",
+      "why": "Potential increased plasma concentration of DOACs may lead to bleeding complications with concomitant treatment.",
+      "pkpd_hook": "AUC exposure varied substantially across specific DOAC-azole pairs, with ketoconazole having the largest effect.",
+      "source": "PubMed, Basic & clinical pharmacology & toxicology",
+      "url": "https://doi.org/10.1111/bcpt.70351",
+      "peer_reviewed": true,
+      "original_title": "Focused Review: Clinically Relevant Interactions Between Direct Oral Anticoagulants (DOACs) and Systemically Administered Azole Antifungals.",
+      "drugs": [
+        "ketoconazole"
+      ],
+      "lane": "clinic",
+      "topic": "Interaction",
+      "headline": "Interactions Between Direct Oral Anticoagulants (DOACs) and Azole Antifungals"
+    },
+    {
+      "title": "Integrated Population Pharmacokinetic-Pharmacodynamic-Efficacy Analysis of Enavogliflozin: Linking Exposure, Glucosuria and HbA1c Reduction in Type 2 Diabetes Mellitus.",
+      "what": "Enavogliflozin is a selective sodium-glucose cotransporter 2 inhibitor approved for the treatment of Type 2 diabetes mellitus (T2DM). We aimed to quantitatively characterize its exposure-response relationship for glucosuria and glycaemic control, and to provide model-informed evidence on the impact of renal function and interethnic variability.",
+      "why": "The study quantifies the relationship between enavogliflozin exposure, glucosuria, and glycaemic control in T2DM patients.",
+      "pkpd_hook": "Predicted median changes in urinary glucose excretion (∆UGE24h) and HbA1c at Week 24 are provided.",
+      "source": "PubMed, Diabetes, obesity & metabolism",
+      "url": "https://doi.org/10.1111/dom.71605",
+      "peer_reviewed": true,
+      "original_title": "Integrated Population Pharmacokinetic-Pharmacodynamic-Efficacy Analysis of Enavogliflozin: Linking Exposure, Glucosuria and HbA1c Reduction in Type 2 Diabetes Mellitus.",
+      "drugs": [],
+      "lane": "clinic",
+      "topic": "PK",
+      "headline": "Enavogliflozin exposure-response relationship in Type 2 Diabetes Mellitus"
+    },
+    {
+      "title": "Gefurulimab-gaks approved by the FDA",
+      "what": "",
+      "why": "",
+      "pkpd_hook": "",
+      "source": "FDA, Novel drug approval",
+      "url": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=761488",
+      "peer_reviewed": true,
+      "original_title": "Gefurulimab-gaks approved by the FDA",
+      "drugs": [
+        "gefurulimab-gaks"
+      ],
+      "lane": "discovery",
+      "topic": "",
+      "headline": "Gefurulimab-gaks approved by the FDA"
+    }
+  ],
+  "molecule": {
+    "name": "imatinib",
+    "smiles": "CC1=C(C=C(C=C1)NC(=O)C2=CC=C(C=C2)CN3CCN(CC3)C)NC4=NC=CC(=N4)C5=CN=CC=C5",
+    "source": "PubChem",
+    "url": "https://pubchem.ncbi.nlm.nih.gov/compound/5291",
+    "Formula": "C29H31N7O",
+    "Molecular weight": 493.6,
+    "logP": 4.59,
+    "H bond donors": 2,
+    "H bond acceptors": 7,
+    "TPSA": 86.3,
+    "Rotatable bonds": 7,
+    "Rings": 5,
+    "Rule of five violations": 0,
+    "reason": {
+      "kind": "interaction",
+      "text": "In today's interaction: isavuconazole and imatinib",
+      "url": "#lab?a=isavuconazole&b=imatinib"
+    },
+    "atc": [
+      {
+        "code": "L01EA01",
+        "levels": [
+          {
+            "level": 1,
+            "code": "L",
+            "name": "Antineoplastic and immunomodulating agents"
+          },
+          {
+            "level": 2,
+            "code": "L01",
+            "name": "Antineoplastic agents"
+          },
+          {
+            "level": 3,
+            "code": "L01E",
+            "name": "Protein kinase inhibitors"
+          },
+          {
+            "level": 4,
+            "code": "L01EA",
+            "name": "BCR-ABL tyrosine kinase inhibitors"
+          }
+        ],
+        "substance": "imatinib"
+      }
+    ],
+    "atc_status": "assigned",
+    "atc_source": "ChEMBL",
+    "used_for": {
+      "text": "Imatinib is an anticancer medicine. It is used to treat the following diseases: chronic myeloid leukaemia (CML), a cancer of the white blood cells in which granulocytes (a type of white blood cell) start growing out of control. Imatinib is used when the patients are ‘Philadelphia chromosome positive’ (Ph+). This means that some of their genes have re-arranged themselves to form a special chromosome called the Philadelphia chromosome. Imatinib is used in adults and children who have been newly diagnosed with Ph+ CML and who are not eligible for a bone marrow transplant. It is also used in adults and children in the ‘chronic phase’ of the disease if it is not responding to interferon alpha (another anticancer medicine), and in more advanced phases of the disease (‘accelerated phase’ and ‘blast crisis’); Ph+ acute lymphoblastic leukaemia (ALL), a type of cancer in which lymphocytes (another type of white blood cell) multiply too quickly. Imatinib is used in combination with other anticancer medicines in adults and children who have been newly diagnosed with Ph+ ALL. It is also used alone to treat adults with Ph+ ALL that has returned following previous treatment, or is not responding to other medicines; myelodysplastic or myeloproliferative diseases (MD/MPD), a group of diseases in which the body produces large numbers of abnormal blood cells. Imatinib is used to treat adults with MD/MPD who have re-arrangements of the gene for platelet-derived growth factor receptor (PDGFR); advanced hypereosinophilic syndrome (HES) or chronic eosinophilic leukaemia (CEL), diseases in which eosinophils (another type of white blood cell) start growing out of control. Imatinib is used to treat adults with HES or CEL who have a specific re-arrangement of two genes called FIP1L1 and PDGFR?; gastrointestinal stromal tumours (GIST), a type of cancer (sarcoma) of the stomach and bowel, when there is uncontrolled growth of cells in the supporting tissues of these organs. Imatinib is used to treat adults with GIST that cannot be removed with surgery or have spread to other parts of the body, and adults who are at risk of GIST coming back after surgical removal; dermatofibrosarcoma protuberans (DFSP), a type of cancer (sarcoma) in which cells in the tissue beneath the skin divide uncontrollably. Imatinib is used to treat adults with DFSP that cannot be removed with surgery, and in adults who are not eligible for surgery when the cancer has returned after treatment or has spread to other parts of the body.",
+      "source": "EMA summary of one medicine with this substance",
+      "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/glivec"
+    },
+    "mechanisms": [
+      {
+        "text": "Imatinib is a protein-tyrosine kinase inhibitor that inhibits the BCR-ABL tyrosine kinase, the constitutive abnormal tyrosine kinase created by the Philadelphia chromosome abnormality in CML. Imatinib inhibits proliferation and induces apoptosis in BCR-ABL positive cell lines as well as fresh leukemic cells from Philadelphia chromosome positive chronic myeloid leukemia. Imatinib inhibits colony formation in assays using ex vivo peripheral blood and bone marrow samples from CML patients.",
+        "source": "FDA label",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9131b2ce-752d-3a30-e053-2a95a90adaab"
+      }
+    ]
+  },
+  "pair": {
+    "a": "isavuconazole",
+    "b": "imatinib",
+    "sentences": [
+      "imatinib is a moderate inhibitor of CYP3A and isavuconazole is a sensitive substrate of CYP3A, so isavuconazole exposure can be higher."
+    ],
+    "fm": 0.9,
+    "i_over_ki": 5.0,
+    "induction_fold": 1.0,
+    "illustrative_auc_ratio": 4.0,
+    "category": "moderate increase"
+  }
+}
