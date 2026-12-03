@@ -1,0 +1,165 @@
+{
+  "date": "2026-12-04",
+  "mode": "mistral",
+  "demo": false,
+  "status": {
+    "demo": false,
+    "counts": {
+      "clinic/PubMed": 56,
+      "clinic/bioRxiv": 16,
+      "clinic/ClinicalTrials.gov": 20,
+      "clinic/Lareb": 2,
+      "discovery/EMA": 8,
+      "discovery/FDA": 1,
+      "discovery/PubMed": 20,
+      "discovery/ClinicalTrials.gov": 50
+    },
+    "errors": {
+      "ChEMBL": "ChEMBL failed: 500 Server Error: Internal Server Error for url: https://www.ebi.ac.uk/chembl/api/data/molecule.json?pref_name__iexact=EPLERENONE&limit=1"
+    },
+    "sources": {
+      "PubMed": 56,
+      "Preprints": 16,
+      "ClinicalTrials.gov": 20,
+      "Lareb": 2,
+      "EMA": 8,
+      "FDA": 1,
+      "PubMed discovery": 21,
+      "Phase 3 results": 50,
+      "EUDA": 0
+    },
+    "zero_streaks": {
+      "ClinicalTrials.gov": 0,
+      "EMA": 0,
+      "EUDA": 30,
+      "FDA": 0,
+      "Lareb": 0,
+      "Phase 3 results": 0,
+      "Preprints": 0,
+      "PubMed": 0,
+      "PubMed discovery": 0
+    }
+  },
+  "cards": [
+    {
+      "title": "Drug dosing during pediatric continuous kidney replacement therapy: what the intensivist needs to know.",
+      "what": "Medication dosing during continuous renal replacement therapy (CRRT) in children is complicated by developmental pharmacology, critical illness, residual kidney function, and a dynamic extracorporeal prescription. This review provides a practical framework for understanding how patient-, drug-, and CRRT-specific factors influence pharmacokinetics and pharmacodynamics and how these principles can be applied to individualized medication dosing.",
+      "why": "CRRT alters drug distribution and clearance in children, increasing risks of underexposure and toxicity.",
+      "pkpd_hook": "Drug removal is determined by intravascular availability, protein binding, volume of distribution, membrane permeability, and the delivered CRRT prescription.",
+      "source": "PubMed, European journal of pediatrics",
+      "url": "https://doi.org/10.1007/s00431-026-07590-2",
+      "peer_reviewed": true,
+      "original_title": "Drug dosing during pediatric continuous kidney replacement therapy: what the intensivist needs to know.",
+      "drugs": [],
+      "lane": "clinic",
+      "topic": "Dosing",
+      "headline": "Pediatric CRRT drug dosing: a guide for intensivists"
+    },
+    {
+      "title": "The return of islatravir: lessons learned and new directions for NRTTI-based combination treatments for HIV.",
+      "what": "Islatravir, a first-in-class nucleoside reverse transcriptase translocation inhibitor (NRTTI), initially demonstrated potent antiviral activity and favorable pharmacokinetics. However its clinical development was halted due to dose-dependent decreases in CD4+ T-cell and total lymphocyte counts.",
+      "why": "Lower dose islatravir maintains antiviral efficacy while addressing prior immunological safety concerns.",
+      "pkpd_hook": "Long intracellular half-life and low interaction potential",
+      "source": "PubMed, Expert opinion on pharmacotherapy",
+      "url": "https://doi.org/10.1080/14656566.2026.2773832",
+      "peer_reviewed": true,
+      "original_title": "The return of islatravir: lessons learned and new directions for NRTTI-based combination treatments for HIV.",
+      "drugs": [],
+      "lane": "clinic",
+      "topic": "Clinic",
+      "headline": "Revisiting islatravir: lessons learned and new directions"
+    },
+    {
+      "title": "Phase III Trial to Investigate Efficacy and Safety of Vilobelimab in Ulcerative Pyoderma Gangrenosum",
+      "what": "A randomized, double-blind, placebo-controlled, multicenter, adaptive phase III trial to investigate efficacy and safety of vilobelimab in the treatment of ulcerative pyoderma gangrenosum",
+      "why": "This trial investigates the efficacy and safety of vilobelimab in treating ulcerative pyoderma gangrenosum.",
+      "pkpd_hook": "No pharmacokinetic or pharmacodynamic points mentioned.",
+      "source": "ClinicalTrials.gov, Phase 3 results",
+      "url": "https://clinicaltrials.gov/study/NCT05964413?tab=results",
+      "peer_reviewed": true,
+      "original_title": "Phase III Trial to Investigate Efficacy and Safety of Vilobelimab in Ulcerative Pyoderma Gangrenosum",
+      "drugs": [
+        "vilobelimab"
+      ],
+      "lane": "discovery",
+      "topic": "",
+      "headline": "Phase III Trial for Vilobelimab in Ulcerative Pyoderma Gangrenosum"
+    }
+  ],
+  "molecule": {
+    "name": "eplerenone",
+    "smiles": "C[C@]12CCC(=O)C=C1C[C@H]([C@@H]3[C@]24[C@H](O4)C[C@]5([C@H]3CC[C@@]56CCC(=O)O6)C)C(=O)OC",
+    "source": "PubChem",
+    "url": "https://pubchem.ncbi.nlm.nih.gov/compound/443872",
+    "Formula": "C24H30O6",
+    "Molecular weight": 414.5,
+    "logP": 3.12,
+    "H bond donors": 0,
+    "H bond acceptors": 6,
+    "TPSA": 82.2,
+    "Rotatable bonds": 1,
+    "Rings": 6,
+    "Rule of five violations": 0,
+    "reason": {
+      "kind": "interaction",
+      "text": "In today's interaction: eplerenone and ivosidenib",
+      "url": "#lab?a=eplerenone&b=ivosidenib"
+    },
+    "atc": [
+      {
+        "code": "C03DA04",
+        "levels": [
+          {
+            "level": 1,
+            "code": "C",
+            "name": "CARDIOVASCULAR SYSTEM"
+          },
+          {
+            "level": 2,
+            "code": "C03",
+            "name": "DIURETICS"
+          },
+          {
+            "level": 3,
+            "code": "C03D",
+            "name": "ALDOSTERONE ANTAGONISTS AND OTHER POTASSIUM-SPARING AGENTS"
+          },
+          {
+            "level": 4,
+            "code": "C03DA",
+            "name": "Aldosterone antagonists"
+          }
+        ],
+        "substance": "eplerenone",
+        "url": "https://atcddd.fhi.no/atc_ddd_index/?code=C03DA04"
+      }
+    ],
+    "atc_status": "assigned",
+    "atc_source": "WHO Collaborating Centre for Drug Statistics Methodology",
+    "used_for": {
+      "text": "Eplerenone Tablets are an aldosterone antagonist indicated for: The treatment of hypertension, to lower blood pressure. Lowering blood pressure reduces the risk of fatal and nonfatal cardiovascular events, primarily strokes and myocardial infarctions. 1.2 Hypertension Eplerenone Tablets are indicated for the treatment of hypertension, to lower blood pressure. Lowering blood pressure reduces the risk of fatal and nonfatal cardiovascular (CV) events, primarily strokes and MI.",
+      "source": "FDA label",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3a3047f2-0155-4a07-955f-839a312cf879"
+    },
+    "mechanisms": [
+      {
+        "text": "Eplerenone binds to the mineralocorticoid receptor and blocks the binding of aldosterone, a component of the renin-angiotensin-aldosterone-system (RAAS). Aldosterone synthesis, which occurs primarily in the adrenal gland, is modulated by multiple factors, including angiotensin II and non-RAAS mediators such as adrenocorticotropic hormone (ACTH) and potassium. Aldosterone binds to mineralocorticoid receptors in both epithelial (e.g., kidney) and nonepithelial (e.g., heart, blood vessels, and brain) tissues and increases blood pressure through induction of sodium reabsorption and possibly other mechanisms.",
+        "source": "FDA label",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3a3047f2-0155-4a07-955f-839a312cf879"
+      }
+    ],
+    "atc_url": "https://atcddd.fhi.no/atc_ddd_index/?code=C03DA04"
+  },
+  "pair": {
+    "a": "eplerenone",
+    "b": "ivosidenib",
+    "sentences": [
+      "ivosidenib is a strong inducer of CYP3A and eplerenone is a sensitive substrate of CYP3A, so eplerenone exposure can be lower."
+    ],
+    "fm": 0.9,
+    "i_over_ki": 0.0,
+    "induction_fold": 10.0,
+    "illustrative_auc_ratio": 0.11,
+    "category": "strong decrease"
+  }
+}
