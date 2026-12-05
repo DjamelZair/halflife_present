@@ -1,0 +1,166 @@
+{
+  "date": "2026-12-05",
+  "mode": "mistral",
+  "demo": false,
+  "status": {
+    "demo": false,
+    "counts": {
+      "clinic/PubMed": 57,
+      "clinic/bioRxiv": 4,
+      "clinic/medRxiv": 2,
+      "clinic/ClinicalTrials.gov": 20,
+      "clinic/Lareb": 2,
+      "discovery/EMA": 8,
+      "discovery/FDA": 10,
+      "discovery/PubMed": 20,
+      "discovery/ClinicalTrials.gov": 46
+    },
+    "errors": {},
+    "sources": {
+      "PubMed": 57,
+      "Preprints": 6,
+      "ClinicalTrials.gov": 20,
+      "Lareb": 2,
+      "EMA": 8,
+      "FDA": 10,
+      "PubMed discovery": 21,
+      "Phase 3 results": 46,
+      "EUDA": 0
+    },
+    "zero_streaks": {
+      "ClinicalTrials.gov": 0,
+      "EMA": 0,
+      "EUDA": 31,
+      "FDA": 0,
+      "Lareb": 0,
+      "Phase 3 results": 0,
+      "Preprints": 0,
+      "PubMed": 0,
+      "PubMed discovery": 0
+    }
+  },
+  "cards": [
+    {
+      "title": "Effect of clarithromycin on the pharmacokinetics of BIA 28-6156, an allosteric activator of beta-glucocerebrosidase, and the influence of BIA 28-6156 on the pharmacokinetics of midazolam and dabigatran etexilate: a phase I, open-label, fixed-sequence cross-over drug-drug interaction study in healthy participants.",
+      "what": "BIA 28-6156 is an allosteric activator of the beta-glucocerebrosidase enzyme that was investigated to treat people with Parkinson's with pathogenic variants in the GBA1 gene. Non-clinical data suggest that CYP3A4 is the major metabolizing enzyme of BIA 28-6156, which in turn may act as both an inducer and inhibitor of CYP3A4 and inhibit P-glycoprotein (P-gp)-mediated drug transport.",
+      "why": "Co-administration with clarithromycin, a strong CYP3A4 inhibitor, leads to increased exposure of BIA 28-6156.",
+      "pkpd_hook": "Exposure of BIA 28-6156 increases by 76% (AUC0-t) and 14% (Cmax)",
+      "source": "PubMed, Frontiers in pharmacology",
+      "url": "https://doi.org/10.3389/fphar.2026.2007917",
+      "peer_reviewed": true,
+      "original_title": "Effect of clarithromycin on the pharmacokinetics of BIA 28-6156, an allosteric activator of beta-glucocerebrosidase, and the influence of BIA 28-6156 on the pharmacokinetics of midazolam and dabigatran etexilate: a phase I, open-label, fixed-sequence cross-over drug-drug interaction study in healthy participants.",
+      "drugs": [
+        "clarithromycin",
+        "dabigatran etexilate",
+        "midazolam"
+      ],
+      "lane": "clinic",
+      "topic": "Interaction",
+      "headline": "Clarithromycin increases BIA 28-6156 exposure"
+    },
+    {
+      "title": "Next-generation antifungal therapeutics: emerging drug targets, precision strategies, and novel treatment modalities.",
+      "what": "Invasive fungal infections (IFIs) remain a major global health threat, particularly among immunocompromised patients. Current antifungals that target ergosterol biosynthesis, cell-wall assembly, and nucleic-acid synthesis are increasingly constrained by toxicity, drug-drug interactions, suboptimal pharmacokinetics, narrow spectra, and rising resistance.",
+      "why": "Review highlights emerging drug targets, precision approaches, and novel treatment modalities beyond conventional antifungals.",
+      "pkpd_hook": "Discusses drug-delivery innovations like liposomal carriers, nanoparticles, and AI-assisted design for optimized formulations.",
+      "source": "PubMed, Frontiers in cellular and infection microbiology",
+      "url": "https://doi.org/10.3389/fcimb.2026.2000007",
+      "peer_reviewed": true,
+      "original_title": "Next-generation antifungal therapeutics: emerging drug targets, precision strategies, and novel treatment modalities.",
+      "drugs": [],
+      "lane": "clinic",
+      "topic": "Interaction",
+      "headline": "Next-generation antifungal strategies for immunocompromised patients"
+    },
+    {
+      "title": "Study of Bepirovirsen in Nucleos(t)Ide Analogue-treated Participants With Chronic Hepatitis B (B-Well 2)",
+      "what": "This study is intended to confirm the efficacy, safety, pharmacokinetic (PK) profile, and the durability of hepatitis B virus surface antigen (HBsAg) suppression observed with bepirovirsen for 24 weeks (with loading doses) as compared to the placebo arm. This study will have 4 stages: a) Double-blind treatment (bepirovirsen or placebo) for 24 weeks.",
+      "why": "This study aims to confirm the efficacy and safety of bepirovirsen compared to placebo over 24 weeks, with different stages including drug treatment, cessation, and follow-up.",
+      "pkpd_hook": "The study will investigate the pharmacokinetic profile of bepirovirsen during the double-blind treatment stage.",
+      "source": "ClinicalTrials.gov, Phase 3 results",
+      "url": "https://clinicaltrials.gov/study/NCT05630820?tab=results",
+      "peer_reviewed": true,
+      "original_title": "Study of Bepirovirsen in Nucleos(t)Ide Analogue-treated Participants With Chronic Hepatitis B (B-Well 2)",
+      "drugs": [
+        "bepirovirsen"
+      ],
+      "lane": "discovery",
+      "topic": "",
+      "headline": "Bepirovirsen efficacy study in Chronic Hepatitis B patients"
+    }
+  ],
+  "molecule": {
+    "name": "clarithromycin",
+    "smiles": "CC[C@@H]1[C@@]([C@@H]([C@H](C(=O)[C@@H](C[C@@]([C@@H]([C@H]([C@@H]([C@H](C(=O)O1)C)O[C@H]2C[C@@]([C@H]([C@@H](O2)C)O)(C)OC)C)O[C@H]3[C@@H]([C@H](C[C@H](O3)C)N(C)C)O)(C)OC)C)C)O)(C)O",
+    "source": "PubChem",
+    "url": "https://pubchem.ncbi.nlm.nih.gov/compound/84029",
+    "Formula": "C38H69NO13",
+    "Molecular weight": 748.0,
+    "logP": 2.44,
+    "H bond donors": 4,
+    "H bond acceptors": 14,
+    "TPSA": 182.9,
+    "Rotatable bonds": 8,
+    "Rings": 3,
+    "Rule of five violations": 2,
+    "reason": {
+      "kind": "interaction",
+      "text": "In today's interaction: clarithromycin and dabigatran etexilate",
+      "url": "#lab?a=clarithromycin&b=dabigatran%20etexilate"
+    },
+    "atc": [
+      {
+        "code": "J01FA09",
+        "levels": [
+          {
+            "level": 1,
+            "code": "J",
+            "name": "Antiinfectives for systemic use"
+          },
+          {
+            "level": 2,
+            "code": "J01",
+            "name": "Antibacterials for systemic use"
+          },
+          {
+            "level": 3,
+            "code": "J01F",
+            "name": "Macrolides, lincosamides and streptogramins"
+          },
+          {
+            "level": 4,
+            "code": "J01FA",
+            "name": "Macrolides"
+          }
+        ],
+        "substance": "clarithromycin"
+      }
+    ],
+    "atc_status": "assigned",
+    "atc_source": "ChEMBL",
+    "used_for": {
+      "text": "Clarithromycin extended-release tablets is a macrolide antimicrobial indicated for mild to moderate infections caused by designated, susceptible bacteria in the following: Acute Bacterial Exacerbation of Chronic Bronchitis in Adults Acute Maxillary Sinusitis Community-Acquired Pneumonia Limitations of Use Clarithromycin extended-release tablets are indicated only for acute bacterial exacerbation of chronic bronchitis, acute maxillary sinusitis, and community-acquired pneumonia in adults. To reduce the development of drug-resistant bacteria and maintain the effectiveness of clarithromycin extended-release tablets and other antibacterial drugs, clarithromycin extended-release tablets should be used only to treat or prevent infections that are proven or strongly suspected to be caused by bacteria. 1.1 Acute Bacterial Exacerbation of Chronic Bronchitis Clarithromycin extended-release tablets are indicated in adults for the treatment of mild to moderate infections caused by susceptible isolates due to Haemophilus influenzae, Haemophilus parainfluenzae, Moraxella catarrhalis, or Streptococcus pneumoniae. 1.2 Acute Maxillary Sinusitis Clarithromycin extended-release tablets (in adults) are indicated for the treatment of mild to moderate infections caused by susceptible isolates due to Haemophilus influenzae, Moraxella catarrhalis, or Streptococcus pneumoniae. 1.3 Community-Acquired Pneumonia Clarithromycin extended-release tablets are indicated for the treatment of mild to moderate infections caused by susceptible isolates due to: Haemophilus influenzae (in adults) Haemophilus parainfluenzae (in adults) Moraxella catarrhalis (in adults) Mycoplasma pneumoniae, Streptococcus pneumoniae, Chlamydophila pneumoniae (in adults) 1.9 Limitations of Use Clarithromycin extended-release tablets are indicated only for acute maxillary sinusitis, acute bacterial exacerbation of chronic bronchitis, and community-acquired pneumonia in adults. The efficacy and safety of clarithromycin extended-release tablets in treating other infections for which clarithromycin immediate release tablets and clarithromycin granules are approved have not been established.",
+      "source": "FDA label",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1d328f5d-73c1-4df7-a3df-71d0e0221181"
+    },
+    "mechanisms": [
+      {
+        "text": "Bacterial 70S ribosome inhibitor",
+        "source": "ChEMBL",
+        "url": "https://www.ebi.ac.uk/chembl/explore/compound/CHEMBL1741"
+      }
+    ]
+  },
+  "pair": {
+    "a": "clarithromycin",
+    "b": "dabigatran etexilate",
+    "sentences": [
+      "clarithromycin is an inhibitor of P-gp and dabigatran etexilate is a substrate of P-gp, so dabigatran etexilate exposure can be higher."
+    ],
+    "fm": null,
+    "i_over_ki": null,
+    "induction_fold": null,
+    "illustrative_auc_ratio": null,
+    "category": null
+  }
+}
