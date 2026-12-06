@@ -1,0 +1,244 @@
+{
+  "date": "2026-12-06",
+  "mode": "mistral",
+  "demo": false,
+  "status": {
+    "demo": false,
+    "counts": {
+      "clinic/PubMed": 52,
+      "clinic/bioRxiv": 2,
+      "clinic/medRxiv": 1,
+      "clinic/ClinicalTrials.gov": 20,
+      "clinic/Lareb": 2,
+      "discovery/EMA": 8,
+      "discovery/FDA": 10,
+      "discovery/PubMed": 9,
+      "discovery/ClinicalTrials.gov": 44
+    },
+    "errors": {},
+    "sources": {
+      "PubMed": 52,
+      "Preprints": 3,
+      "ClinicalTrials.gov": 20,
+      "Lareb": 2,
+      "EMA": 8,
+      "FDA": 10,
+      "PubMed discovery": 9,
+      "Phase 3 results": 44,
+      "EUDA": 0
+    },
+    "zero_streaks": {
+      "ClinicalTrials.gov": 0,
+      "EMA": 0,
+      "EUDA": 32,
+      "FDA": 0,
+      "Lareb": 0,
+      "Phase 3 results": 0,
+      "Preprints": 0,
+      "PubMed": 0,
+      "PubMed discovery": 0
+    }
+  },
+  "cards": [
+    {
+      "title": "A Clinically Significant Interaction Between Cannabis, Clonazepam, and Methadone: A Case Report.",
+      "what": "Cannabis use is becoming increasingly common among patients receiving palliative care, through both prescribed and non-prescribed sources. The principal active constituents of cannabis are cannabidiol (CBD) and delta-9-tetrahydrocannabinol (THC), both of which may exhibit CNS depressant effects.",
+      "why": "Cannabinoids enhance CNS depressant effects and inhibit metabolism of methadone and clonazepam",
+      "pkpd_hook": "Inhibition of CYP3A4, CYP2B6, and CYP2C19 pathways increases drug exposure",
+      "source": "PubMed, Cureus",
+      "url": "https://doi.org/10.7759/cureus.119072",
+      "peer_reviewed": true,
+      "original_title": "A Clinically Significant Interaction Between Cannabis, Clonazepam, and Methadone: A Case Report.",
+      "drugs": [],
+      "lane": "clinic",
+      "topic": "Clinic",
+      "headline": "Potential life-threatening Interaction Between Cannabis, Methadone, and Clonazepam"
+    },
+    {
+      "title": "Potential drug-drug interaction between tacrolimus and clofazimine: A case report of Mycobacterium abscessus pulmonary disease after lung transplantation with concomitant itraconazole therapy.",
+      "what": "After lung transplantation, the management of drug-drug interactions-immunosuppressants and antimicrobials included-is a major concern. Mycobacterial pulmonary infection is an infectious complication of lung transplantation.",
+      "why": "Co-administration of clofazimus increases tacrolimus, itraconazole, and hydroxy-itraconazole concentrations.",
+      "pkpd_hook": "CYP3A4-inhibitory effect of clofazimine",
+      "source": "PubMed, Journal of infection and chemotherapy : official journal of the Japan Society of Chemotherapy",
+      "url": "https://doi.org/10.1016/j.jiac.2026.103140",
+      "peer_reviewed": true,
+      "original_title": "Potential drug-drug interaction between tacrolimus and clofazimine: A case report of Mycobacterium abscessus pulmonary disease after lung transplantation with concomitant itraconazole therapy.",
+      "drugs": [
+        "itraconazole"
+      ],
+      "lane": "clinic",
+      "topic": "Interaction",
+      "headline": "Tacrolimus and clofazimine interaction in lung transplant patient"
+    },
+    {
+      "title": "A Study to Evaluate the Efficacy and Safety of Obinutuzumab in Participants With Systemic Lupus Erythematosus",
+      "what": "This parallel-group, double-blind, placebo-controlled study will evaluate the efficacy and safety of obinutuzumab versus placebo in participants with active, autoantibody-positive systemic lupus erythematosus (SLE) who are treated with standard-of-care therapy.",
+      "why": "This study compares obinutuzumab to a placebo for efficacy and safety in SLE patients on standard-of-care therapy.",
+      "pkpd_hook": "",
+      "source": "ClinicalTrials.gov, Phase 3 results",
+      "url": "https://clinicaltrials.gov/study/NCT04963296?tab=results",
+      "peer_reviewed": true,
+      "original_title": "A Study to Evaluate the Efficacy and Safety of Obinutuzumab in Participants With Systemic Lupus Erythematosus",
+      "drugs": [
+        "obinutuzumab",
+        "diphenhydramine hydrochloride",
+        "methylprednisolone"
+      ],
+      "lane": "discovery",
+      "topic": "",
+      "headline": "Evaluating Obinutuzumab Efficacy and Safety in SLE patients"
+    }
+  ],
+  "molecule": {
+    "name": "methylprednisolone",
+    "smiles": "C[C@H]1C[C@H]2[C@@H]3CC[C@@]([C@]3(C[C@@H]([C@@H]2[C@@]4(C1=CC(=O)C=C4)C)O)C)(C(=O)CO)O",
+    "source": "PubChem",
+    "url": "https://pubchem.ncbi.nlm.nih.gov/compound/6741",
+    "Formula": "C22H30O5",
+    "Molecular weight": 374.5,
+    "logP": 1.8,
+    "H bond donors": 3,
+    "H bond acceptors": 5,
+    "TPSA": 94.8,
+    "Rotatable bonds": 2,
+    "Rings": 4,
+    "Rule of five violations": 0,
+    "reason": {
+      "kind": "discovery",
+      "text": "From today's Discovery card",
+      "url": "https://clinicaltrials.gov/study/NCT04963296?tab=results"
+    },
+    "atc": [
+      {
+        "code": "H02BX01",
+        "levels": [
+          {
+            "level": 1,
+            "code": "H",
+            "name": "Systemic hormonal preparations, excl. sex hormones and insulins"
+          },
+          {
+            "level": 2,
+            "code": "H02",
+            "name": "Corticosteroids for systemic use"
+          },
+          {
+            "level": 3,
+            "code": "H02B",
+            "name": "Corticosteroids for systemic use, combinations"
+          },
+          {
+            "level": 4,
+            "code": "H02BX",
+            "name": "Corticosteroids for systemic use, combinations"
+          }
+        ],
+        "substance": "methylprednisolone, combinations"
+      },
+      {
+        "code": "D07AA01",
+        "levels": [
+          {
+            "level": 1,
+            "code": "D",
+            "name": "Dermatologicals"
+          },
+          {
+            "level": 2,
+            "code": "D07",
+            "name": "Corticosteroids, dermatological preparations"
+          },
+          {
+            "level": 3,
+            "code": "D07A",
+            "name": "Corticosteroids, plain"
+          },
+          {
+            "level": 4,
+            "code": "D07AA",
+            "name": "Corticosteroids, weak (group I)"
+          }
+        ],
+        "substance": "methylprednisolone"
+      },
+      {
+        "code": "D10AA02",
+        "levels": [
+          {
+            "level": 1,
+            "code": "D",
+            "name": "Dermatologicals"
+          },
+          {
+            "level": 2,
+            "code": "D10",
+            "name": "Anti-acne preparations"
+          },
+          {
+            "level": 3,
+            "code": "D10A",
+            "name": "Anti-acne preparations for topical use"
+          },
+          {
+            "level": 4,
+            "code": "D10AA",
+            "name": "Corticosteroids, combinations for treatment of acne"
+          }
+        ],
+        "substance": "methylprednisolone"
+      },
+      {
+        "code": "H02AB04",
+        "levels": [
+          {
+            "level": 1,
+            "code": "H",
+            "name": "Systemic hormonal preparations, excl. sex hormones and insulins"
+          },
+          {
+            "level": 2,
+            "code": "H02",
+            "name": "Corticosteroids for systemic use"
+          },
+          {
+            "level": 3,
+            "code": "H02A",
+            "name": "Corticosteroids for systemic use, plain"
+          },
+          {
+            "level": 4,
+            "code": "H02AB",
+            "name": "Glucocorticoids"
+          }
+        ],
+        "substance": "methylprednisolone"
+      }
+    ],
+    "atc_status": "assigned",
+    "atc_source": "ChEMBL",
+    "used_for": {
+      "text": "Methylprednisolone tablets are indicated in the following conditions: 1.Endocrine Disorders Primary or secondary adrenocortical insufficiency (hydrocortisone or cortisone is the first choice; synthetic analogs may be used in conjunction with mineralocorticoids where applicable; in infancy mineralocorticoid supplementation is of particular importance). Congenital adrenal hyperplasia Nonsuppurative thyroiditis Hypercalcemia associated with cancer 2.Rheumatic Disorders As adjunctive therapy for short-term administration (to tide the patient over an acute episode or exacerbation) in: Rheumatoid arthritis, including juvenile rheumatoid arthritis (selected cases may require low-dose maintenance therapy) Ankylosing spondylitis Acute and subacute bursitis Synovitis of osteoarthritis Acute nonspecific tenosynovitis Post-traumatic osteoarthritis Psoriatic arthritis Epicondylitis Acute gouty arthritis 3.Collagen Diseases During an exacerbation or as maintenance therapy in selected cases of: Systemic lupus erythematosus Systemic dermatomyositis (polymyositis) Acute rheumatic carditis 4.Dermatologic Diseases Bullous dermatitis herpetiformis Severe erythema multiforme (Stevens-Johnson syndrome) Severe seborrheic dermatitis Exfoliative dermatitis Mycosis fungoides Pemphigus Severe psoriasis 5.Allergic States Control of severe or incapacitating allergic conditions intractable to adequate trials of conventional treatment: Seasonal or perennial allergic rhinitis Drug hypersensitivity reactions Serum sickness Contact dermatitis Bronchial asthma Atopic dermatitis 6.Ophthalmic Diseases Severe acute and chronic allergic and inflammatory processes involving the eye and its adnexa such as: Allergic corneal marginal ulcers Herpes zoster ophthalmicus Anterior segment inflammation Diffuse posterior uveitis and choroiditis Sympathetic ophthalmia Keratitis Optic neuritis Allergic conjunctivitis Chorioretinitis Iritis and iridocyclitis 7.Respiratory Diseases Symptomatic sarcoidosis Berylliosis Loeffler's syndrome not manageable by other means Fulminating or disseminated pulmonary tuberculosis when used concurrently with appropriate antituberculous chemotherapy Aspiration pneumonitis 8.Hematologic Disorders Idiopathic thrombocytopenic purpura in adults Secondary thrombocytopenia in adults Acquired (autoimmune) hemolytic anemia Erythroblastopenia (RBC anemia) Congenital (erythroid) hypoplastic anemia 9.Neoplastic Diseases For palliative management of: Leukemias and lymphomas in adults Acute leukemia of childhood 10.Edematous States To induce a diuresis or remission of proteinuria in the nephrotic syndrome, without uremia, of the idiopathic type or that due to lupus erythematosus. 11.Gastrointestinal Diseases To tide the patient over a critical period of the disease in: Ulcerative colitis Regional enteritis 12.Nervous System Acute exacerbations of multiple sclerosis 13.Miscellaneous Tuberculous meningitis with subarachnoid block or impending block when used concurrently with appropriate antituberculous chemotherapy. Trichinosis with neurologic or myocardial involvement.",
+      "source": "FDA label",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=04a12e4b-32ba-4cf5-9451-23340e83f759"
+    },
+    "mechanisms": [
+      {
+        "text": "Glucocorticoid receptor agonist",
+        "source": "ChEMBL",
+        "url": "https://www.ebi.ac.uk/chembl/explore/compound/CHEMBL650"
+      }
+    ]
+  },
+  "pair": {
+    "a": "repaglinide",
+    "b": "selpercatinib",
+    "sentences": [
+      "selpercatinib is a moderate inhibitor of CYP2C8 and repaglinide is a sensitive substrate of CYP2C8, so repaglinide exposure can be higher."
+    ],
+    "fm": 0.9,
+    "i_over_ki": 5.0,
+    "induction_fold": 1.0,
+    "illustrative_auc_ratio": 4.0,
+    "category": "moderate increase"
+  }
+}
