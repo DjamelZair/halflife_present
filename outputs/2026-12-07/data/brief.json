@@ -1,0 +1,165 @@
+{
+  "date": "2026-12-07",
+  "mode": "mistral",
+  "demo": false,
+  "status": {
+    "demo": false,
+    "counts": {
+      "clinic/PubMed": 48,
+      "clinic/Lareb": 2,
+      "discovery/EMA": 8,
+      "discovery/FDA": 5,
+      "discovery/PubMed": 8,
+      "discovery/ClinicalTrials.gov": 43
+    },
+    "errors": {
+      "Preprints": "HTTPSConnectionPool(host='api.biorxiv.org', port=443): Read timed out. (read timeout=30)"
+    },
+    "sources": {
+      "PubMed": 48,
+      "ClinicalTrials.gov": 0,
+      "Lareb": 2,
+      "EMA": 8,
+      "FDA": 5,
+      "PubMed discovery": 9,
+      "Phase 3 results": 43,
+      "EUDA": 0
+    },
+    "zero_streaks": {
+      "ClinicalTrials.gov": 1,
+      "EMA": 0,
+      "EUDA": 33,
+      "FDA": 0,
+      "Lareb": 0,
+      "Phase 3 results": 0,
+      "Preprints": 1,
+      "PubMed": 0,
+      "PubMed discovery": 0
+    }
+  },
+  "cards": [
+    {
+      "title": "Molding the Future of Antifungal Therapy: Q&A on Olorofim.",
+      "what": "Current antifungal therapies are limited by increasing resistance from target mutations and the spread of intrinsically resistant organisms, poor tolerability, drug-drug interactions, and inadequate exposures due to pharmacokinetic variability. Olorofim has a novel fungicidal mechanism against a range of important, difficult-to-treat fungi.",
+      "why": "Olorofim demonstrates good tolerability and a simple pharmacokinetic profile in a phase 2b study.",
+      "pkpd_hook": "Cleared primarily by CYP3A4, olorofim can be dosed with strong CYP3A4 inhibitors and inducers with a predictable dose change.",
+      "source": "PubMed, The Journal of infectious diseases",
+      "url": "https://doi.org/10.1093/infdis/jiag457",
+      "peer_reviewed": true,
+      "original_title": "Molding the Future of Antifungal Therapy: Q&A on Olorofim.",
+      "drugs": [],
+      "lane": "clinic",
+      "topic": "Interaction",
+      "headline": "New Antifungal Therapy: Olorofim offers promise"
+    },
+    {
+      "title": "Evaluation of Bexicaserin as a Precipitant of Drug-Drug Interactions Using a Cocktail of Cytochrome P450 1A2, UDP-Glucuronosyltransferase Enzyme, and Transporter Probes.",
+      "what": "The new molecular entity, bexicaserin, is currently in Phase 3 clinical development for the treatment of seizures associated with developmental and epileptic encephalopathies (DEEs). Polypharmacy is routine in patients with DEEs, making drug-drug interactions (DDIs) a common concern.",
+      "why": "This study evaluates Bexicaserin's potential to cause drug-drug interactions with various probes.",
+      "pkpd_hook": "Caffeine's AUC increased, furosemide's Cmax decreased by about 30%, and weak inhibition of CYP1A2 was observed.",
+      "source": "PubMed, European journal of drug metabolism and pharmacokinetics",
+      "url": "https://doi.org/10.1007/s13318-026-01057-3",
+      "peer_reviewed": true,
+      "original_title": "Evaluation of Bexicaserin as a Precipitant of Drug-Drug Interactions Using a Cocktail of Cytochrome P450 1A2, UDP-Glucuronosyltransferase Enzyme, and Transporter Probes.",
+      "drugs": [
+        "caffeine",
+        "furosemide",
+        "metformin",
+        "rosuvastatin"
+      ],
+      "lane": "clinic",
+      "topic": "Interaction",
+      "headline": "Bexicaserin's impact on Drug-Drug Interactions assessed"
+    },
+    {
+      "title": "Cemdisiran sodium approved by the FDA",
+      "what": "",
+      "why": "",
+      "pkpd_hook": "",
+      "source": "FDA, Novel drug approval",
+      "url": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=221251",
+      "peer_reviewed": true,
+      "original_title": "Cemdisiran sodium approved by the FDA",
+      "drugs": [
+        "cemdisiran sodium"
+      ],
+      "lane": "discovery",
+      "topic": "",
+      "headline": "Cemdisiran sodium approved by the FDA"
+    }
+  ],
+  "molecule": {
+    "name": "nisoldipine",
+    "smiles": "CC1=C(C(C(=C(N1)C)C(=O)OCC(C)C)C2=CC=CC=C2[N+](=O)[O-])C(=O)OC",
+    "source": "PubChem",
+    "url": "https://pubchem.ncbi.nlm.nih.gov/compound/4499",
+    "Formula": "C20H24N2O6",
+    "Molecular weight": 388.4,
+    "logP": 3.2,
+    "H bond donors": 1,
+    "H bond acceptors": 7,
+    "TPSA": 107.8,
+    "Rotatable bonds": 6,
+    "Rings": 2,
+    "Rule of five violations": 0,
+    "reason": {
+      "kind": "interaction",
+      "text": "In today's interaction: nisoldipine and repotrectinib",
+      "url": "#lab?a=nisoldipine&b=repotrectinib"
+    },
+    "atc": [
+      {
+        "code": "C08CA07",
+        "levels": [
+          {
+            "level": 1,
+            "code": "C",
+            "name": "Cardiovascular system"
+          },
+          {
+            "level": 2,
+            "code": "C08",
+            "name": "Calcium channel blockers"
+          },
+          {
+            "level": 3,
+            "code": "C08C",
+            "name": "Selective calcium channel blockers with mainly vascular effects"
+          },
+          {
+            "level": 4,
+            "code": "C08CA",
+            "name": "Dihydropyridine derivatives"
+          }
+        ],
+        "substance": "nisoldipine"
+      }
+    ],
+    "atc_status": "assigned",
+    "atc_source": "ChEMBL",
+    "used_for": {
+      "text": "Nisoldipine extended-release tablets are indicated for the treatment of hypertension. It may be used alone or in combination with other antihypertensive agents.",
+      "source": "FDA label",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a52b773a-44f9-442f-a4be-39f79a558bd2"
+    },
+    "mechanisms": [
+      {
+        "text": "Voltage-gated L-type calcium channel blocker",
+        "source": "ChEMBL",
+        "url": "https://www.ebi.ac.uk/chembl/explore/compound/CHEMBL1726"
+      }
+    ]
+  },
+  "pair": {
+    "a": "nisoldipine",
+    "b": "repotrectinib",
+    "sentences": [
+      "repotrectinib is a moderate inducer of CYP3A and nisoldipine is a sensitive substrate of CYP3A, so nisoldipine exposure can be lower."
+    ],
+    "fm": 0.9,
+    "i_over_ki": 0.0,
+    "induction_fold": 3.0,
+    "illustrative_auc_ratio": 0.36,
+    "category": "moderate decrease"
+  }
+}

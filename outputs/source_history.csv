@@ -287,3 +287,12 @@ date,source,items,failed
 2026-12-06,Preprints,3,False
 2026-12-06,PubMed,52,False
 2026-12-06,PubMed discovery,9,False
+2026-12-07,ClinicalTrials.gov,0,False
+2026-12-07,EMA,8,False
+2026-12-07,EUDA,0,False
+2026-12-07,FDA,5,False
+2026-12-07,Lareb,2,False
+2026-12-07,Phase 3 results,43,False
+2026-12-07,Preprints,0,True
+2026-12-07,PubMed,48,False
+2026-12-07,PubMed discovery,9,False
