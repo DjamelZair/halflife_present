@@ -1,0 +1,168 @@
+{
+  "date": "2026-12-08",
+  "mode": "mistral",
+  "demo": false,
+  "status": {
+    "demo": false,
+    "counts": {
+      "clinic/PubMed": 35,
+      "clinic/bioRxiv": 7,
+      "clinic/medRxiv": 1,
+      "clinic/ClinicalTrials.gov": 20,
+      "clinic/Lareb": 2,
+      "discovery/EMA": 9,
+      "discovery/FDA": 2,
+      "discovery/PubMed": 3,
+      "discovery/ClinicalTrials.gov": 44
+    },
+    "errors": {
+      "FDA novel approvals": "FDA novel approvals failed: 401 Client Error: Unauthorized for url: https://www.fda.gov/drugs/novel-drug-approvals-fda/novel-drug-approvals-2026"
+    },
+    "sources": {
+      "PubMed": 35,
+      "Preprints": 9,
+      "ClinicalTrials.gov": 20,
+      "Lareb": 2,
+      "EMA": 9,
+      "FDA": 2,
+      "PubMed discovery": 4,
+      "Phase 3 results": 44,
+      "EUDA": 0
+    },
+    "zero_streaks": {
+      "ClinicalTrials.gov": 0,
+      "EMA": 0,
+      "EUDA": 34,
+      "FDA": 0,
+      "Lareb": 0,
+      "Phase 3 results": 0,
+      "Preprints": 0,
+      "PubMed": 0,
+      "PubMed discovery": 0
+    }
+  },
+  "cards": [
+    {
+      "title": "Bridging the Age Gap: Optimizing High-Dose Methotrexate Dosing for the Treatment of Infant and Pediatric Acute Lymphoblastic Leukemia Using Physiology-Based Pharmacokinetic Modeling.",
+      "what": "Infants (< 1 year) treated for acute lymphoblastic leukemia receive 5 g/m2 of methotrexate intravenously over 24 hours, reduced to two-thirds or three-quarters depending on age. We developed a physiology-based pharmacokinetic model for methotrexate in infants, children, and adults.",
+      "why": "Model predicts efficacy and toxicity endpoints for different age groups, suggesting improved dosing regimens.",
+      "pkpd_hook": "Model incorporates intracellular retention, kidney model, and metabolism to 7-hydroxy-methotrexate.",
+      "source": "PubMed, CPT: pharmacometrics & systems pharmacology",
+      "url": "https://doi.org/10.1002/psp4.70383",
+      "peer_reviewed": true,
+      "original_title": "Bridging the Age Gap: Optimizing High-Dose Methotrexate Dosing for the Treatment of Infant and Pediatric Acute Lymphoblastic Leukemia Using Physiology-Based Pharmacokinetic Modeling.",
+      "drugs": [
+        "methotrexate"
+      ],
+      "lane": "clinic",
+      "topic": "Dosing",
+      "headline": "Bridging the Age Gap: Optimizing High-Dose Methotrexate Dosing for the Treatment of Infant and Pediatric"
+    },
+    {
+      "title": "PBPK/PD modeling of transporter-mediated rosuvastatin disposition under inflammation and hepatic impairment.",
+      "what": "To mechanistically assess the impact of inflammation-driven downregulation of hepatic uptake transporters OATP1B1 and OATP1B3 on systemic exposure, intrahepatic drug concentrations, and pharmacodynamic (PD) response of rosuvastatin using physiologically based pharmacokinetic/pharmacodynamic (PBPK/PD) modeling. A previously developed PBPK model describing hepatic uptake via OATP1B1/1B3 and efflux via BCRP was used, with inflammation incorporated as a 40% reduction in hepatic transporter activity.",
+      "why": "Inflammation increases plasma rosuvastatin exposure, while hepatic exposure remains relatively preserved.",
+      "pkpd_hook": "Simulated PD responses demonstrate dose-dependent changes in mevalonic acid exposure.",
+      "source": "PubMed, European journal of clinical pharmacology",
+      "url": "https://doi.org/10.1007/s00228-026-04233-1",
+      "peer_reviewed": true,
+      "original_title": "PBPK/PD modeling of transporter-mediated rosuvastatin disposition under inflammation and hepatic impairment.",
+      "drugs": [
+        "rosuvastatin"
+      ],
+      "lane": "clinic",
+      "topic": "PK",
+      "headline": "PBPK/PD modeling of transporter-mediated rosuvastatin disposition under inflammation and hepatic impairment"
+    },
+    {
+      "title": "Gefurulimab authorised in the EU for adult patients with generalised myasthemia gravis (gMG)",
+      "what": "Treatment of adult patients with generalised myasthemia gravis (gMG)",
+      "why": "",
+      "pkpd_hook": "No specific pharmacokinetic or pharmacodynamic points mentioned",
+      "source": "EMA, EU authorisation",
+      "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/klygefa",
+      "peer_reviewed": true,
+      "original_title": "Gefurulimab authorised in the EU for adult patients with generalised myasthemia gravis (gMG)",
+      "drugs": [
+        "gefurulimab"
+      ],
+      "lane": "discovery",
+      "topic": "",
+      "headline": "Gefurulimab authorised in the EU for adult patients"
+    }
+  ],
+  "molecule": {
+    "name": "rosuvastatin",
+    "smiles": "CC(C)C1=NC(=NC(=C1/C=C/[C@H](C[C@H](CC(=O)O)O)O)C2=CC=C(C=C2)F)N(C)S(=O)(=O)C",
+    "source": "PubChem",
+    "url": "https://pubchem.ncbi.nlm.nih.gov/compound/446157",
+    "Formula": "C22H28FN3O6S",
+    "Molecular weight": 481.5,
+    "logP": 2.4,
+    "H bond donors": 3,
+    "H bond acceptors": 7,
+    "TPSA": 140.9,
+    "Rotatable bonds": 10,
+    "Rings": 2,
+    "Rule of five violations": 0,
+    "reason": {
+      "kind": "interaction",
+      "text": "In today's interaction: rosuvastatin and rifampicin",
+      "url": "#lab?a=rosuvastatin&b=rifampicin"
+    },
+    "atc": [
+      {
+        "code": "C10AA07",
+        "levels": [
+          {
+            "level": 1,
+            "code": "C",
+            "name": "Cardiovascular system"
+          },
+          {
+            "level": 2,
+            "code": "C10",
+            "name": "Lipid modifying agents"
+          },
+          {
+            "level": 3,
+            "code": "C10A",
+            "name": "Lipid modifying agents, plain"
+          },
+          {
+            "level": 4,
+            "code": "C10AA",
+            "name": "HMG CoA reductase inhibitors"
+          }
+        ],
+        "substance": "rosuvastatin"
+      }
+    ],
+    "atc_status": "assigned",
+    "atc_source": "ChEMBL",
+    "used_for": {
+      "text": "Rosuvastatin tablets are indicated: To reduce the risk of major adverse cardiovascular (CV) events (CV death, nonfatal myocardial infarction, nonfatal stroke, or an arterial revascularization procedure) in adults at increased risk for these events. As an adjunct to diet and exercise to reduce low-density lipoprotein cholesterol (LDL-C): in adults with hypercholesterolemia. and slow the progression of atherosclerosis in adults. in adults and pediatric patients aged 8 years and older with heterozygous familial hypercholesterolemia (HeFH). in adults and pediatric patients aged 7 years and older with homozygous familial hypercholesterolemia (HoFH). As an adjunct to diet for the treatment of adults with: Primary dysbetalipoproteinemia.",
+      "source": "FDA label",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4ba31486-c9e7-4361-b658-5464dc9ebc14"
+    },
+    "mechanisms": [
+      {
+        "text": "Rosuvastatin is an inhibitor of HMG-CoA reductase, the rate-limiting enzyme that converts 3-hydroxy-3-methylglutaryl coenzyme A to mevalonate, a precursor of cholesterol.",
+        "source": "FDA label",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4ba31486-c9e7-4361-b658-5464dc9ebc14"
+      }
+    ]
+  },
+  "pair": {
+    "a": "rosuvastatin",
+    "b": "rifampicin",
+    "sentences": [
+      "rifampicin is an inhibitor of OATP1B1 and OATP1B3 and rosuvastatin is a substrate of them, so rosuvastatin exposure can be higher. FDA note on rifampicin: Single dose"
+    ],
+    "fm": null,
+    "i_over_ki": null,
+    "induction_fold": null,
+    "illustrative_auc_ratio": null,
+    "category": null
+  }
+}
