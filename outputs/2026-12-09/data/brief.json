@@ -1,0 +1,167 @@
+{
+  "date": "2026-12-09",
+  "mode": "mistral",
+  "demo": false,
+  "status": {
+    "demo": false,
+    "counts": {
+      "clinic/PubMed": 42,
+      "clinic/bioRxiv": 7,
+      "clinic/medRxiv": 3,
+      "clinic/ClinicalTrials.gov": 20,
+      "clinic/Lareb": 2,
+      "discovery/EMA": 9,
+      "discovery/FDA": 6,
+      "discovery/PubMed": 4,
+      "discovery/ClinicalTrials.gov": 47
+    },
+    "errors": {},
+    "sources": {
+      "PubMed": 42,
+      "Preprints": 11,
+      "ClinicalTrials.gov": 20,
+      "Lareb": 2,
+      "EMA": 9,
+      "FDA": 6,
+      "PubMed discovery": 5,
+      "Phase 3 results": 47,
+      "EUDA": 0
+    },
+    "zero_streaks": {
+      "ClinicalTrials.gov": 0,
+      "EMA": 0,
+      "EUDA": 35,
+      "FDA": 0,
+      "Lareb": 0,
+      "Phase 3 results": 0,
+      "Preprints": 0,
+      "PubMed": 0,
+      "PubMed discovery": 0
+    }
+  },
+  "cards": [
+    {
+      "title": "Physiologically Based Pharmacokinetic Modeling of OPC-61815, A Prodrug of Tolvaptan, for Prediction of Drug-Drug Interaction.",
+      "what": "The purpose of this study was assessment of drug-drug interaction (DDI) risk of tolvaptan sodium phosphate (code name: OPC-61815) by physiologically-based pharmacokinetic (PBPK) modeling approach. OPC-61815 is a prodrug of a water diuretic, tolvaptan, and is a substrate of the hepatic uptake transporter OATP1B1/1B3.",
+      "why": "Rifampicin increases OPC-61815 exposure, but not tolvaptan exposure",
+      "pkpd_hook": "OPC-61815 is metabolized by CYP3A4 and undergoes active hepatic uptake",
+      "source": "PubMed, CPT: pharmacometrics & systems pharmacology",
+      "url": "https://doi.org/10.1002/psp4.70390",
+      "peer_reviewed": true,
+      "original_title": "Physiologically Based Pharmacokinetic Modeling of OPC-61815, A Prodrug of Tolvaptan, for Prediction of Drug-Drug Interaction.",
+      "drugs": [
+        "bupropion",
+        "rifampicin"
+      ],
+      "lane": "clinic",
+      "topic": "Interaction",
+      "headline": "Predicting Drug-Drug Interaction risk of OPC-61815 (Tolvaptan Prodrug)"
+    },
+    {
+      "title": "Fatal primary thyroid mucormycosis following simnotrelvir/ritonavir-induced tacrolimus toxicity in a renal transplant recipient.",
+      "what": "Simnotrelvir/ritonavir is an oral antiviral for coronavirus disease 2019 (COVID-19). As a potent cytochrome P450 3A4 (CYP3A4) inhibitor, ritonavir can precipitate severe drug-drug interactions with tacrolimus in transplant recipients.",
+      "why": "Ritonavir, a potent CYP3A4 inhibitor, can cause severe drug-drug interactions with tacrolimus, leading to fatal outcomes.",
+      "pkpd_hook": "Tacrolimus trough concentration exceeded 30.0 ng/mL, precipitating acute kidney injury and profound lymphopenia.",
+      "source": "PubMed, Diagnostic microbiology and infectious disease",
+      "url": "https://doi.org/10.1016/j.diagmicrobio.2026.117803",
+      "peer_reviewed": true,
+      "original_title": "Fatal primary thyroid mucormycosis following simnotrelvir/ritonavir-induced tacrolimus toxicity in a renal transplant recipient.",
+      "drugs": [
+        "ritonavir"
+      ],
+      "lane": "clinic",
+      "topic": "Interaction",
+      "headline": "Unadjusted ritonavir causes lethal tacrolimus toxicity in renal transplant recipient"
+    },
+    {
+      "title": "Venglustat malate approved by the FDA",
+      "what": "",
+      "why": "",
+      "pkpd_hook": "",
+      "source": "FDA, Novel drug approval",
+      "url": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=221144",
+      "peer_reviewed": true,
+      "original_title": "Venglustat malate approved by the FDA",
+      "drugs": [
+        "venglustat malate"
+      ],
+      "lane": "discovery",
+      "topic": "",
+      "headline": "Venglustat malate approved by the FDA"
+    }
+  ],
+  "molecule": {
+    "name": "bupropion",
+    "smiles": "CC(C(=O)C1=CC(=CC=C1)Cl)NC(C)(C)C",
+    "source": "PubChem",
+    "url": "https://pubchem.ncbi.nlm.nih.gov/compound/444",
+    "Formula": "C13H18ClNO",
+    "Molecular weight": 239.7,
+    "logP": 3.3,
+    "H bond donors": 1,
+    "H bond acceptors": 2,
+    "TPSA": 29.1,
+    "Rotatable bonds": 3,
+    "Rings": 1,
+    "Rule of five violations": 0,
+    "reason": {
+      "kind": "interaction",
+      "text": "In today's interaction: bupropion and rifampicin",
+      "url": "#lab?a=bupropion&b=rifampicin"
+    },
+    "atc": [
+      {
+        "code": "N06AX12",
+        "levels": [
+          {
+            "level": 1,
+            "code": "N",
+            "name": "Nervous system"
+          },
+          {
+            "level": 2,
+            "code": "N06",
+            "name": "Psychoanaleptics"
+          },
+          {
+            "level": 3,
+            "code": "N06A",
+            "name": "Antidepressants"
+          },
+          {
+            "level": 4,
+            "code": "N06AX",
+            "name": "Other antidepressants"
+          }
+        ],
+        "substance": "bupropion"
+      }
+    ],
+    "atc_status": "assigned",
+    "atc_source": "ChEMBL",
+    "used_for": {
+      "text": "Bupropion hydrochloride extended-release tablets (XL) are an aminoketone antidepressant, indicated for: treatment of major depressive disorder (MDD) prevention of seasonal affective disorder (SAD) 1.1 Major Depressive Disorder (MDD) Bupropion hydrochloride extended-release tablets (XL) are indicated for the treatment of major depressive disorder (MDD), as defined by the Diagnostic and Statistical Manual (DSM). The efficacy of the immediate-release formulation of bupropion was established in two 4 week controlled inpatient trials and one 6 week controlled outpatient trial of adult patients with MDD. The efficacy of the sustained-release formulation of bupropion in the maintenance treatment of MDD was established in a long-term (up to 44 weeks), placebo-controlled trial in patients who had responded to bupropion in an 8 week study of acute treatment. 1.2 Seasonal Affective Disorder (SAD) Bupropion hydrochloride extended-release tablets (XL) are indicated for the prevention of seasonal major depressive episodes in patients with a diagnosis of seasonal affective disorder (SAD).",
+      "source": "FDA label",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8d937ca3-3351-40f1-8192-348ba0c68162"
+    },
+    "mechanisms": [
+      {
+        "text": "Mechanism not fully understood (FDA label)",
+        "source": "DailyMed",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8d937ca3-3351-40f1-8192-348ba0c68162"
+      }
+    ]
+  },
+  "pair": {
+    "a": "bupropion",
+    "b": "rifampicin",
+    "sentences": [
+      "rifampicin is a moderate inducer of CYP2B6 and bupropion is a sensitive substrate of CYP2B6, so bupropion exposure can be lower."
+    ],
+    "fm": 0.9,
+    "i_over_ki": 0.0,
+    "induction_fold": 3.0,
+    "illustrative_auc_ratio": 0.36,
+    "category": "moderate decrease"
+  }
+}
