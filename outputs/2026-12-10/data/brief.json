@@ -1,0 +1,188 @@
+{
+  "date": "2026-12-10",
+  "mode": "mistral",
+  "demo": false,
+  "status": {
+    "demo": false,
+    "counts": {
+      "clinic/PubMed": 36,
+      "clinic/bioRxiv": 11,
+      "clinic/medRxiv": 3,
+      "clinic/ClinicalTrials.gov": 20,
+      "clinic/Lareb": 3,
+      "discovery/EMA": 10,
+      "discovery/FDA": 10,
+      "discovery/PubMed": 10,
+      "discovery/ClinicalTrials.gov": 48
+    },
+    "errors": {},
+    "sources": {
+      "PubMed": 36,
+      "Preprints": 14,
+      "ClinicalTrials.gov": 20,
+      "Lareb": 3,
+      "EMA": 10,
+      "FDA": 10,
+      "PubMed discovery": 11,
+      "Phase 3 results": 48,
+      "EUDA": 0
+    },
+    "zero_streaks": {
+      "ClinicalTrials.gov": 0,
+      "EMA": 0,
+      "EUDA": 36,
+      "FDA": 0,
+      "Lareb": 0,
+      "Phase 3 results": 0,
+      "Preprints": 0,
+      "PubMed": 0,
+      "PubMed discovery": 0
+    }
+  },
+  "cards": [
+    {
+      "title": "Moxifloxacin Coadministration Significantly Increases Linezolid Exposure During Treatment of a Prosthetic Joint Infection: A Grand Round Case Study.",
+      "what": "Linezolid is an oxazolidinone antibiotic with expanding clinical indications beyond its original approved indications. Postmarketing therapeutic drug monitoring has demonstrated substantial pharmacokinetic variability.",
+      "why": "Concomitant use of moxifloxacin increases linezolid exposure by approximately 40%",
+      "pkpd_hook": "AUC0-24 increased from 76 mg·h/L to 131 mg·h/L during moxifloxacin coadministration",
+      "source": "PubMed, Therapeutic drug monitoring",
+      "url": "https://doi.org/10.1097/FTD.0000000000001559",
+      "peer_reviewed": true,
+      "original_title": "Moxifloxacin Coadministration Significantly Increases Linezolid Exposure During Treatment of a Prosthetic Joint Infection: A Grand Round Case Study.",
+      "drugs": [],
+      "lane": "clinic",
+      "topic": "PK",
+      "headline": "Moxifloxacin Increases Linezolid Exposure in Prosthetic Joint Infection Treatment"
+    },
+    {
+      "title": "Tirzepatide kan invloed hebben op de anticonceptiepil",
+      "what": "De anticonceptiepil werkt mogelijk minder goed door tirzepatide. Daarom adviseert het College ter Beoordeling van Geneesmiddelen (CBG) dat vrouwen die tirzepatide en de anticoncept...",
+      "why": "The use of tirzepatide might reduce the effectiveness of oral contraceptives",
+      "pkpd_hook": "No pharmacokinetic or pharmacodynamic point mentioned in the abstract",
+      "source": "Lareb, Pharmacovigilance signal (Dutch)",
+      "url": "https://www.lareb.nl/news/tirzepatide-kan-invloed-hebben-op-de-anticonceptiepil/",
+      "peer_reviewed": true,
+      "original_title": "Tirzepatide kan invloed hebben op de anticonceptiepil",
+      "drugs": [],
+      "lane": "clinic",
+      "topic": "Signal",
+      "headline": "Tirzepatide may affect oral contraceptives"
+    },
+    {
+      "title": "Ammonia solution, concentrated;ensartinib authorised in the EU for monotherapy",
+      "what": "ammonia solution, concentrated;ensartinib is indicated as monotherapy: for the treatment of adult patients with anaplastic lymphoma kinase (ALK) positive advanced non small cell lung cancer (NSCLC) previously not treated with an ALK inhibitor; for the treatment of adult patients with ALK positive advanced NSCLC previously treated with crizotinib. For biomarker based patient selection, see section 4.2.",
+      "why": "",
+      "pkpd_hook": "No pharmacokinetic or pharmacodynamic points mentioned.",
+      "source": "EMA, EU authorisation",
+      "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/gevalka",
+      "peer_reviewed": true,
+      "original_title": "Ammonia solution, concentrated;ensartinib authorised in the EU for monotherapy",
+      "drugs": [
+        "ammonia solution, concentrated;ensartinib",
+        "crizotinib"
+      ],
+      "lane": "discovery",
+      "topic": "",
+      "headline": "Ammonia solution and ensartinib approved in EU for alk-positive NSCLC treatment"
+    }
+  ],
+  "molecule": {
+    "name": "crizotinib",
+    "smiles": "C[C@H](C1=C(C=CC(=C1Cl)F)Cl)OC2=C(N=CC(=C2)C3=CN(N=C3)C4CCNCC4)N",
+    "source": "PubChem",
+    "url": "https://pubchem.ncbi.nlm.nih.gov/compound/11626560",
+    "Formula": "C21H22Cl2FN5O",
+    "Molecular weight": 450.3,
+    "logP": 5.04,
+    "H bond donors": 2,
+    "H bond acceptors": 5,
+    "TPSA": 78.0,
+    "Rotatable bonds": 5,
+    "Rings": 4,
+    "Rule of five violations": 1,
+    "reason": {
+      "kind": "eu_authorised",
+      "text": "Authorised in the EU on 16 November 2026",
+      "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/gevalka"
+    },
+    "atc": [
+      {
+        "code": "L01ED01",
+        "levels": [
+          {
+            "level": 1,
+            "code": "L",
+            "name": "Antineoplastic and immunomodulating agents"
+          },
+          {
+            "level": 2,
+            "code": "L01",
+            "name": "Antineoplastic agents"
+          },
+          {
+            "level": 3,
+            "code": "L01E",
+            "name": "Protein kinase inhibitors"
+          },
+          {
+            "level": 4,
+            "code": "L01ED",
+            "name": "Anaplastic lymphoma kinase (ALK) inhibitors"
+          }
+        ],
+        "substance": "crizotinib"
+      }
+    ],
+    "atc_status": "assigned",
+    "atc_source": "ChEMBL",
+    "used_for": {
+      "text": "Crizotinib is a cancer medicine used on its own to treat adults with a type of lung cancer called non-small cell lung cancer (NSCLC), when the disease is advanced. It can be used if the NSCLC is ‘ALK-positive’, which means that the cancer cells contain certain changes affecting the gene responsible for a protein called ALK (anaplastic lymphoma kinase). It is also used when the NSCLC is ‘ROS1-positive’. This means that the cancer cells contain changes affecting the gene responsible for the protein ROS1.",
+      "source": "EMA summary of one medicine with this substance",
+      "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/xalkori"
+    },
+    "mechanisms": [
+      {
+        "text": "Hepatocyte growth factor receptor inhibitor",
+        "source": "ChEMBL",
+        "url": "https://www.ebi.ac.uk/chembl/explore/compound/CHEMBL601719"
+      },
+      {
+        "text": "ALK tyrosine kinase receptor inhibitor",
+        "source": "ChEMBL",
+        "url": "https://www.ebi.ac.uk/chembl/explore/compound/CHEMBL601719"
+      },
+      {
+        "text": "EML4-ALK inhibitor",
+        "source": "ChEMBL",
+        "url": "https://www.ebi.ac.uk/chembl/explore/compound/CHEMBL601719"
+      },
+      {
+        "text": "NPM/ALK (Nucleophosmin/ALK tyrosine kinase receptor) inhibitor",
+        "source": "ChEMBL",
+        "url": "https://www.ebi.ac.uk/chembl/explore/compound/CHEMBL601719"
+      },
+      {
+        "text": "Proto-oncogene tyrosine-protein kinase ROS inhibitor",
+        "source": "ChEMBL",
+        "url": "https://www.ebi.ac.uk/chembl/explore/compound/CHEMBL601719"
+      },
+      {
+        "text": "Macrophage-stimulating protein receptor inhibitor",
+        "source": "ChEMBL",
+        "url": "https://www.ebi.ac.uk/chembl/explore/compound/CHEMBL601719"
+      }
+    ]
+  },
+  "pair": {
+    "a": "budesonide",
+    "b": "nefazodone",
+    "sentences": [
+      "nefazodone is a strong inhibitor of CYP3A and budesonide is a sensitive substrate of CYP3A, so budesonide exposure can be higher."
+    ],
+    "fm": 0.9,
+    "i_over_ki": 50.0,
+    "induction_fold": 1.0,
+    "illustrative_auc_ratio": 8.5,
+    "category": "strong increase"
+  }
+}
