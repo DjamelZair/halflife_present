@@ -1,0 +1,162 @@
+{
+  "date": "2026-12-11",
+  "mode": "mistral",
+  "demo": false,
+  "status": {
+    "demo": false,
+    "counts": {
+      "clinic/PubMed": 55,
+      "clinic/bioRxiv": 10,
+      "clinic/medRxiv": 1,
+      "clinic/ClinicalTrials.gov": 20,
+      "clinic/Lareb": 4,
+      "discovery/EMA": 10,
+      "discovery/FDA": 10,
+      "discovery/PubMed": 18,
+      "discovery/ClinicalTrials.gov": 49
+    },
+    "errors": {},
+    "sources": {
+      "PubMed": 55,
+      "Preprints": 11,
+      "ClinicalTrials.gov": 20,
+      "Lareb": 4,
+      "EMA": 10,
+      "FDA": 10,
+      "PubMed discovery": 21,
+      "Phase 3 results": 49,
+      "EUDA": 0
+    },
+    "zero_streaks": {
+      "ClinicalTrials.gov": 0,
+      "EMA": 0,
+      "EUDA": 37,
+      "FDA": 0,
+      "Lareb": 0,
+      "Phase 3 results": 0,
+      "Preprints": 0,
+      "PubMed": 0,
+      "PubMed discovery": 0
+    }
+  },
+  "cards": [
+    {
+      "title": "A simple and robust high-performance liquid chromatography-tandem mass spectrometry method for simultaneous quantification of four sodium-glucose cotransporter 2 inhibitors in human plasma and its clinical application.",
+      "what": "Sodium-glucose cotransporter 2 (SGLT2) inhibitors are antidiabetic agents with benefits in heart failure (HF) and glycogen storage disease type Ib (GSD Ib). We developed and validated a simple and sensitive high-performance liquid chromatography-tandem mass spectrometry (HPLC-MS/MS) method for the simultaneous quantification of four SGLT2 inhibitors (empagliflozin, dapagliflozin, canagliflozin, and janagliflozin) in human plasma.",
+      "why": "Method validated for simultaneous quantification of four SGLT2 inhibitors in human plasma samples from adults and GSD Ib pediatric patients.",
+      "pkpd_hook": "Linear ranges for empagliflozin, dapagliflozin, canagliflozin, and janagliflozin established.",
+      "source": "PubMed, Journal of chromatography. B, Analytical technologies in the biomedical and life sciences",
+      "url": "https://doi.org/10.1016/j.jchromb.2026.125399",
+      "peer_reviewed": true,
+      "original_title": "A simple and robust high-performance liquid chromatography-tandem mass spectrometry method for simultaneous quantification of four sodium-glucose cotransporter 2 inhibitors in human plasma and its clinical application.",
+      "drugs": [],
+      "lane": "clinic",
+      "topic": "Clinic",
+      "headline": "High-performance liquid chromatography method for four SGLT2 inhibitors quantification"
+    },
+    {
+      "title": "Foliumzuur en zwangerschap: Geen verband gevonden tussen dosis of gebruiksperiode en een kort tongriempje bij kind",
+      "what": "Onderzoek van Moeders van Morgen Lareb vindt geen aanwijzingen dat de dosering of gebruiksperiode van foliumzuur tijdens de zwangerschap samenhangt met een verhoogd risico op een t...",
+      "why": "",
+      "pkpd_hook": "Unknown (no pharmacokinetic or pharmacodynamic point mentioned)",
+      "source": "Lareb, Pharmacovigilance signal (Dutch)",
+      "url": "https://www.lareb.nl/news/foliumzuur-en-zwangerschap-geen-verband-gevonden-tussen-dosis-of-gebruiksperiode-en-een-kort-tongriempje-bij-kind/",
+      "peer_reviewed": true,
+      "original_title": "Foliumzuur en zwangerschap: Geen verband gevonden tussen dosis of gebruiksperiode en een kort tongriempje bij kind",
+      "drugs": [],
+      "lane": "clinic",
+      "topic": "Signal",
+      "headline": "Geen verband gevonden tussen dosis of gebruiksperiode en een kort…"
+    },
+    {
+      "title": "Phase III Study of Efficacy and Safety of Secukinumab Versus Placebo, in Combination With Glucocorticoid Taper Regimen, in Patients With Polymyalgia Rheumatica (PMR)",
+      "what": "The purpose of this study was to demonstrate the efficacy and safety of secukinumab 300 milligram (mg) and 150 mg administered subcutaneously (s.c.) for 52 weeks in combination with prednisone tapered over 24 weeks in adult participants with Polymyalgia Rheumatica (PMR) who have recently relapsed.",
+      "why": "",
+      "pkpd_hook": "Secukinumab administered subcutaneously at doses of 300 mg and 150 mg over 52 weeks.",
+      "source": "ClinicalTrials.gov, Phase 3 results",
+      "url": "https://clinicaltrials.gov/study/NCT05767034?tab=results",
+      "peer_reviewed": true,
+      "original_title": "Phase III Study of Efficacy and Safety of Secukinumab Versus Placebo, in Combination With Glucocorticoid Taper Regimen, in Patients With Polymyalgia Rheumatica (PMR)",
+      "drugs": [
+        "secukinumab"
+      ],
+      "lane": "discovery",
+      "topic": "",
+      "headline": "Efficacy and Safety of Secukinumab Versus Placebo, in Combination"
+    }
+  ],
+  "molecule": {
+    "name": "eliglustat",
+    "smiles": "CCCCCCCC(=O)N[C@H](CN1CCCC1)[C@@H](C2=CC3=C(C=C2)OCCO3)O",
+    "source": "PubChem",
+    "url": "https://pubchem.ncbi.nlm.nih.gov/compound/23652731",
+    "Formula": "C23H36N2O4",
+    "Molecular weight": 404.6,
+    "logP": 3.43,
+    "H bond donors": 2,
+    "H bond acceptors": 5,
+    "TPSA": 71.0,
+    "Rotatable bonds": 11,
+    "Rings": 3,
+    "Rule of five violations": 0,
+    "reason": {
+      "kind": "interaction",
+      "text": "In today's interaction: eliglustat and posaconazole",
+      "url": "#lab?a=eliglustat&b=posaconazole"
+    },
+    "atc": [
+      {
+        "code": "A16AX10",
+        "levels": [
+          {
+            "level": 1,
+            "code": "A",
+            "name": "Alimentary tract and metabolism"
+          },
+          {
+            "level": 2,
+            "code": "A16",
+            "name": "Other alimentary tract and metabolism products"
+          },
+          {
+            "level": 3,
+            "code": "A16A",
+            "name": "Other alimentary tract and metabolism products"
+          },
+          {
+            "level": 4,
+            "code": "A16AX",
+            "name": "Various alimentary tract and metabolism products"
+          }
+        ],
+        "substance": "eliglustat"
+      }
+    ],
+    "atc_status": "assigned",
+    "atc_source": "ChEMBL",
+    "used_for": {
+      "text": "Eliglustat is indicated for the long-term treatment of adult patients with Gaucher disease type 1 (GD1) who are CYP2D6 extensive metabolizers (EMs), intermediate metabolizers (IMs), or poor metabolizers (PMs) as detected by an FDA-cleared test. Eliglustat is a glucosylceramide synthase inhibitor indicated for the long-term treatment of adult patients with Gaucher disease type 1 who are CYP2D6 extensive metabolizers (EMs), intermediate metabolizers (IMs), or poor metabolizers (PMs) as detected by an FDA-cleared test. Limitations of Use: CYP2D6 ultra-rapid metabolizers may not achieve adequate concentrations of eliglustat to achieve a therapeutic effect.",
+      "source": "FDA label",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=819f828a-b888-4e46-83fc-94d774a28a83"
+    },
+    "mechanisms": [
+      {
+        "text": "Gaucher disease is caused by a deficiency of the lysosomal enzyme acid β-glucosidase. Acid β-glucosidase catalyzes the conversion of the sphingolipid glucocerebroside into glucose and ceramide. The enzymatic deficiency causes an accumulation of glucosylceramide (GL-1) primarily in the lysosomal compartment of macrophages, giving rise to foam cells or \"Gaucher cells.\" The clinical features of this lysosomal storage disorder (LSD) are reflective of the accumulation of Gaucher cells in the reticuloendothelial system (liver, spleen, bone marrow, and other organs).",
+        "source": "FDA label",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=819f828a-b888-4e46-83fc-94d774a28a83"
+      }
+    ]
+  },
+  "pair": {
+    "a": "eliglustat",
+    "b": "posaconazole",
+    "sentences": [
+      "posaconazole is a strong inhibitor of CYP3A and eliglustat is a moderate sensitive substrate of CYP3A, so eliglustat exposure can be higher."
+    ],
+    "fm": 0.7,
+    "i_over_ki": 50.0,
+    "induction_fold": 1.0,
+    "illustrative_auc_ratio": 3.19,
+    "category": "moderate increase"
+  }
+}
