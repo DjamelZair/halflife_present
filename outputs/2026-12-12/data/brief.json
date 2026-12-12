@@ -1,0 +1,161 @@
+{
+  "date": "2026-12-12",
+  "mode": "mistral",
+  "demo": false,
+  "status": {
+    "demo": false,
+    "counts": {
+      "clinic/PubMed": 53,
+      "clinic/bioRxiv": 2,
+      "clinic/ClinicalTrials.gov": 20,
+      "clinic/Lareb": 4,
+      "discovery/EMA": 18,
+      "discovery/FDA": 11,
+      "discovery/PubMed": 17,
+      "discovery/ClinicalTrials.gov": 50
+    },
+    "errors": {},
+    "sources": {
+      "PubMed": 53,
+      "Preprints": 2,
+      "ClinicalTrials.gov": 20,
+      "Lareb": 4,
+      "EMA": 18,
+      "FDA": 11,
+      "PubMed discovery": 20,
+      "Phase 3 results": 50,
+      "EUDA": 0
+    },
+    "zero_streaks": {
+      "ClinicalTrials.gov": 0,
+      "EMA": 0,
+      "EUDA": 38,
+      "FDA": 0,
+      "Lareb": 0,
+      "Phase 3 results": 0,
+      "Preprints": 0,
+      "PubMed": 0,
+      "PubMed discovery": 0
+    }
+  },
+  "cards": [
+    {
+      "title": "Systematic Review of Population Pharmacokinetic Models of Etoposide: Covariates, Model Quality, and Clinical Implications.",
+      "what": "Etoposide is a widely used chemotherapeutic agent, but its clinical utility is complicated by substantial inter-patient pharmacokinetic (PK) variability, which affects both therapeutic target attainment and toxicity risk. Numerous population pharmacokinetic (popPK) studies have sought to identify patient covariates influencing etoposide disposition; however, their findings are inconsistent in the type and magnitude of covariate effects reported, and no study has yet systematically evaluated and synthesized the existing models.",
+      "why": "This systematic review identifies significant covariates influencing etoposide PK, with weight and renal function being the most influential variables.",
+      "pkpd_hook": "Systemic clearance of etoposide ranged from 0.59 to 3.2 L/h, with between-subject variability (BSV) of 15.8-42%.",
+      "source": "PubMed, Clinical pharmacokinetics",
+      "url": "https://doi.org/10.1007/s40262-026-01700-x",
+      "peer_reviewed": true,
+      "original_title": "Systematic Review of Population Pharmacokinetic Models of Etoposide: Covariates, Model Quality, and Clinical Implications.",
+      "drugs": [],
+      "lane": "clinic",
+      "topic": "PK",
+      "headline": "Population pharmacokinetics of Etoposide: Covariates and Clinical Implications"
+    },
+    {
+      "title": "Application of Physiologically Based Pharmacokinetic Modelling for the RIP1K Inhibitor Flizasertib from Discovery to Development.",
+      "what": "Flizasertib is a potent, selective and reversible Receptor-interacting protein 1 kinase (RIP1K) inhibitor developed with the potential to treat inflammatory diseases and tissue damage. This study demonstrated how PBPK modeling can support a program from late discovery to development by proactively guiding clinical pharmacology strategy, predicting pharmacokinetics (PK), drug-drug interactions (DDI), and exploring PK behavior in special populations such as participants with end-stage renal disease (ESRD).",
+      "why": "This study shows how PBPK modeling can predict pharmacokinetics, DDI, and PK behavior in special populations like ESRD patients.",
+      "pkpd_hook": "The model accurately simulated Flizasertib's PK profiles over a range of doses and predicted lower exposure in ESRD patients.",
+      "source": "PubMed, The AAPS journal",
+      "url": "https://doi.org/10.1208/s12248-026-01329-5",
+      "peer_reviewed": true,
+      "original_title": "Application of Physiologically Based Pharmacokinetic Modelling for the RIP1K Inhibitor Flizasertib from Discovery to Development.",
+      "drugs": [],
+      "lane": "clinic",
+      "topic": "PK",
+      "headline": "PBPK modeling guides Flizasertib Development from late Discovery to clinical trials"
+    },
+    {
+      "title": "Garetosmab recommended by EMA for adult patients with fibrodysplasia ossificans progressiva (FOP)",
+      "what": "Treatment of adult patients with fibrodysplasia ossificans progressiva (FOP)",
+      "why": "",
+      "pkpd_hook": "Pharmacokinetics and dosing information provided for garetosmab",
+      "source": "EMA, CHMP opinion",
+      "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/pasatru",
+      "peer_reviewed": true,
+      "original_title": "Garetosmab recommended by EMA for adult patients with fibrodysplasia ossificans progressiva (FOP)",
+      "drugs": [
+        "garetosmab"
+      ],
+      "lane": "discovery",
+      "topic": "",
+      "headline": "Garetosmab recommended by EMA for adult patients"
+    }
+  ],
+  "molecule": {
+    "name": "metoprolol",
+    "smiles": "CC(C)NCC(COC1=CC=C(C=C1)CCOC)O",
+    "source": "PubChem",
+    "url": "https://pubchem.ncbi.nlm.nih.gov/compound/4171",
+    "Formula": "C15H25NO3",
+    "Molecular weight": 267.4,
+    "logP": 1.61,
+    "H bond donors": 2,
+    "H bond acceptors": 4,
+    "TPSA": 50.7,
+    "Rotatable bonds": 9,
+    "Rings": 1,
+    "Rule of five violations": 0,
+    "reason": {
+      "kind": "interaction",
+      "text": "In today's interaction: metoprolol and fluoxetine",
+      "url": "#lab?a=metoprolol&b=fluoxetine"
+    },
+    "atc": [
+      {
+        "code": "C07AB02",
+        "levels": [
+          {
+            "level": 1,
+            "code": "C",
+            "name": "Cardiovascular system"
+          },
+          {
+            "level": 2,
+            "code": "C07",
+            "name": "Beta blocking agents"
+          },
+          {
+            "level": 3,
+            "code": "C07A",
+            "name": "Beta blocking agents"
+          },
+          {
+            "level": 4,
+            "code": "C07AB",
+            "name": "Beta blocking agents, selective"
+          }
+        ],
+        "substance": "metoprolol"
+      }
+    ],
+    "atc_status": "assigned",
+    "atc_source": "ChEMBL",
+    "used_for": {
+      "text": "Metoprolol tablet is a beta-adrenergic blocker indicated for the treatment of: Hypertension, to lower blood pressure. Lowering blood pressure reduces the risk of fatal and non-fatal cardiovascular events, primarily strokes and myocardial infarctions. Angina Pectoris.",
+      "source": "FDA label",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5da82411-1a22-465f-9663-8299a1424e02"
+    },
+    "mechanisms": [
+      {
+        "text": "Metoprolol is a beta 1 -selective (cardioselective) adrenergic receptor blocking agent. This preferential effect is not absolute, however, and at higher plasma concentrations, metoprolol also inhibits beta 2 -adrenoreceptors, chiefly located in the bronchial and vascular musculature. Metoprolol has no intrinsic sympathomimetic activity, and membrane-stabilizing activity is detectable only at plasma concentrations much greater than required for beta-blockade.",
+        "source": "FDA label",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5da82411-1a22-465f-9663-8299a1424e02"
+      }
+    ]
+  },
+  "pair": {
+    "a": "metoprolol",
+    "b": "fluoxetine",
+    "sentences": [
+      "fluoxetine is a strong inhibitor of CYP2D6 and metoprolol is a moderate sensitive substrate of CYP2D6, so metoprolol exposure can be higher."
+    ],
+    "fm": 0.7,
+    "i_over_ki": 50.0,
+    "induction_fold": 1.0,
+    "illustrative_auc_ratio": 3.19,
+    "category": "moderate increase"
+  }
+}
