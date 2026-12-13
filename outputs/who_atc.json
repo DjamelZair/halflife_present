@@ -380,5 +380,37 @@
   "venglustat malate": {
     "checked": "2026-12-09",
     "entries": []
+  },
+  "norucholic acid": {
+    "checked": "2026-12-13",
+    "entries": [
+      {
+        "code": "A05AA06",
+        "levels": [
+          {
+            "level": 1,
+            "code": "A",
+            "name": "ALIMENTARY TRACT AND METABOLISM"
+          },
+          {
+            "level": 2,
+            "code": "A05",
+            "name": "BILE AND LIVER THERAPY"
+          },
+          {
+            "level": 3,
+            "code": "A05A",
+            "name": "BILE THERAPY"
+          },
+          {
+            "level": 4,
+            "code": "A05AA",
+            "name": "Bile acids and derivatives"
+          }
+        ],
+        "substance": "norucholic acid",
+        "url": "https://atcddd.fhi.no/atc_ddd_index/?code=A05AA06"
+      }
+    ]
   }
 }

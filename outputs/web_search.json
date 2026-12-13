@@ -1,9 +1,18 @@
 {
-  "last_search": "2026-11-12",
+  "last_search": "2026-12-13",
   "drugs": {
     "carbetocin": {
       "searched": "2026-11-12",
       "used_for": null,
+      "mechanism": null
+    },
+    "norucholic acid": {
+      "searched": "2026-12-13",
+      "used_for": {
+        "text": "Norucholic Acid (NCA), formerly known as norursodeoxycholic acid (norUDCA) is a medication that is being tested to treat MASH.",
+        "source": "NHS, web search snippet",
+        "url": "https://www.hra.nhs.uk/planning-and-improving-research/application-summaries/research-summaries/norursodeoxycholic-acid-vs-placebo-in-nash/"
+      },
       "mechanism": null
     }
   }
