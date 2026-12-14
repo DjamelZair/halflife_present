@@ -1,0 +1,162 @@
+{
+  "date": "2026-12-14",
+  "mode": "mistral",
+  "demo": false,
+  "status": {
+    "demo": false,
+    "counts": {
+      "clinic/PubMed": 29,
+      "clinic/Lareb": 4,
+      "discovery/EMA": 10,
+      "discovery/FDA": 9,
+      "discovery/PubMed": 2,
+      "discovery/ClinicalTrials.gov": 47
+    },
+    "errors": {},
+    "sources": {
+      "PubMed": 29,
+      "Preprints": 0,
+      "ClinicalTrials.gov": 0,
+      "Lareb": 4,
+      "EMA": 10,
+      "FDA": 9,
+      "PubMed discovery": 2,
+      "Phase 3 results": 47,
+      "EUDA": 0
+    },
+    "zero_streaks": {
+      "ClinicalTrials.gov": 1,
+      "EMA": 0,
+      "EUDA": 40,
+      "FDA": 0,
+      "Lareb": 0,
+      "Phase 3 results": 0,
+      "Preprints": 1,
+      "PubMed": 0,
+      "PubMed discovery": 0
+    }
+  },
+  "cards": [
+    {
+      "title": "Molecular Mechanisms of Antiretroviral-Associated Renal Injury: Transporter-Mediated Accumulation, Cellular Stress, and Host Susceptibility.",
+      "what": "Antiretroviral (ARV) therapy has transformed HIV infection from a lethal condition into a manageable chronic condition. People living with HIV are now encountering age-related conditions, where renal insufficiency has emerged as one of the complications in these individuals.",
+      "why": "Explores mechanisms causing renal issues in HIV patients, including drug-drug interactions and altered creatinine secretion.",
+      "pkpd_hook": "Discusses drug uptake and elimination by renal transporters, intracellular exposure, and effects on mitochondrial oxidative stress.",
+      "source": "PubMed, International journal of molecular sciences",
+      "url": "https://doi.org/10.3390/ijms272310790",
+      "peer_reviewed": true,
+      "original_title": "Molecular Mechanisms of Antiretroviral-Associated Renal Injury: Transporter-Mediated Accumulation, Cellular Stress, and Host Susceptibility.",
+      "drugs": [
+        "cobicistat",
+        "rilpivirine"
+      ],
+      "lane": "clinic",
+      "topic": "Clinic",
+      "headline": "Mechanisms of Renal Injury in HIV patients on antiretroviral therapy"
+    },
+    {
+      "title": "The impact of augmented renal clearance on antibiotic dosing in critical care medicine: a narrative review.",
+      "what": "Augmented renal clearance (ARC) is increasingly recognized in critically ill patients, particularly in younger, male patients and in clinical scenarios such as neurotrauma, burns and febrile neutropenia. It is characterized by enhanced glomerular filtration and increased tubular secretion, leading to accelerated renal elimination of circulating solutes and drugs.",
+      "why": "ARC can lead to subtherapeutic plasma concentrations of antibiotics, increasing risk of treatment failure and resistance.",
+      "pkpd_hook": "Renal hyperfiltration and changes in volume of distribution can substantially influence drug clearance.",
+      "source": "PubMed, Expert review of anti-infective therapy",
+      "url": "https://doi.org/10.1080/14787210.2026.2777563",
+      "peer_reviewed": true,
+      "original_title": "The impact of augmented renal clearance on antibiotic dosing in critical care medicine: a narrative review.",
+      "drugs": [],
+      "lane": "clinic",
+      "topic": "Dosing",
+      "headline": "Impact of enhanced renal clearance on antibiotic dosing in critical care"
+    },
+    {
+      "title": "Sonrotoclax recommended by EMA for adult patients with relapsed or refractory mantle cell lymphoma (MCL)",
+      "what": "Treatment of adult patients with relapsed or refractory mantle cell lymphoma (MCL)",
+      "why": "EMA recommends Sonrotoclax as a treatment option for adult patients with relapsed or refractory mantle cell lymphoma.",
+      "pkpd_hook": "No pharmacokinetic or pharmacodynamic points mentioned in the abstract.",
+      "source": "EMA, CHMP opinion",
+      "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/beqalzi",
+      "peer_reviewed": true,
+      "original_title": "Sonrotoclax recommended by EMA for adult patients with relapsed or refractory mantle cell lymphoma (MCL)",
+      "drugs": [
+        "sonrotoclax"
+      ],
+      "lane": "discovery",
+      "topic": "",
+      "headline": "Sonrotoclax recommended by EMA for adult patients"
+    }
+  ],
+  "molecule": {
+    "name": "sonrotoclax",
+    "smiles": "CC(C)C1=CC=CC=C1[C@@H]2CCCN2C3CC4(C3)CCN(CC4)C5=CC(=C(C=C5)C(=O)NS(=O)(=O)C6=CC(=C(C=C6)NCC7CCC(CC7)(C)O)[N+](=O)[O-])OC8=CN=C9C(=C8)C=CN9",
+    "source": "PubChem",
+    "url": "https://pubchem.ncbi.nlm.nih.gov/compound/149553242",
+    "Formula": "C49H59N7O7S",
+    "Molecular weight": 890.1,
+    "logP": 9.44,
+    "H bond donors": 4,
+    "H bond acceptors": 11,
+    "TPSA": 183.0,
+    "Rotatable bonds": 13,
+    "Rings": 9,
+    "Rule of five violations": 3,
+    "reason": {
+      "kind": "ema_opinion",
+      "text": "Recommended by EMA on 10 December 2026",
+      "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/beqalzi"
+    },
+    "atc": [
+      {
+        "code": "L01XX",
+        "levels": [
+          {
+            "level": 1,
+            "code": "L",
+            "name": "Antineoplastic and immunomodulating agents"
+          },
+          {
+            "level": 2,
+            "code": "L01",
+            "name": "Antineoplastic agents"
+          },
+          {
+            "level": 3,
+            "code": "L01X",
+            "name": "Other antineoplastic agents"
+          },
+          {
+            "level": 4,
+            "code": "L01XX",
+            "name": "Other antineoplastic agents"
+          }
+        ],
+        "substance": null
+      }
+    ],
+    "atc_status": "assigned",
+    "atc_source": "EMA",
+    "used_for": {
+      "text": "Treatment of adult patients with relapsed or refractory mantle cell lymphoma (MCL)",
+      "source": "EMA indication",
+      "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/beqalzi"
+    },
+    "mechanisms": [
+      {
+        "text": "Sonrotoclax is an inhibitor of B-cell lymphoma 2 (BCL-2) protein. Overexpression of BCL-2 in various cancers mediates cell survival and has been associated with chemotherapeutic resistance. Sonrotoclax binds to the BCL-2 protein, displacing pro-apoptotic proteins, thereby inducing apoptosis of cells.",
+        "source": "FDA label",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ff684558-e9cb-46de-a8bf-f4d79093df7a"
+      }
+    ]
+  },
+  "pair": {
+    "a": "cobicistat",
+    "b": "rilpivirine",
+    "sentences": [
+      "cobicistat is a strong inhibitor of CYP3A and rilpivirine is a moderate sensitive substrate of CYP3A, so rilpivirine exposure can be higher."
+    ],
+    "fm": 0.7,
+    "i_over_ki": 50.0,
+    "induction_fold": 1.0,
+    "illustrative_auc_ratio": 3.19,
+    "category": "moderate increase"
+  }
+}
