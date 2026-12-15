@@ -1,0 +1,137 @@
+{
+  "date": "2026-12-16",
+  "mode": "mistral",
+  "demo": false,
+  "status": {
+    "demo": false,
+    "counts": {
+      "clinic/PubMed": 39,
+      "clinic/bioRxiv": 5,
+      "clinic/ClinicalTrials.gov": 20,
+      "clinic/Lareb": 4,
+      "discovery/EMA": 10,
+      "discovery/FDA": 9,
+      "discovery/PubMed": 9,
+      "discovery/ClinicalTrials.gov": 50
+    },
+    "errors": {
+      "ChEMBL": "ChEMBL failed: 500 Server Error: Internal Server Error for url: https://www.ebi.ac.uk/chembl/api/data/molecule.json?pref_name__iexact=ISAVUCONAZOLE&limit=1",
+      "ChEMBL ATC levels": "ChEMBL ATC levels failed: 500 Server Error: Internal Server Error for url: https://www.ebi.ac.uk/chembl/api/data/atc_class/J02AC05.json"
+    },
+    "sources": {
+      "PubMed": 39,
+      "Preprints": 5,
+      "ClinicalTrials.gov": 20,
+      "Lareb": 4,
+      "EMA": 10,
+      "FDA": 9,
+      "PubMed discovery": 11,
+      "Phase 3 results": 50,
+      "EUDA": 0
+    },
+    "zero_streaks": {
+      "ClinicalTrials.gov": 0,
+      "EMA": 0,
+      "EUDA": 41,
+      "FDA": 0,
+      "Lareb": 0,
+      "Phase 3 results": 0,
+      "Preprints": 0,
+      "PubMed": 0,
+      "PubMed discovery": 0
+    }
+  },
+  "cards": [
+    {
+      "title": "Can optimized beta-lactam dosing prevent gram-negative antimicrobial resistance in critically ill patients?",
+      "what": "Beta-lactam antimicrobial resistance (AMR) increases morbidity and mortality in critically ill patients. Standard fixed dosing often fails to achieve AMR-suppressive exposures.",
+      "why": "In vitro studies suggest higher beta-lactam exposures are needed for AMR suppression, and MIPD may help achieve these levels.",
+      "pkpd_hook": "MIPD aims to optimize beta-lactam exposure to suppress AMR-emergence by using pharmacokinetic models and therapeutic drug monitoring.",
+      "source": "PubMed, Expert opinion on drug metabolism & toxicology",
+      "url": "https://doi.org/10.1080/17425255.2026.2766271",
+      "peer_reviewed": true,
+      "original_title": "Can optimized beta-lactam dosing prevent gram-negative antimicrobial resistance in critically ill patients?",
+      "drugs": [],
+      "lane": "clinic",
+      "topic": "Dosing",
+      "headline": "Optimizing beta-lactam dosing for critically ill patients to prevent antimicrobial resistance"
+    },
+    {
+      "title": "Toward Continuous Exposure-Response Monitoring for Precision Pharmacotherapy: A Critical Review of Wearable Biosensors, PK/PD Modeling and Model-Informed Precision Dosing.",
+      "what": "Precision pharmacotherapy depends on timely information for treatment decisions. This critical narrative review evaluates skin-interfaced drug and response monitoring alongside pharmacokinetic/pharmacodynamic (PK/PD) modeling, therapeutic drug monitoring (TDM) and model-informed precision dosing (MIPD).",
+      "why": "Unknown if wearable drug sensing improves patient-centered clinical outcomes",
+      "pkpd_hook": "Longitudinal measurement, but dosing use requires independent calibration",
+      "source": "PubMed, Drug design, development and therapy",
+      "url": "https://doi.org/10.2147/DDDT.S663245",
+      "peer_reviewed": true,
+      "original_title": "Toward Continuous Exposure-Response Monitoring for Precision Pharmacotherapy: A Critical Review of Wearable Biosensors, PK/PD Modeling and Model-Informed Precision Dosing.",
+      "drugs": [],
+      "lane": "clinic",
+      "topic": "Dosing",
+      "headline": "Monitoring drug exposure for Precision Pharmacotherapy: A Review of Wearable Biosensors"
+    },
+    {
+      "title": "Gadoquatrane recommended by EMA for for contrast enhancement in magnetic resonance imaging (MRI) used for adults and paediatric patients of all ages",
+      "what": "For contrast enhancement in magnetic resonance imaging (MRI) used for adults and paediatric patients of all ages.",
+      "why": "EMA recommends Gadoquatrane for use in all age groups for MRI contrast enhancement.",
+      "pkpd_hook": "No pharmacokinetic or pharmacodynamic points mentioned.",
+      "source": "EMA, CHMP opinion",
+      "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/ambelvist",
+      "peer_reviewed": true,
+      "original_title": "Gadoquatrane recommended by EMA for for contrast enhancement in magnetic resonance imaging (MRI) used for adults and paediatric patients of all ages",
+      "drugs": [
+        "gadoquatrane"
+      ],
+      "lane": "discovery",
+      "topic": "",
+      "headline": "Gadoquatrane recommended by EMA for for contrast enhancement in magnetic resonance imaging (MRI) used for adults and paediatric patients"
+    }
+  ],
+  "molecule": {
+    "name": "isavuconazole",
+    "smiles": "C[C@@H](C1=NC(=CS1)C2=CC=C(C=C2)C#N)[C@](CN3C=NC=N3)(C4=C(C=CC(=C4)F)F)O",
+    "source": "PubChem",
+    "url": "https://pubchem.ncbi.nlm.nih.gov/compound/6918485",
+    "Formula": "C22H17F2N5OS",
+    "Molecular weight": 437.5,
+    "logP": 4.24,
+    "H bond donors": 1,
+    "H bond acceptors": 6,
+    "TPSA": 87.6,
+    "Rotatable bonds": 6,
+    "Rings": 4,
+    "Rule of five violations": 0,
+    "reason": {
+      "kind": "interaction",
+      "text": "In today's interaction: saquinavir and isavuconazole",
+      "url": "#lab?a=saquinavir&b=isavuconazole"
+    },
+    "atc": [
+      {
+        "code": "J02AC05",
+        "levels": [],
+        "substance": null
+      }
+    ],
+    "atc_status": "assigned",
+    "atc_source": "EMA",
+    "used_for": {
+      "text": "Isavuconazole is an antifungal medicine used to treat adults and children aged 1 year and older with invasive aspergillosis or mucormycosis (infections caused by fungi). For mucormycosis, isavuconazole is used when another medicine, amphotericin B, is not suitable.",
+      "source": "EMA summary of one medicine with this substance",
+      "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/cresemba"
+    },
+    "mechanisms": []
+  },
+  "pair": {
+    "a": "saquinavir",
+    "b": "isavuconazole",
+    "sentences": [
+      "isavuconazole is a moderate inhibitor of CYP3A and saquinavir is a sensitive substrate of CYP3A, so saquinavir exposure can be higher."
+    ],
+    "fm": 0.9,
+    "i_over_ki": 5.0,
+    "induction_fold": 1.0,
+    "illustrative_auc_ratio": 4.0,
+    "category": "moderate increase"
+  }
+}
