@@ -5,27 +5,25 @@
   "status": {
     "demo": false,
     "counts": {
-      "clinic/PubMed": 39,
-      "clinic/bioRxiv": 5,
+      "clinic/PubMed": 46,
+      "clinic/bioRxiv": 7,
+      "clinic/medRxiv": 2,
       "clinic/ClinicalTrials.gov": 20,
       "clinic/Lareb": 4,
       "discovery/EMA": 10,
       "discovery/FDA": 9,
-      "discovery/PubMed": 9,
+      "discovery/PubMed": 14,
       "discovery/ClinicalTrials.gov": 50
     },
-    "errors": {
-      "ChEMBL": "ChEMBL failed: 500 Server Error: Internal Server Error for url: https://www.ebi.ac.uk/chembl/api/data/molecule.json?pref_name__iexact=ISAVUCONAZOLE&limit=1",
-      "ChEMBL ATC levels": "ChEMBL ATC levels failed: 500 Server Error: Internal Server Error for url: https://www.ebi.ac.uk/chembl/api/data/atc_class/J02AC05.json"
-    },
+    "errors": {},
     "sources": {
-      "PubMed": 39,
-      "Preprints": 5,
+      "PubMed": 46,
+      "Preprints": 9,
       "ClinicalTrials.gov": 20,
       "Lareb": 4,
       "EMA": 10,
       "FDA": 9,
-      "PubMed discovery": 11,
+      "PubMed discovery": 16,
       "Phase 3 results": 50,
       "EUDA": 0
     },
@@ -43,37 +41,39 @@
   },
   "cards": [
     {
-      "title": "Can optimized beta-lactam dosing prevent gram-negative antimicrobial resistance in critically ill patients?",
-      "what": "Beta-lactam antimicrobial resistance (AMR) increases morbidity and mortality in critically ill patients. Standard fixed dosing often fails to achieve AMR-suppressive exposures.",
-      "why": "In vitro studies suggest higher beta-lactam exposures are needed for AMR suppression, and MIPD may help achieve these levels.",
-      "pkpd_hook": "MIPD aims to optimize beta-lactam exposure to suppress AMR-emergence by using pharmacokinetic models and therapeutic drug monitoring.",
-      "source": "PubMed, Expert opinion on drug metabolism & toxicology",
-      "url": "https://doi.org/10.1080/17425255.2026.2766271",
+      "title": "Therapeutic Drug Monitoring and Population Pharmacokinetic Model-Guided Individualized Dosing of Imatinib in Gastrointestinal Stromal Tumors: Current Evidence and Clinical Translation Challenges.",
+      "what": "Imatinib remains the cornerstone of systemic therapy for gastrointestinal stromal tumors (GISTs), but fixed-dose regimens do not adequately account for substantial interindividual pharmacokinetic variability. Because imatinib exposure is associated with both efficacy and toxicity, we believe that therapeutic drug monitoring (TDM)-interpreted through validated population pharmacokinetic (PopPK) models and Bayesian feedback, that is, model-informed precision dosing (MIPD)-should be a routine adjunct rather than an optional research tool.",
+      "why": "Therapeutic drug monitoring (TDM) with model-informed precision dosing (MIPD) is suggested for patients with suboptimal response, toxicity, hepatic or renal impairment, drug-drug interactions, or extreme body weight.",
+      "pkpd_hook": "A steady-state trough concentration of approximately 1100 ng/mL remains a useful population reference.",
+      "source": "PubMed, Current treatment options in oncology",
+      "url": "https://doi.org/10.1007/s11864-026-01434-9",
       "peer_reviewed": true,
-      "original_title": "Can optimized beta-lactam dosing prevent gram-negative antimicrobial resistance in critically ill patients?",
-      "drugs": [],
+      "original_title": "Therapeutic Drug Monitoring and Population Pharmacokinetic Model-Guided Individualized Dosing of Imatinib in Gastrointestinal Stromal Tumors: Current Evidence and Clinical Translation Challenges.",
+      "drugs": [
+        "imatinib"
+      ],
       "lane": "clinic",
-      "topic": "Dosing",
-      "headline": "Optimizing beta-lactam dosing for critically ill patients to prevent antimicrobial resistance"
+      "topic": "TDM",
+      "headline": "Imatinib Dosing adjustment for Gastrointestinal Stromal Tumors"
     },
     {
-      "title": "Toward Continuous Exposure-Response Monitoring for Precision Pharmacotherapy: A Critical Review of Wearable Biosensors, PK/PD Modeling and Model-Informed Precision Dosing.",
-      "what": "Precision pharmacotherapy depends on timely information for treatment decisions. This critical narrative review evaluates skin-interfaced drug and response monitoring alongside pharmacokinetic/pharmacodynamic (PK/PD) modeling, therapeutic drug monitoring (TDM) and model-informed precision dosing (MIPD).",
-      "why": "Unknown if wearable drug sensing improves patient-centered clinical outcomes",
-      "pkpd_hook": "Longitudinal measurement, but dosing use requires independent calibration",
-      "source": "PubMed, Drug design, development and therapy",
-      "url": "https://doi.org/10.2147/DDDT.S663245",
+      "title": "The relationship between age and endogenous biomarkers of organic anion transporters 1 and 3 (OAT1/3) in preterm neonates: A cross-sectional study.",
+      "what": "Endogenous biomarkers indicate transporter activity and can be an indirect marker of drug pharmacokinetics. Medication use in neonatal intensive care units (NICUs) can lead to potential complications because of immature clearance and distribution, as well as drug-drug interactions.",
+      "why": "The study finds a positive correlation between age and serum kynurenic acid (KNA) levels in preterm neonates.",
+      "pkpd_hook": "Postmenstrual age is significantly associated with serum KNA, explaining 7.9% of the variance.",
+      "source": "PubMed, Drug metabolism and disposition: the biological fate of chemicals",
+      "url": "https://doi.org/10.1016/j.dmd.2026.100420",
       "peer_reviewed": true,
-      "original_title": "Toward Continuous Exposure-Response Monitoring for Precision Pharmacotherapy: A Critical Review of Wearable Biosensors, PK/PD Modeling and Model-Informed Precision Dosing.",
+      "original_title": "The relationship between age and endogenous biomarkers of organic anion transporters 1 and 3 (OAT1/3) in preterm neonates: A cross-sectional study.",
       "drugs": [],
       "lane": "clinic",
-      "topic": "Dosing",
-      "headline": "Monitoring drug exposure for Precision Pharmacotherapy: A Review of Wearable Biosensors"
+      "topic": "Interaction",
+      "headline": "Age and serum kynurenic acid in preterm neonates"
     },
     {
       "title": "Gadoquatrane recommended by EMA for for contrast enhancement in magnetic resonance imaging (MRI) used for adults and paediatric patients of all ages",
       "what": "For contrast enhancement in magnetic resonance imaging (MRI) used for adults and paediatric patients of all ages.",
-      "why": "EMA recommends Gadoquatrane for use in all age groups for MRI contrast enhancement.",
+      "why": "EMA recommends Gadoquatrane for use in MRI contrast enhancement across age groups.",
       "pkpd_hook": "No pharmacokinetic or pharmacodynamic points mentioned.",
       "source": "EMA, CHMP opinion",
       "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/ambelvist",
@@ -88,19 +88,19 @@
     }
   ],
   "molecule": {
-    "name": "isavuconazole",
-    "smiles": "C[C@@H](C1=NC(=CS1)C2=CC=C(C=C2)C#N)[C@](CN3C=NC=N3)(C4=C(C=CC(=C4)F)F)O",
+    "name": "saquinavir",
+    "smiles": "CC(C)(C)NC(=O)[C@@H]1C[C@@H]2CCCC[C@@H]2CN1C[C@H]([C@H](CC3=CC=CC=C3)NC(=O)[C@H](CC(=O)N)NC(=O)C4=NC5=CC=CC=C5C=C4)O",
     "source": "PubChem",
-    "url": "https://pubchem.ncbi.nlm.nih.gov/compound/6918485",
-    "Formula": "C22H17F2N5OS",
-    "Molecular weight": 437.5,
-    "logP": 4.24,
-    "H bond donors": 1,
-    "H bond acceptors": 6,
-    "TPSA": 87.6,
-    "Rotatable bonds": 6,
-    "Rings": 4,
-    "Rule of five violations": 0,
+    "url": "https://pubchem.ncbi.nlm.nih.gov/compound/441243",
+    "Formula": "C38H50N6O5",
+    "Molecular weight": 670.9,
+    "logP": 3.09,
+    "H bond donors": 5,
+    "H bond acceptors": 7,
+    "TPSA": 166.7,
+    "Rotatable bonds": 12,
+    "Rings": 5,
+    "Rule of five violations": 1,
     "reason": {
       "kind": "interaction",
       "text": "In today's interaction: saquinavir and isavuconazole",
@@ -108,19 +108,42 @@
     },
     "atc": [
       {
-        "code": "J02AC05",
-        "levels": [],
-        "substance": null
+        "code": "J05AE01",
+        "levels": [
+          {
+            "level": 1,
+            "code": "J",
+            "name": "Antiinfectives for systemic use"
+          },
+          {
+            "level": 2,
+            "code": "J05",
+            "name": "Antivirals for systemic use"
+          },
+          {
+            "level": 3,
+            "code": "J05A",
+            "name": "Direct acting antivirals"
+          },
+          {
+            "level": 4,
+            "code": "J05AE",
+            "name": "Protease inhibitors"
+          }
+        ],
+        "substance": "saquinavir"
       }
     ],
     "atc_status": "assigned",
-    "atc_source": "EMA",
-    "used_for": {
-      "text": "Isavuconazole is an antifungal medicine used to treat adults and children aged 1 year and older with invasive aspergillosis or mucormycosis (infections caused by fungi). For mucormycosis, isavuconazole is used when another medicine, amphotericin B, is not suitable.",
-      "source": "EMA summary of one medicine with this substance",
-      "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/cresemba"
-    },
-    "mechanisms": []
+    "atc_source": "ChEMBL",
+    "used_for": null,
+    "mechanisms": [
+      {
+        "text": "Human immunodeficiency virus type 1 protease inhibitor",
+        "source": "ChEMBL",
+        "url": "https://www.ebi.ac.uk/chembl/explore/compound/CHEMBL114"
+      }
+    ]
   },
   "pair": {
     "a": "saquinavir",

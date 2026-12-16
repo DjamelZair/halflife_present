@@ -1,5 +1,5 @@
 {
-  "last_search": "2026-12-13",
+  "last_search": "2026-12-16",
   "drugs": {
     "carbetocin": {
       "searched": "2026-11-12",
@@ -14,6 +14,15 @@
         "url": "https://www.hra.nhs.uk/planning-and-improving-research/application-summaries/research-summaries/norursodeoxycholic-acid-vs-placebo-in-nash/"
       },
       "mechanism": null
+    },
+    "saquinavir": {
+      "searched": "2026-12-16",
+      "used_for": null,
+      "mechanism": {
+        "text": "INVIRASE brand of saquinavir mesylate is an inhibitor of the human immunodeficiency virus (HIV) protease.",
+        "source": "DailyMed, web search snippet",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=SAQUINAVIR"
+      }
     }
   }
 }
