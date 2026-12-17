@@ -1,0 +1,164 @@
+{
+  "date": "2026-12-18",
+  "mode": "mistral",
+  "demo": false,
+  "status": {
+    "demo": false,
+    "counts": {
+      "clinic/PubMed": 57,
+      "clinic/bioRxiv": 6,
+      "clinic/medRxiv": 3,
+      "clinic/ClinicalTrials.gov": 20,
+      "clinic/Lareb": 4,
+      "discovery/EMA": 8,
+      "discovery/FDA": 8,
+      "discovery/PubMed": 21,
+      "discovery/ClinicalTrials.gov": 50
+    },
+    "errors": {},
+    "sources": {
+      "PubMed": 57,
+      "Preprints": 9,
+      "ClinicalTrials.gov": 20,
+      "Lareb": 4,
+      "EMA": 8,
+      "FDA": 8,
+      "PubMed discovery": 23,
+      "Phase 3 results": 50,
+      "EUDA": 0
+    },
+    "zero_streaks": {
+      "ClinicalTrials.gov": 0,
+      "EMA": 0,
+      "EUDA": 43,
+      "FDA": 0,
+      "Lareb": 0,
+      "Phase 3 results": 0,
+      "Preprints": 0,
+      "PubMed": 0,
+      "PubMed discovery": 0
+    }
+  },
+  "cards": [
+    {
+      "title": "Endoplasmic Reticulum-Localized Organic Anion Transporter 2 Mediates the Zidovudine-Probenecid Interaction.",
+      "what": "The clinically documented interaction between zidovudine (ZDV) and probenecid has generally been attributed to inhibition of UDP-glucuronosyltransferase (UGT), but its mechanistic basis remains incompletely defined. Because ZDV is a substrate of organic anion transporter 2 (OAT2), which is localized to the endoplasmic reticulum (ER) membrane in human hepatocytes, we examined the role of OAT2 in ZDV glucuronidation.",
+      "why": "OAT2 knockdown increases intracellular Zidovudine levels and decreases its glucuronide formation, suggesting a role in the interaction.",
+      "pkpd_hook": "OAT2-mediated transport contributes to Zidovudine glucuronidation and is trans-stimulated by its glucuronide. Probenecid inhibits OAT2-mediated Zidovudine uptake.",
+      "source": "PubMed, Clinical pharmacology and therapeutics",
+      "url": "https://doi.org/10.1002/cpt.70592",
+      "peer_reviewed": true,
+      "original_title": "Endoplasmic Reticulum-Localized Organic Anion Transporter 2 Mediates the Zidovudine-Probenecid Interaction.",
+      "drugs": [
+        "probenecid"
+      ],
+      "lane": "clinic",
+      "topic": "Clinic",
+      "headline": "Endoplasmic reticulum OAT2 influences Zidovudine-Probenecid Interaction"
+    },
+    {
+      "title": "Mechanisms of vancomycin-induced nephrotoxicity and the renal protective role of imipenem/cilastatin in combination therapy: a narrative review.",
+      "what": "Vancomycin is essential for treating severe bacterial infections due to its unique antibacterial mechanism and broad spectrum. However, its use is often restricted by nephrotoxicity, which complicates patient management.",
+      "why": "Imipenem/Cilastatin can reduce vancomycin-induced nephrotoxicity through multiple mechanisms.",
+      "pkpd_hook": "Imipenem amplifies Cilastatin's renal protective effects by competitively inhibiting its renal elimination through organic anion transporters 1/3 (OAT1/OAT3)-mediated Drug-Drug Interaction.",
+      "source": "PubMed, Frontiers in cell and developmental biology",
+      "url": "https://doi.org/10.3389/fcell.2026.2036056",
+      "peer_reviewed": true,
+      "original_title": "Mechanisms of vancomycin-induced nephrotoxicity and the renal protective role of imipenem/cilastatin in combination therapy: a narrative review.",
+      "drugs": [],
+      "lane": "clinic",
+      "topic": "Clinic",
+      "headline": "Imipenem/Cilastatin reduces Vancomycin nephrotoxicity"
+    },
+    {
+      "title": "Mrna encoding influenza a virus, subtype h1n1, strain a/wisconsin/67/2022, hemagglutinin glycoprotein,mrna encoding influenza a virus, subtype h3n2, strain a/darwin/6/2021, hemagglutinin glycoprotein,mrna encoding influenza b virus, strain b/austria/1359417/2021, hemagglutinin glycoprotein recommended by EMA for immunisation for the prevention of influenza disease in adults",
+      "what": "Immunisation for the prevention of influenza disease in adults",
+      "why": "",
+      "pkpd_hook": "",
+      "source": "EMA, CHMP opinion",
+      "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/mflusiva",
+      "peer_reviewed": true,
+      "original_title": "Mrna encoding influenza a virus, subtype h1n1, strain a/wisconsin/67/2022, hemagglutinin glycoprotein,mrna encoding influenza a virus, subtype h3n2, strain a/darwin/6/2021, hemagglutinin glycoprotein,mrna encoding influenza b virus, strain b/austria/1359417/2021, hemagglutinin glycoprotein recommended by EMA for immunisation for the prevention of influenza disease in adults",
+      "drugs": [
+        "mrna encoding influenza a virus, subtype h1n1, strain a/wisconsin/67/2022, hemagglutinin glycoprotein,mrna encoding influenza a virus, subtype h3n2, strain a/darwin/6/2021, hemagglutinin glycoprotein,mrna encoding influenza b virus, strain b/austria/1359417/2021, hemagglutinin glycoprotein"
+      ],
+      "lane": "discovery",
+      "topic": "",
+      "headline": "EMA recommends mRNA vaccines for influenza prevention in adults"
+    }
+  ],
+  "molecule": {
+    "name": "dronedarone",
+    "smiles": "CCCCC1=C(C2=C(O1)C=CC(=C2)NS(=O)(=O)C)C(=O)C3=CC=C(C=C3)OCCCN(CCCC)CCCC",
+    "source": "PubChem",
+    "url": "https://pubchem.ncbi.nlm.nih.gov/compound/208898",
+    "Formula": "C31H44N2O5S",
+    "Molecular weight": 556.8,
+    "logP": 7.05,
+    "H bond donors": 1,
+    "H bond acceptors": 6,
+    "TPSA": 88.8,
+    "Rotatable bonds": 18,
+    "Rings": 3,
+    "Rule of five violations": 2,
+    "reason": {
+      "kind": "interaction",
+      "text": "In today's interaction: saquinavir and dronedarone",
+      "url": "#lab?a=saquinavir&b=dronedarone"
+    },
+    "atc": [
+      {
+        "code": "C01BD07",
+        "levels": [
+          {
+            "level": 1,
+            "code": "C",
+            "name": "Cardiovascular system"
+          },
+          {
+            "level": 2,
+            "code": "C01",
+            "name": "Cardiac therapy"
+          },
+          {
+            "level": 3,
+            "code": "C01B",
+            "name": "Antiarrhythmics, class i and iii"
+          },
+          {
+            "level": 4,
+            "code": "C01BD",
+            "name": "Antiarrhythmics, class III"
+          }
+        ],
+        "substance": "dronedarone"
+      }
+    ],
+    "atc_status": "assigned",
+    "atc_source": "ChEMBL",
+    "used_for": {
+      "text": "Dronedarone is an antiarrhythmic medicine used to maintain normal heart rhythm in adults whose normal heart rhythm has been restored after a period of paroxysmal or persistent atrial fibrillation. Atrial fibrillation is when the atria (the upper chambers of the heart) contract irregularly and rapidly, and this abnormality can be short-lasting (paroxysmal) or it can last longer than a few days (persistent).",
+      "source": "EMA summary of one medicine with this substance",
+      "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/multaq"
+    },
+    "mechanisms": [
+      {
+        "text": "Mechanism not fully understood (FDA label)",
+        "source": "DailyMed",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3bd4006a-8bad-4909-ac6d-b6d84390155c"
+      }
+    ]
+  },
+  "pair": {
+    "a": "saquinavir",
+    "b": "dronedarone",
+    "sentences": [
+      "dronedarone is a moderate inhibitor of CYP3A and saquinavir is a sensitive substrate of CYP3A, so saquinavir exposure can be higher."
+    ],
+    "fm": 0.9,
+    "i_over_ki": 5.0,
+    "induction_fold": 1.0,
+    "illustrative_auc_ratio": 4.0,
+    "category": "moderate increase"
+  }
+}
