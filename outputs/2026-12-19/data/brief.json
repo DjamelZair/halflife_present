@@ -1,0 +1,168 @@
+{
+  "date": "2026-12-19",
+  "mode": "mistral",
+  "demo": false,
+  "status": {
+    "demo": false,
+    "counts": {
+      "clinic/PubMed": 56,
+      "clinic/bioRxiv": 10,
+      "clinic/medRxiv": 1,
+      "clinic/ClinicalTrials.gov": 20,
+      "clinic/Lareb": 4,
+      "discovery/EMA": 8,
+      "discovery/FDA": 7,
+      "discovery/PubMed": 14,
+      "discovery/ClinicalTrials.gov": 50
+    },
+    "errors": {},
+    "sources": {
+      "PubMed": 56,
+      "Preprints": 11,
+      "ClinicalTrials.gov": 20,
+      "Lareb": 4,
+      "EMA": 8,
+      "FDA": 7,
+      "PubMed discovery": 15,
+      "Phase 3 results": 50,
+      "EUDA": 0
+    },
+    "zero_streaks": {
+      "ClinicalTrials.gov": 0,
+      "EMA": 0,
+      "EUDA": 44,
+      "FDA": 0,
+      "Lareb": 0,
+      "Phase 3 results": 0,
+      "Preprints": 0,
+      "PubMed": 0,
+      "PubMed discovery": 0
+    }
+  },
+  "cards": [
+    {
+      "title": "What we Learned From the US FDA Approvals in 2025: A Review of Clinical Pharmacokinetic Drug Interactions From New Drug Applications.",
+      "what": "This analysis aimed to provide mechanistic insights and assess the clinical relevance of pharmacokinetic drug-drug interactions (DDIs) associated with small-molecule new molecular entities (NMEs) approved by the U.S. FDA in 2025.",
+      "why": "Three drugs (elinzanetant, rilzabrutinib, sebetralstat) exhibit significant interactions with itraconazole or ritonavir as sensitive CYP3A substrates.",
+      "pkpd_hook": "CYP3A substrates and inhibitors identified, with elinzanetant, rilzabrutinib, and sebetralstat showing AUCRs of 5.20-8.34.",
+      "source": "PubMed, Clinical and translational science",
+      "url": "https://doi.org/10.1111/cts.70807",
+      "peer_reviewed": true,
+      "original_title": "What we Learned From the US FDA Approvals in 2025: A Review of Clinical Pharmacokinetic Drug Interactions From New Drug Applications.",
+      "drugs": [
+        "itraconazole",
+        "midazolam",
+        "phenytoin",
+        "rifampicin",
+        "ritonavir"
+      ],
+      "lane": "clinic",
+      "topic": "Interaction",
+      "headline": "Pharmacokinetic Drug Interactions from 2025 FDA Approvals: focus on CYP3A"
+    },
+    {
+      "title": "Association of the CYP3A phenotype marker 4β-hydroxycholesterol with abemaciclib exposure, and of exposure with clinical dose reduction, in breast cancer.",
+      "what": "Abemaciclib, a cyclin-dependent kinase 4/6 inhibitor for breast cancer, demonstrates substantial interindividual pharmacokinetic variability and often requires dose reduction owing to dose-limiting toxicities. This study investigated whether the endogenous CYP3A phenotype marker 4β-hydroxycholesterol (4β-OHC) and genetic polymorphisms are associated with systemic drug exposure and clinical dose modifications.",
+      "why": "Study finds that higher levels of the endogenous CYP3A phenotype marker 4β-hydroxycholesterol are associated with increased abemaciclib exposure in breast cancer patients.",
+      "pkpd_hook": "Plasma 4β-hydroxycholesterol and age were independent determinants of abemaciclib exposure.",
+      "source": "PubMed, British journal of clinical pharmacology",
+      "url": "https://doi.org/10.1002/bcp.70986",
+      "peer_reviewed": true,
+      "original_title": "Association of the CYP3A phenotype marker 4β-hydroxycholesterol with abemaciclib exposure, and of exposure with clinical dose reduction, in breast cancer.",
+      "drugs": [],
+      "lane": "clinic",
+      "topic": "Interaction",
+      "headline": "Abemaciclib exposure linked to CYP3A phenotype marker 4β-hydroxycholesterol"
+    },
+    {
+      "title": "Enlicitide decanoate recommended by EMA for indicated in adults with primary hypercholesterolaemia or mixed dyslipidaemia",
+      "what": "Indicated in adults with primary hypercholesterolaemia or mixed dyslipidaemia",
+      "why": "New treatment option for managing high cholesterol in adults",
+      "pkpd_hook": "Not specified in the abstract",
+      "source": "EMA, CHMP opinion",
+      "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/secorzio",
+      "peer_reviewed": true,
+      "original_title": "Enlicitide decanoate recommended by EMA for indicated in adults with primary hypercholesterolaemia or mixed dyslipidaemia",
+      "drugs": [
+        "enlicitide decanoate"
+      ],
+      "lane": "discovery",
+      "topic": "",
+      "headline": "EMA recommends enlicitide decanoate for adults with high cholesterol"
+    }
+  ],
+  "molecule": {
+    "name": "itraconazole",
+    "smiles": "CCC(C)N1C(=O)N(C=N1)C2=CC=C(C=C2)N3CCN(CC3)C4=CC=C(C=C4)OC[C@H]5CO[C@](O5)(CN6C=NC=N6)C7=C(C=C(C=C7)Cl)Cl",
+    "source": "PubChem",
+    "url": "https://pubchem.ncbi.nlm.nih.gov/compound/55283",
+    "Formula": "C35H38Cl2N8O4",
+    "Molecular weight": 705.6,
+    "logP": 5.58,
+    "H bond donors": 0,
+    "H bond acceptors": 9,
+    "TPSA": 104.7,
+    "Rotatable bonds": 11,
+    "Rings": 7,
+    "Rule of five violations": 2,
+    "reason": {
+      "kind": "interaction",
+      "text": "In today's interaction: itraconazole and midazolam",
+      "url": "#lab?a=itraconazole&b=midazolam"
+    },
+    "atc": [
+      {
+        "code": "J02AC02",
+        "levels": [
+          {
+            "level": 1,
+            "code": "J",
+            "name": "Antiinfectives for systemic use"
+          },
+          {
+            "level": 2,
+            "code": "J02",
+            "name": "Antimycotics for systemic use"
+          },
+          {
+            "level": 3,
+            "code": "J02A",
+            "name": "Antimycotics for systemic use"
+          },
+          {
+            "level": 4,
+            "code": "J02AC",
+            "name": "Triazole and tetrazole derivatives"
+          }
+        ],
+        "substance": "itraconazole"
+      }
+    ],
+    "atc_status": "assigned",
+    "atc_source": "ChEMBL",
+    "used_for": {
+      "text": "Itraconazole capsules are indicated for the treatment of the following fungal infections in immunocompromised and non-immunocompromised patients: Blastomycosis, pulmonary and extrapulmonary Histoplasmosis, including chronic cavitary pulmonary disease and disseminated, non-meningeal histoplasmosis, and Aspergillosis, pulmonary and extrapulmonary, in patients who are intolerant of or who are refractory to amphotericin B therapy. Specimens for fungal cultures and other relevant laboratory studies (wet mount, histopathology, serology) should be obtained before therapy to isolate and identify causative organisms. Therapy may be instituted before the results of the cultures and other laboratory studies are known; however, once these results become available, antiinfective therapy should be adjusted accordingly.",
+      "source": "FDA label",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2ab38a8a-3708-4b97-9f7f-8e554a15348d"
+    },
+    "mechanisms": [
+      {
+        "text": "Cytochrome P450 51 inhibitor",
+        "source": "ChEMBL",
+        "url": "https://www.ebi.ac.uk/chembl/explore/compound/CHEMBL64391"
+      }
+    ]
+  },
+  "pair": {
+    "a": "itraconazole",
+    "b": "midazolam",
+    "sentences": [
+      "itraconazole is a strong inhibitor of CYP3A and midazolam is a sensitive substrate of CYP3A, so midazolam exposure can be higher."
+    ],
+    "fm": 0.9,
+    "i_over_ki": 50.0,
+    "induction_fold": 1.0,
+    "illustrative_auc_ratio": 8.5,
+    "category": "strong increase"
+  }
+}
