@@ -105,6 +105,23 @@
     <p class="hint">Drag to turn it, pinch to zoom.</p>
     <p class="why-today" id="molecule-why"></p>
     <section class="drug-info" id="drug-info-full" aria-label="About this molecule"></section>
+
+    <!-- the FDA example table: a role per enzyme and transporter, and a way into the Lab with this drug in place -->
+    <section class="fda-roles" id="molecule-fda" aria-labelledby="molecule-fda-title">
+      <h2 id="molecule-fda-title">FDA interaction table</h2>
+      <ul class="chips" id="molecule-roles"></ul>
+      <p class="note" id="molecule-no-roles" hidden></p>
+      <p class="note" id="molecule-weak" hidden></p>
+      <button class="button-quiet" id="molecule-to-lab" type="button" hidden></button>
+    </section>
+
+    <!-- FDA's own words from the label, quoted, kept apart from the table above -->
+    <section class="label-interactions" id="molecule-label" hidden>
+      <h2>Drug interactions on the label</h2>
+      <blockquote id="molecule-label-quote"></blockquote>
+      <p class="note" id="molecule-label-source"></p>
+    </section>
+
     <h2>Properties</h2>
     <dl class="properties" id="molecule-properties"></dl>
     <p class="note" id="molecule-props-note">Calculated with RDKit from the structure.</p>
@@ -123,7 +140,31 @@
 
 <main id="view-lab" data-view="lab" class="column lab" hidden>
   <h1 id="pair-title">Lab</h1>
-  <p class="status" id="no-story" hidden>The FDA table shows no substrate with an inhibitor or inducer on a shared enzyme or transporter for this pair. The table lists examples, so this does not rule out an interaction.</p>
+  <!-- no PK finding. never-meet.js says which of the three cases it is and fills this in -->
+  <section class="never-meet" id="no-story" aria-labelledby="nm-title" hidden>
+    <h2 id="nm-title"></h2>
+    <p class="nm-lead" id="nm-lead"></p>
+    <div class="nm-grid" data-case="">
+      <div class="nm-side">
+        <h3 id="nm-name-a"></h3>
+        <ul class="chips nm-gates" id="nm-gates-a"></ul>
+        <p class="note nm-none" id="nm-none-a" hidden></p>
+      </div>
+      <div class="nm-between" aria-hidden="true"><span class="nm-bar"></span></div>
+      <div class="nm-side">
+        <h3 id="nm-name-b"></h3>
+        <ul class="chips nm-gates" id="nm-gates-b"></ul>
+        <p class="note nm-none" id="nm-none-b" hidden></p>
+      </div>
+    </div>
+    <div class="nm-shared" id="nm-shared" hidden>
+      <h3 id="nm-shared-title"></h3>
+      <ul id="nm-shared-list"></ul>
+    </div>
+    <p class="note" id="nm-weak" hidden></p>
+    <p class="note" id="nm-hint" hidden></p>
+    <p class="note" id="nm-examples"></p>
+  </section>
 
     <section id="story" hidden>
       <div id="live">
@@ -162,11 +203,19 @@
 
     <section class="story-pick" aria-label="Pick two drugs">
       <div class="story-examples" id="examples"></div>
+      <!-- our own dropdown, picker.js. every message sits under the field it is about -->
       <div class="pickers">
-        <label>First drug<input id="lab-a" list="lab-drugs" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Search the FDA table"></label>
+        <div class="field">
+          <label for="lab-a">First drug</label>
+          <input id="lab-a" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Search the FDA table">
+          <p class="field-message" id="lab-message-a" role="status"></p>
+        </div>
         <button class="button-quiet swap" id="lab-swap" type="button" aria-label="Swap the two drugs">Swap</button>
-        <label>Second drug<input id="lab-b" list="lab-drugs" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Search the FDA table"></label>
-        <datalist id="lab-drugs"></datalist>
+        <div class="field">
+          <label for="lab-b">Second drug</label>
+          <input id="lab-b" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Search the FDA table">
+          <p class="field-message" id="lab-message-b" role="status"></p>
+        </div>
       </div>
       <p class="status" id="lab-message" role="status"></p>
     </section>
@@ -179,13 +228,16 @@
           <div class="role-group"><h2 id="role-title-a"></h2><ul class="chips" id="role-list-a"></ul></div>
           <div class="role-group"><h2 id="role-title-b"></h2><ul class="chips" id="role-list-b"></ul></div>
         </div>
+        <p class="note" id="story-weak" hidden></p>
         <a class="text-link" id="story-source" target="_blank" rel="noopener">FDA table of enzyme and transporter interactions</a>
       </section>
     </section>
 
     <details class="story-nerds" id="nerds">
-      <summary>For the nerds</summary>
+      <summary>For the nerds<span class="nerds-sub" id="nerds-sub"></span></summary>
+      <p class="note" id="nerds-about">The sliders and the two charts behind the illustrative AUC ratio: the ICH M12 static model, with fm, I/Ki and induction to play with.</p>
       <p class="note" id="nerds-transporter" hidden>A transporter interaction, so no ratio here. The static model in this lab covers enzymes.</p>
+      <p class="note" id="nerds-empty" hidden></p>
 
       <!-- the app's own lab, lab.js fills it. its results list is hidden, the story shows those facts above -->
       <section id="lab-results" hidden>

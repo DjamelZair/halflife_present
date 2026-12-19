@@ -1,7 +1,7 @@
 // the Lab: two drugs, three steps, one number. the sliders and charts are lab.js, folded away under "For the nerds".
 // app.js hands over the data and says when the Lab is open, the 3D only runs while it is
 
-import { buildStory } from "./lab-story-model.js";
+import { buildStory, WEAK_LINE } from "./lab-story-model.js";
 
 const STRUCTURES = "lab-structures";
 const EXAMPLES = [["ceritinib", "rivaroxaban"], ["rifampicin", "midazolam"], ["probenecid", "methotrexate"]];
@@ -24,12 +24,6 @@ let opened = "";
 const slug = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const structure = (name) => fetch(`${STRUCTURES}/${slug(name)}.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 const theme = () => (document.documentElement.dataset.theme === "light" ? "light" : "dark");
-
-function resolve(typed) {
-  const key = typed.trim().toLowerCase();
-  const inn = model.names[key] ?? key;
-  return [...cyp.rows, ...cyp.transporters].find((r) => r.drug.toLowerCase() === inn)?.drug ?? null;
-}
 
 function paintLabels(list, root = byId("stage-labels")) {
   const shown = new Set(list.map((l) => l.id));
@@ -94,20 +88,29 @@ function fillBelow() {
   byId("story-sentences").replaceChildren(...story.sentences.slice(0, 2).map((text) => Object.assign(document.createElement("li"), { textContent: text })));
   byId("story-notes").replaceChildren(...story.notes.map((text) => Object.assign(document.createElement("p"), { className: "note", textContent: text })));
   const chips = (drug) => [
-    ...cyp.rows.filter((r) => r.drug === drug).map((r) => `${cap(r.role)}, ${r.enzyme}`),
-    ...cyp.transporters.filter((r) => r.drug === drug).map((r) => `${cap(r.role)}, ${r.transporter}`),
+    ...cyp.rows.filter((r) => r.drug === drug).map((r) => ({ text: `${cap(r.role)}, ${r.enzyme}`, weak: r.role.startsWith("weak") })),
+    ...cyp.transporters.filter((r) => r.drug === drug).map((r) => ({ text: `${cap(r.role)}, ${r.transporter}`, weak: false })),
   ];
+  let anyWeak = false;
   const relevant = [...story.sentences.join(" ").matchAll(/\b(CYP\w+|P-gp|BCRP|OATP\w+|OAT\d|OCT2|MATE[\w-]+)\b/g)].map((m) => m[1]);
   const fill = (titleId, listId, drug) => {
     byId(titleId).textContent = cap(drug);
     const all = chips(drug);
-    const shown = all.filter((text) => relevant.some((r) => text.endsWith(`, ${r}`)));
-    byId(listId).replaceChildren(...(shown.length ? shown : all).map((text) => Object.assign(document.createElement("li"), { textContent: text })));
+    const picked = all.filter((c) => relevant.some((r) => c.text.endsWith(`, ${r}`)));
+    const shown = picked.length ? picked : all;
+    anyWeak ||= shown.some((c) => c.weak);
+    byId(listId).replaceChildren(...shown.map((c) => {
+      const li = Object.assign(document.createElement("li"), { textContent: c.text });
+      if (c.weak) li.className = "weak";
+      return li;
+    }));
   };
   fill("role-title-a", "role-list-a", story.victim);
   fill("role-title-b", "role-list-b", story.perpetrator);
   byId("story-source").href = cyp.url;
-  byId("nerds-transporter").hidden = story.ratio !== null;
+  // a weak role on screen with no finding behind it looks like a broken app, so say why
+  byId("story-weak").textContent = WEAK_LINE;
+  byId("story-weak").hidden = !anyWeak;
 }
 
 // reduced motion: no animation at all, the three steps one below the other
@@ -144,17 +147,8 @@ async function getScene() {
   return scenePromise;
 }
 
-async function open(a, b) {
-  const key = `${a}|${b}`;
-  if (key === opened) return;
-  opened = key;
-  const id = ++loadId;
-  story = buildStory({ cyp, model, a, b, brief });
-  byId("story").hidden = !story;
-  byId("story-facts").hidden = !story;
-  byId("pair-title").textContent = `${cap(a)} + ${b}`;
-  byId("no-story").hidden = !!story;
-  if (!story) return;
+// the words are on screen straight away, the 3D catches up. a device without WebGL still gets the whole story
+async function loadScene(id) {
   const [victim, perpetrator] = await Promise.all([structure(story.victim), structure(story.perpetrator)]);
   if (id !== loadId) return;
   byId("no-structure").hidden = !!(victim && perpetrator);
@@ -166,19 +160,42 @@ async function open(a, b) {
   }
   if (id !== loadId) return;
   scene.setStory(story, victim, perpetrator);
-  fillLabels(byId("stage-labels"));
-  setNumber(byId("result"));
-  fillBelow();
+  scene.setStep(step);  // the words went up before the 3D was there, so tell it which step we are on
+  paintLabels(scene.labels());
   if (stills()) showStills();
-  else showStep(0);
 }
 
-// the pickers belong to lab.js, the story follows whatever pair they hold
-export function openStoryFromPickers() {
-  if (!cyp) return;
-  const a = resolve(byId("lab-a").value);
-  const b = resolve(byId("lab-b").value);
-  if (a && b && a !== b) open(a, b);
+/**
+ * Build the story for a pair that lab.js already resolved. Returns false when the FDA tables link nothing,
+ * and then lab.js shows the "they never meet" picture instead. The answer is immediate, the 3D follows.
+ */
+export function openStory(a, b) {
+  if (!cyp) return false;
+  const key = `${a}|${b}`;
+  if (key !== opened) {
+    opened = key;
+    story = buildStory({ cyp, model, a, b, brief });
+    loadId++;  // a scene still on its way belongs to an older pair now
+    if (story) {
+      fillLabels(byId("stage-labels"));
+      setNumber(byId("result"));
+      fillBelow();
+      showStep(0);
+      loadScene(loadId);
+    }
+  }
+  byId("story").hidden = !story;
+  byId("story-facts").hidden = !story;
+  return !!story;
+}
+
+/** Nothing of an old pair stays on screen while a field is unresolved. */
+export function clearStory() {
+  opened = "";
+  story = null;
+  loadId++;
+  byId("story").hidden = true;
+  byId("story-facts").hidden = true;
 }
 
 export function setStoryActive(on) {
@@ -238,6 +255,4 @@ export function setupStory(cypData, modelData, briefData) {
   byId("nerds").addEventListener("toggle", () => {
     if (byId("nerds").open) byId("slider-fm").dispatchEvent(new Event("input"));
   });
-  for (const id of ["lab-a", "lab-b"]) byId(id).addEventListener("change", openStoryFromPickers);
-  byId("lab-swap").addEventListener("click", openStoryFromPickers);
 }

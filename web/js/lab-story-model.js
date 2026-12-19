@@ -73,6 +73,76 @@ function transporterStory(findings, model) {
   };
 }
 
+// every gate a drug touches, enzymes and transporters together, with the kind of role it plays there
+export function gatesOf(cyp, drug, model) {
+  const key = drug.toLowerCase();
+  const kind = (role) => {
+    if (model.roles.substrate.includes(role) || role === "substrate") return "substrate";
+    return role.endsWith("inhibitor") ? "inhibitor" : "inducer";
+  };
+  return [
+    ...cyp.rows.filter((r) => r.drug.toLowerCase() === key).map((r) => ({ target: r.enzyme, role: r.role, kind: kind(r.role), weak: r.role.startsWith("weak"), note: r.note ?? "" })),
+    ...cyp.transporters.filter((r) => r.drug.toLowerCase() === key).map((r) => ({ target: r.transporter, role: r.role, kind: kind(r.role), weak: false, note: r.note ?? "" })),
+  ];
+}
+
+/**
+ * Why a pair has no PK finding. Three different answers and they are not the same thing:
+ *   apart     the two never touch the same enzyme or transporter at all
+ *   same-role they do share one, but both act on it the same way, so there is no victim and no perpetrator
+ *   weak      one is a substrate and the other does act on it, but FDA calls that effect weak
+ * Only called when checkPair and checkTransporters found nothing.
+ */
+export function buildNoFinding({ cyp, model, a, b }) {
+  const gates = { a: gatesOf(cyp, a, model), b: gatesOf(cyp, b, model) };
+  const inTable = { a: gates.a.length > 0, b: gates.b.length > 0 };
+  const names = [...new Set(gates.a.map((g) => g.target))].filter((t) => gates.b.some((g) => g.target === t));
+  const shared = names.map((target) => ({
+    target,
+    a: gates.a.filter((g) => g.target === target),
+    b: gates.b.filter((g) => g.target === target),
+  }));
+  // a substrate on one side and something acting on it from the other, where FDA's own category is weak
+  const weak = shared.filter(({ a: ga, b: gb }) => [[ga, gb], [gb, ga]].some(([victim, perp]) =>
+    victim.some((g) => g.kind === "substrate") && perp.some((g) => g.kind !== "substrate" && g.weak)));
+  const reason = !shared.length ? "apart" : weak.length ? "weak" : "same-role";
+  const sorted = [...names].sort();
+  return { reason, drugs: { a, b }, gates, shared, weak, inTable, sharedNames: sorted.length ? list(sorted) : "" };
+}
+
+// the FDA tables are examples, never a full list. this line goes under every one of the three answers
+export const EXAMPLES_LINE = "The FDA table holds examples, not every drug, so this does not rule out an interaction.";
+// a weak role is in the table because a pharmacist wants to see it, but it never makes a finding here
+export const WEAK_LINE = "A role marked weak is FDA's own lowest category. It stays in the table because it is "
+  + "worth knowing, but the lab never builds a finding on it.";
+
+export function noFindingWords(result) {
+  const { a, b } = result.drugs;
+  if (result.reason === "apart") {
+    return {
+      title: "They never meet",
+      lead: `The FDA table gives ${a} and ${b} no enzyme or transporter in common, so there is no place where one `
+        + "can change the other.",
+      hint: "",
+    };
+  }
+  if (result.reason === "weak") {
+    const names = list(result.weak.map((s) => s.target).sort());
+    return {
+      title: "They meet, but only weakly",
+      lead: `${cap(a)} and ${b} both act on ${names}, one as a substrate and the other on top of it, but FDA puts `
+        + "that effect in its weak category.",
+      hint: WEAK_LINE,
+    };
+  }
+  return {
+    title: "They meet, but in the same role",
+    lead: `${cap(a)} and ${b} both act on ${result.sharedNames}, and both in the same role, so neither one is the `
+      + "substrate the other works on. With no victim and no perpetrator the PK model has nothing to say.",
+    hint: "Two drugs can still add up through what they do in the body rather than how they are cleared.",
+  };
+}
+
 // null when the FDA tables link nothing for this pair
 export function buildStory({ cyp, model, a, b, brief }) {
   const findings = checkPair(cyp.rows, a, b, model.roles);

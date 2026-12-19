@@ -1,7 +1,12 @@
-// the Lab screen: two drugs, what the FDA table says about them, and the ICH M12 sliders
+// the Lab screen: two drugs, what the FDA table says about them, and the ICH M12 sliders.
+// this file owns the two fields, so there is one place that decides whether there is a conclusion at all
 
 import { aucRatio, category, checkPair, checkTransporters, concentrationCurve, illustrativeInputs, sentence, transporterSentence } from "./m12.js";
 import { drawCurveChart, drawFmChart } from "./charts.js";
+import { createPicker } from "./picker.js";
+import { resolveMessage, resolveName } from "./resolve.js";
+import { showNoFinding } from "./never-meet.js";
+import { clearStory, openStory } from "./lab-story.js";
 
 const byId = (id) => document.getElementById(id);
 const capitalise = (s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -20,13 +25,19 @@ const SLIDERS = {
 
 let cyp = null;
 let model = null;
-let names = new Map();
+let names = {};
+let drugs = [];
 
-function resolve(name) {
-  const key = name.trim().toLowerCase();
-  if (!key) return "";
-  const inn = names.get(key) ?? key; // somebody may still type rifampin, the table says rifampicin
-  return [...cyp.rows, ...cyp.transporters].find((r) => r.drug.toLowerCase() === inn)?.drug ?? null;
+export function labDrugs() {
+  return drugs;
+}
+
+/** What the two fields currently mean. Nothing downstream resolves a name of its own. */
+export function readPair() {
+  return {
+    a: resolveName(byId("lab-a").value, drugs, names),
+    b: resolveName(byId("lab-b").value, drugs, names),
+  };
 }
 
 function values() {
@@ -61,71 +72,107 @@ function resetSliders(findings) {
   refreshModel();
 }
 
+function rolesOf(name) {
+  return [
+    ...cyp.rows.filter((r) => r.drug === name).map((r) => ({ text: `${capitalise(r.role)}, ${r.enzyme}`, weak: r.role.startsWith("weak") })),
+    ...cyp.transporters.filter((r) => r.drug === name).map((r) => ({ text: `${capitalise(r.role)}, ${r.transporter}`, weak: false })),
+  ];
+}
+
 function roleChips(name, target) {
   const rows = [
-    ...(cyp.atc?.[name] ?? []).map((code) => `ATC ${code}`),
-    ...cyp.rows.filter((r) => r.drug === name).map((r) => `${capitalise(r.role)}, ${r.enzyme}`),
-    ...cyp.transporters.filter((r) => r.drug === name).map((r) => `${capitalise(r.role)}, ${r.transporter}`),
+    ...(cyp.atc?.[name] ?? []).map((code) => ({ text: `ATC ${code}`, weak: false })),
+    ...rolesOf(name),
   ];
-  target.replaceChildren(...rows.map((text) => {
+  target.replaceChildren(...rows.map(({ text, weak }) => {
     const li = document.createElement("li");
     li.textContent = text;
+    if (weak) li.className = "weak";
     return li;
   }));
 }
 
-function update({ keepSliders = false } = {}) {
-  const typedA = byId("lab-a").value;
-  const typedB = byId("lab-b").value;
-  const a = resolve(typedA);
-  const b = resolve(typedB);
-  const message = byId("lab-message");
-  const results = byId("lab-results");
-  const model_ = byId("lab-model");
-  results.hidden = true;
-  model_.hidden = true;
+/** Nothing downstream of the two fields stays on screen while a field is unresolved. */
+function clearConclusion() {
+  byId("lab-results").hidden = true;
+  byId("lab-model").hidden = true;
+  byId("no-story").hidden = true;
+  byId("pair-title").textContent = "Lab";
+  clearStory();
+}
 
-  const unknown = [[typedA, a], [typedB, b]].filter(([, found]) => found === null).map(([typed]) => typed.trim());
-  if (unknown.length) {
-    message.textContent = `${unknown.join(" and ")} ${unknown.length > 1 ? "are" : "is"} not in the FDA table. Pick a name from the list.`;
-    return;
-  }
+// what "For the nerds" holds, said in the summary and again inside, so it is never an empty box
+function describeNerds(state) {
+  const sub = { none: "nothing to model for this pair", transporter: "no ratio for this pair", model: "sliders and charts" }[state];
+  byId("nerds-sub").textContent = sub ? ` · ${sub}` : "";
+  byId("nerds-about").hidden = state === "none";
+  byId("nerds-transporter").hidden = state !== "transporter";
+  const empty = byId("nerds-empty");
+  const text = {
+    none: "Pick two drugs that share an enzyme and the sliders and charts appear here.",
+    transporter: "",
+    model: "",
+  }[state];
+  empty.textContent = text;
+  empty.hidden = !text;
+}
+
+function update({ keepSliders = false } = {}) {
+  const { a: ra, b: rb } = readPair();
+  byId("lab-message-a").textContent = resolveMessage(ra);
+  byId("lab-message-b").textContent = resolveMessage(rb);
+  const message = byId("lab-message");
+  clearConclusion();
+
+  const a = ra.drug;
+  const b = rb.drug;
   if (!a || !b) {
-    message.textContent = "Pick two drugs to see what the FDA table says about them.";
+    // a field that already explains itself gets no second message down here
+    const unexplained = [ra, rb].every((r) => r.state === "empty");
+    message.textContent = unexplained ? "Pick two drugs to see what the FDA table says about them."
+      : [ra, rb].some((r) => r.state === "empty") ? "Pick the other drug too." : "";
+    describeNerds("none");
     return;
   }
   if (a === b) {
     message.textContent = "Pick two different drugs.";
+    describeNerds("none");
     return;
   }
+  message.textContent = "";
   history.replaceState(null, "", `#lab?a=${encodeURIComponent(a)}&b=${encodeURIComponent(b)}`);
 
+  byId("pair-title").textContent = `${capitalise(a)} + ${b}`;
   byId("lab-name-a").textContent = capitalise(a);
   byId("lab-name-b").textContent = capitalise(b);
   roleChips(a, byId("lab-roles-a"));
   roleChips(b, byId("lab-roles-b"));
-  results.hidden = false;
+  byId("lab-results").hidden = false;
 
   const findings = checkPair(cyp.rows, a, b, model.roles);
-  const list = byId("lab-findings");
   const transporterFindings = checkTransporters(cyp.transporters, a, b);
   const sentences = [...findings.map(sentence), ...transporterFindings.map(transporterSentence)];
-  list.replaceChildren(...sentences.map((text) => {
-    const li = document.createElement("li");
-    li.textContent = capitalise(text);
-    return li;
-  }));
+  const list = byId("lab-findings");
+  list.replaceChildren(...sentences.map((text) => Object.assign(document.createElement("li"), { textContent: capitalise(text) })));
   list.hidden = !sentences.length;
-  if (!sentences.length) {
-    message.textContent = "The FDA table shows no substrate with an inhibitor or inducer on a shared enzyme or transporter for this pair. The table lists examples, so this does not rule out an interaction.";
+
+  // exactly one of the two: the three step story, or the picture of why there is no finding
+  const built = openStory(a, b);
+  byId("no-story").hidden = built;
+  if (!built) {
+    showNoFinding({ cyp, model, a, b });
+    describeNerds("none");
     return;
   }
-  // the static model is about enzymes, a transporter link gets no number
-  message.textContent = findings.length ? "" : "A transporter interaction, so no ratio here. The static model in this lab covers enzymes.";
+  describeNerds(findings.length ? "model" : "transporter");
   if (!findings.length) return;
-  model_.hidden = false;
+  byId("lab-model").hidden = false;
   if (keepSliders) refreshModel();
   else resetSliders(findings);
+}
+
+export function refreshLab(options) {
+  update(options);
 }
 
 function readHash() {
@@ -136,28 +183,31 @@ function readHash() {
 // the lab link on Today carries the pair after the question mark
 export function openFromHash(pair) {
   const params = readHash();
-  const a = params?.get("a") ?? byId("lab-a").value ?? "";
-  const b = params?.get("b") ?? byId("lab-b").value ?? "";
-  byId("lab-a").value = a || pair?.a || "";
-  byId("lab-b").value = b || pair?.b || "";
+  // a parameter in the address wins even when it is empty on purpose, that is how the Molecule screen opens
+  // the Lab with one drug in place and the other field waiting
+  const pick = (key, fallback) => (params?.has(key) ? params.get(key) : byId(`lab-${key}`).value || fallback || "");
+  const a = pick("a", pair?.a);
+  const b = pick("b", pair?.b);
+  byId("lab-a").value = a;
+  byId("lab-b").value = b;
   update();
 }
 
 export function setupLab(cypData, modelData) {
   cyp = cypData;
   model = modelData;
-  names = new Map(Object.entries(modelData.names));
-  const drugs = [...new Set([...cyp.rows, ...cyp.transporters].map((r) => r.drug))].sort((x, y) => x.localeCompare(y));
-  byId("lab-drugs").replaceChildren(...drugs.map((d) => {
-    const option = Object.assign(document.createElement("option"), { value: d });
-    if (cyp.atc?.[d]) option.label = `ATC ${cyp.atc[d].join(", ")}`;
-    return option;
-  }));
+  names = modelData.names;
+  drugs = [...new Set([...cyp.rows, ...cyp.transporters].map((r) => r.drug))].sort((x, y) => x.localeCompare(y));
   byId("lab-source").href = cyp.url;
   byId("lab-source-date").textContent = cyp.transporterSource;
   for (const id of ["lab-a", "lab-b"]) {
+    createPicker(byId(id), {
+      drugs,
+      label: (name) => (cyp.atc?.[name] ? `ATC ${cyp.atc[name].join(", ")}` : ""),
+      onPick: () => update(),
+      onType: () => update(),
+    });
     byId(id).addEventListener("change", () => update());
-    byId(id).addEventListener("input", (e) => { if (resolve(e.target.value)) update(); });
   }
   for (const id of Object.keys(SLIDERS)) byId(`slider-${id}`).addEventListener("input", refreshModel);
   byId("lab-reset").addEventListener("click", () => update());

@@ -59,6 +59,29 @@ The person building it (the repo owner) wants the **easiest version** first.
   `tests/conftest.py` blocks the internet and blanks the key for every test. Local hook: `git config core.hooksPath scripts/hooks`,
   it runs pytest and refuses a staged diff with the search key in it.
 * On Today, under the molecule comes the Interaction of the day box first, then the molecule's facts, then the cards. Both screens show the whole molecule, never a crop.
+* The Lab's two fields are owned by `web/js/lab.js`, the one place that decides whether there is a conclusion
+  at all. Nothing downstream resolves a name of its own. `web/js/resolve.js`: exact wins, a single match on the
+  **start** of a name resolves by itself ("abiratero" is abiraterone), several offer a list, none says so and
+  offers the nearest name by edit distance. A match in the middle of a name never resolves by itself, "x" is in
+  oseltamivir carboxylate. Every message sits under its own field, and while either field is unresolved no
+  heading, story or conclusion is on screen. `web/js/picker.js` is our own dropdown instead of a datalist: rows a
+  touch target tall with the ATC code, arrow keys and Enter, Escape closes, and it scrolls the field clear of the
+  phone keyboard (visualViewport) before it opens.
+* No PK finding is three different answers, not one (`buildNoFinding` in `lab-story-model.js`, drawn by
+  `never-meet.js`): **apart**, they share no enzyme or transporter at all; **same-role**, they share one but both
+  act on it the same way, so there is no victim and no perpetrator (amiodarone and verapamil both inhibit CYP3A
+  and P-gp), and that one hints at the pharmacodynamic side; **weak**, one is a substrate and the other does act
+  on it but FDA's own category is weak. Each shows both drugs with their own gates, shared ones marked on both
+  sides, and the line that the FDA table holds examples.
+* A weak role is in the table because a pharmacist wants to see it, and `WEAK_LINE` says so wherever one is on
+  screen (the Lab's role chips, the "they never meet" view, the Molecule screen), so no finding never reads as a
+  broken app.
+* On the Molecule screen a looked-up drug shows its FDA table roles and a button into the Lab with it in place
+  (`#lab?a=<drug>&b=`), or the honest "not in FDA's example table, so there is no data here", never "no
+  interactions". Under that, FDA's own Drug Interactions section from the label through openFDA
+  (`web/js/label-interactions.js`), quoted, trimmed on a sentence, with the US label named and a DailyMed link.
+  Only a single ingredient label, never a combination product's, so nothing is shown for paracetamol. `resolve.nameCandidates`
+  bridges the names: PubChem says "Cyclosporin A", the table says ciclosporin and openFDA says cyclosporine.
 * Hosting: GitHub Actions for the daily job. The app is a **static web app on GitHub Pages** (HTML, CSS,
   JavaScript with three.js), `web/index.html` at the main address, the portfolio page at `/about.html`, reading the
   JSON the pipeline writes. `scripts/build_site.py` checks `brief.json` against `data/brief.schema.json` first, a

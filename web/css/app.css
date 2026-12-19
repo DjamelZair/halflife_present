@@ -920,3 +920,31 @@ h2 {
   .reveal { opacity: 1; transform: none; }
   .ready .reveal, .card, .button, body { transition: none; }
 }
+
+/* the Molecule screen's FDA table section and the quoted label */
+.fda-roles,
+.label-interactions {
+  margin-top: var(--space-xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.fda-roles h2,
+.label-interactions h2 { margin: 0; }
+
+.fda-roles button {
+  align-self: flex-start;
+  margin-top: var(--space-xs);
+}
+
+/* FDA's own words, so it looks like a quotation and not like something the app wrote */
+.label-interactions blockquote {
+  margin: 0;
+  padding: var(--space-md);
+  border: 1px solid var(--card-line);
+  border-radius: var(--radius-card);
+  background: var(--card-bg);
+  font-size: var(--text-sm);
+  line-height: 1.55;
+}

@@ -1,6 +1,9 @@
 // the Molecule screen: everything else about the molecule of the day, the 3D itself stays on the one canvas
 
 import { renderDrugInfo, renderWhyToday } from "./drug-info.js";
+import { labelInteractions } from "./label-interactions.js";
+import { nameCandidates } from "./resolve.js";
+import { WEAK_LINE } from "./lab-story-model.js";
 
 const ELEMENTS = { C: "Carbon", O: "Oxygen", N: "Nitrogen", S: "Sulphur", Cl: "Chlorine", F: "Fluorine", H: "Hydrogen" };
 const SWATCH = { C: "c", O: "o", N: "n", S: "s", Cl: "cl", F: "f", H: "h" };
@@ -54,16 +57,66 @@ export function showHydrogensInLegend(structure, hydrogens) {
 }
 
 // its enzyme and transporter roles, from the FDA tables only
-function fdaRoles(cyp, name) {
+function fdaRoles(cyp, name, names) {
   if (!cyp) return [];
-  const key = name.toLowerCase();
+  // PubChem's title can be "Cyclosporin A" where the table says ciclosporin, so try every name it goes by
+  const key = nameCandidates(name, names).find((n) =>
+    cyp.rows.some((r) => r.drug.toLowerCase() === n) || cyp.transporters.some((r) => r.drug.toLowerCase() === n));
+  if (!key) return [];
   return [
-    ...cyp.rows.filter((r) => r.drug.toLowerCase() === key).map((r) => `${r.role}, ${r.enzyme}`),
-    ...cyp.transporters.filter((r) => r.drug.toLowerCase() === key).map((r) => `${r.role}, ${r.transporter}`),
+    ...cyp.rows.filter((r) => r.drug.toLowerCase() === key).map((r) => ({ text: `${r.role}, ${r.enzyme}`, weak: r.role.startsWith("weak"), drug: r.drug })),
+    ...cyp.transporters.filter((r) => r.drug.toLowerCase() === key).map((r) => ({ text: `${r.role}, ${r.transporter}`, weak: false, drug: r.drug })),
   ];
 }
 
-export function renderMoleculeScreen(mol, structure, cyp) {
+// the FDA table section: the roles, or an honest "no data here", and the way into the Lab
+function renderFdaRoles(cyp, name, names) {
+  const roles = fdaRoles(cyp, name, names);
+  const list = byId("molecule-roles");
+  list.replaceChildren(...roles.map(({ text, weak }) => {
+    const li = document.createElement("li");
+    li.textContent = text.charAt(0).toUpperCase() + text.slice(1);
+    if (weak) li.className = "weak";
+    return li;
+  }));
+  list.hidden = !roles.length;
+  const none = byId("molecule-no-roles");
+  // not being in a list of examples says nothing about whether a drug interacts
+  none.textContent = `${name.charAt(0).toUpperCase() + name.slice(1)} is not in FDA's example table, so there is no `
+    + "data here for it. The table holds examples, so that is not the same as having no interactions.";
+  none.hidden = roles.length > 0;
+  const weak = byId("molecule-weak");
+  weak.textContent = WEAK_LINE;
+  weak.hidden = !roles.some((r) => r.weak);
+  const button = byId("molecule-to-lab");
+  button.hidden = !roles.length;
+  if (roles.length) {
+    const inTable = roles[0].drug;
+    button.textContent = `See ${inTable} interactions in the Lab`;
+    button.onclick = () => { location.hash = `#lab?a=${encodeURIComponent(inTable)}&b=`; };
+  }
+}
+
+// FDA's own label text, fetched per drug. it arrives late, so an older lookup never overwrites a newer one
+let labelAt = 0;
+async function renderLabel(name, names) {
+  const id = ++labelAt;
+  const section = byId("molecule-label");
+  section.hidden = true;
+  byId("molecule-label-quote").textContent = "";
+  const found = await labelInteractions(name, names);
+  if (id !== labelAt || !found) return;
+  byId("molecule-label-quote").textContent = found.text;
+  byId("molecule-label-source").replaceChildren(
+    document.createTextNode(`Quoted from the US prescribing information for ${found.generic}`
+      + `${found.effective ? `, version of ${found.effective}` : ""}, through openFDA. Not the European SmPC. `),
+    Object.assign(document.createElement("a"), { className: "text-link", href: found.url, target: "_blank",
+                                                 rel: "noopener", textContent: "Read the label" }),
+  );
+  section.hidden = false;
+}
+
+export function renderMoleculeScreen(mol, structure, cyp, names = {}) {
   const empty = !mol;
   byId("molecule-stage").hidden = empty || !structure;
   byId("molecule-sheet").hidden = empty;
@@ -87,16 +140,8 @@ export function renderMoleculeScreen(mol, structure, cyp) {
 
   renderWhyToday(byId("molecule-why"), mol.reason);
   renderDrugInfo(byId("drug-info-full"), mol);
-  const roles = fdaRoles(cyp, mol.name);
-  if (roles.length) {
-    const row = document.createElement("div");
-    const dt = document.createElement("dt");
-    const dd = document.createElement("dd");
-    dt.textContent = "FDA table";
-    dd.textContent = roles.join("; ");
-    row.append(dt, dd);
-    byId("molecule-properties").append(row);
-  }
+  renderFdaRoles(cyp, mol.name, names);
+  renderLabel(mol.name, names);
 
   const source = byId("molecule-source");
   source.hidden = !mol.url;

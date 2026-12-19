@@ -2173,6 +2173,69 @@ def _stories(tmp_path, pairs, brief=None):
     return json.loads(out)
 
 
+# typing a name, and the three answers for a pair with no PK finding
+
+def _resolved(tmp_path, typed, pairs=()):
+    site = _site_builder()
+    for name, content in {"cyp": site.cyp_json(), "model": site.model_json()}.items():
+        (tmp_path / f"{name}.json").write_text(json.dumps(content), encoding="utf-8")
+    out = subprocess.run(["node", str(config.ROOT / "tests/resolve_check.mjs"),
+                          str(tmp_path / "cyp.json"), str(tmp_path / "model.json"), *typed, "--", *pairs],
+                         capture_output=True, text=True, check=True).stdout
+    return json.loads(out)
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="needs node")
+def test_a_half_typed_name_resolves_when_only_one_drug_matches(tmp_path):
+    out = _resolved(tmp_path, ["abiratero", "ABIRATERONE", "rifampin", "everolimus", "xyz123", "flu", ""])
+    half, shouting, us, whole, nonsense, many, empty = out["resolved"]
+    assert half["state"] == "exact" and half["drug"] == "abiraterone"  # nothing else it can be
+    assert shouting["drug"] == "abiraterone"  # case never matters
+    assert us["drug"] == "rifampicin"  # a US name still lands on the European one
+    assert whole["drug"] == "everolimus"
+    assert nonsense["state"] == "none" and "not in the FDA table" in nonsense["message"]
+    assert many["state"] == "many" and many["matchCount"] > 1 and "Pick one" in many["message"]
+    assert "4 drugs match" in many["message"]
+    assert empty["state"] == "empty" and empty["message"] == ""
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="needs node")
+def test_a_letter_in_the_middle_of_a_name_never_resolves_by_itself(tmp_path):
+    """"x" sits inside oseltamivir carboxylate, and nobody typing an x meant that."""
+    out = _resolved(tmp_path, ["x", "carbox"])
+    letter, middle = out["resolved"]
+    assert letter["state"] == "many" and letter["drug"] is None and letter["matchCount"] > 1
+    # only one drug has these letters in it, and it still does not resolve, because they are not its start
+    assert middle["state"] == "many" and middle["matches"] == ["oseltamivir carboxylate"] and middle["drug"] is None
+    assert "1 drug matches" in middle["message"]
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="needs node")
+def test_a_misspelling_gets_the_nearest_name_and_nonsense_gets_none(tmp_path):
+    out = _resolved(tmp_path, ["rifampicn", "verapamill", "zzzzzzzz"])
+    near, also_near, far = out["resolved"]
+    assert "Did you mean rifampicin?" in near["message"]
+    assert "Did you mean verapamil?" in also_near["message"]
+    assert far["suggestion"] is None and "Did you mean" not in far["message"]  # no guess is better than a wild one
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="needs node")
+def test_no_pk_finding_is_three_different_answers(tmp_path):
+    """Sharing nothing, sharing a gate in the same role and sharing it weakly are not the same thing."""
+    out = _resolved(tmp_path, [], ["amiodarone,verapamil", "amiodarone,midazolam", "paracetamol,caffeine"])
+    same_role, weak, apart = out["noFinding"]
+    # both inhibit CYP3A and P-gp, neither is the other's substrate, so there is no victim and no perpetrator
+    assert same_role["reason"] == "same-role" and same_role["sharedNames"] == "CYP3A and P-gp"
+    assert "both in the same role" in same_role["words"]["lead"]
+    assert "add up through what they do in the body" in same_role["words"]["hint"]  # the hand-off to the PD finding
+    # midazolam is a CYP3A substrate and amiodarone does inhibit CYP3A, but FDA calls that weak
+    assert weak["reason"] == "weak" and weak["sharedNames"] == "CYP3A" and weak["anyWeak"]
+    assert "weak" in weak["words"]["title"] and "never builds a finding" in weak["words"]["hint"]
+    # these two share no gate at all, which is the only case that is really "they never meet"
+    assert apart["reason"] == "apart" and apart["sharedNames"] == ""
+    assert apart["words"]["title"] == "They never meet"
+
+
 @pytest.mark.skipif(shutil.which("node") is None, reason="needs node")
 def test_the_three_example_stories(tmp_path):
     out = _stories(tmp_path, ["ceritinib,rivaroxaban", "midazolam,rifampicin", "probenecid,methotrexate", "paracetamol,caffeine"])

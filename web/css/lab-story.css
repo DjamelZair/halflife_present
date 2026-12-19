@@ -238,3 +238,181 @@
 
 /* the pair is the heading, at the size of the Molecule screen's title so two long names fit */
 #pair-title { font-size: var(--text-lg); }
+
+/* the two drug fields. every message sits under its own field, so it is never about the other one */
+.pickers .field {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+
+.pickers .field label {
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  font-weight: 500;
+}
+
+.field-message:empty { display: none; }
+
+.field-message {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  line-height: 1.4;
+}
+
+/* our own dropdown. rows are a touch target tall, and it keeps out of the keyboard's way */
+.picker-list {
+  position: absolute;
+  z-index: 20;
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: var(--space-xs);
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid var(--card-line);
+  border-radius: var(--radius-card);
+  background: var(--page);
+  box-shadow: 0 18px 40px rgb(0 0 0 / 45%);
+  overscroll-behavior: contain;
+}
+
+.picker-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  min-height: var(--touch);
+  padding: 0 var(--space-md);
+  border-radius: var(--space-md);
+  cursor: pointer;
+}
+
+.picker-list li.on,
+.picker-list li:hover { background: var(--chip-bg); }
+
+.picker-name { font-size: var(--text-sm); font-weight: 500; }
+
+.picker-tag {
+  flex: none;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+/* a weak role is real FDA data but the model never uses it, so it reads quieter than the rest */
+.chips li.weak,
+.nm-chip.weak {
+  border-style: dashed;
+  color: var(--text-secondary);
+}
+
+/* no PK finding: the two drugs with their own gates, and nothing drawn between them */
+.never-meet {
+  margin-top: var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.never-meet h2 { font: 600 var(--text-lg) var(--font-display); }
+
+.never-meet h3 {
+  margin: 0 0 var(--space-sm);
+  font: 600 var(--text-sm) var(--font-display);
+}
+
+.nm-lead { color: var(--text-secondary); }
+
+.nm-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: var(--space-sm);
+  align-items: stretch;
+}
+
+.nm-side {
+  padding: var(--space-md);
+  border: 1px solid var(--card-line);
+  border-radius: var(--radius-card);
+  background: var(--card-bg);
+}
+
+.nm-gates {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-xs);
+}
+
+.nm-chip {
+  padding: 6px var(--space-md);
+  border: 1px solid var(--chip-line);
+  border-radius: var(--radius-pill);
+  background: var(--chip-bg);
+  font-size: var(--text-xs);
+  font-weight: 500;
+}
+
+/* a gate both drugs touch, marked on both sides so the eye pairs them up itself.
+   in light mode --interaction-bg is the one dark accent, so the text on it comes from the interaction tokens */
+.nm-chip.shared {
+  border-color: var(--interaction-line);
+  background: var(--interaction-bg);
+  color: var(--interaction-text);
+}
+
+/* the gap between them is the point when they share nothing at all */
+.nm-between {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+}
+
+.nm-bar {
+  width: 1px;
+  height: 100%;
+  background: var(--card-line);
+}
+
+.nm-grid[data-case="apart"] .nm-bar { background: repeating-linear-gradient(var(--card-line) 0 4px, transparent 4px 10px); }
+
+.nm-shared {
+  padding: var(--space-md);
+  border: 1px solid var(--interaction-line);
+  border-radius: var(--radius-card);
+  background: var(--interaction-bg);
+  color: var(--interaction-text);
+}
+
+.nm-shared h3 { color: var(--interaction-text); }
+
+.nm-shared ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  list-style: none;
+}
+
+.nm-shared li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--text-xs);
+  color: var(--interaction-secondary);
+}
+
+.nm-shared-target {
+  color: var(--interaction-text);
+  font: 600 var(--text-sm) var(--font-display);
+}
+
+.nm-none { margin: 0; }
+
+.nerds-sub { color: var(--text-secondary); font-size: var(--text-xs); font-weight: 400; }
+
+/* a shared gate that is also a weak role: quieter, but on the dark accent, so from the interaction tokens */
+.nm-chip.shared.weak { color: var(--interaction-secondary); }

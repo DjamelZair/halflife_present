@@ -3,7 +3,7 @@
 import { renderToday, renderTodayError } from "./today.js";
 import { renderMoleculeScreen, showHydrogensInLegend } from "./molecule-screen.js";
 import { labUnavailable, openFromHash, setupLab } from "./lab.js";
-import { openStoryFromPickers, setStoryActive, setStoryTheme, setupStory } from "./lab-story.js";
+import { setStoryActive, setStoryTheme, setupStory } from "./lab-story.js";
 import { displayName, findCompound, moleculeCard, structureFor, suggestions } from "./lookup.js";
 
 const VIEWS = ["today", "molecule", "lab"];
@@ -54,7 +54,6 @@ function showView() {
   placeCanvas(view);
   if (view === "lab" && labReady) {
     openFromHash(brief?.pair);
-    openStoryFromPickers();
   }
   setStoryActive(view === "lab");
   if (dataReady) showLookup(view === "molecule" ? new URLSearchParams(location.hash.split("?")[1] ?? "").get("q") : null, view);
@@ -133,12 +132,12 @@ function lookupStatus(text) {
 }
 
 function showToday() {
-  renderMoleculeScreen(brief?.molecule ?? null, structure, cyp);
+  renderMoleculeScreen(brief?.molecule ?? null, structure, cyp, model?.names);
   putInScene(structure);
 }
 
 function showFound() {
-  renderMoleculeScreen(found.mol, found.structure, cyp);
+  renderMoleculeScreen(found.mol, found.structure, cyp, model?.names);
   if (found.structure) putInScene(found.structure);
   document.getElementById("lookup-back").hidden = false;
   document.getElementById("lookup-name").value = found.mol.name;
@@ -235,14 +234,13 @@ async function load() {
     structure = molecule;
     wanted ??= molecule;
     renderToday(brief, molecule, cyp);
-    renderMoleculeScreen(brief.molecule, molecule, cyp);
+    renderMoleculeScreen(brief.molecule, molecule, cyp, model?.names);
     if (cyp && model) {
       setupLab(cyp, model);
       setupStory(cyp, model, brief);
       labReady = true;
       if (location.hash.startsWith("#lab")) {
         openFromHash(brief.pair);
-        openStoryFromPickers();
       }
     } else {
       labUnavailable();
