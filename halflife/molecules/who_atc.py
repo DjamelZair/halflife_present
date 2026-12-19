@@ -14,7 +14,7 @@ from datetime import date, timedelta
 import requests
 
 from halflife import config
-from halflife.names import to_inn
+from halflife.names import normalise_query, to_inn
 from halflife.notify import admin
 
 log = logging.getLogger(__name__)
@@ -66,8 +66,12 @@ def parse_code(page: str, code: str) -> dict:
 
 
 def codes_for(name: str) -> list[str]:
-    inn = to_inn(name)
-    return parse_search(_page(name=inn), inn)
+    """WHO's own spelling can differ by a letter, alfa against alpha, so ask for each spelling in turn."""
+    for term in normalise_query(to_inn(name)):
+        found = parse_search(_page(name=term), term)
+        if found:
+            return found
+    return []
 
 
 def _load() -> dict:

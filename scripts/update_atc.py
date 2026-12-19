@@ -1,6 +1,11 @@
 """ATC codes for every drug in the FDA tables, for the Lab pickers: data/atc_reference.csv. I run this by hand now and then.
 
-    python scripts/update_atc.py
+    python scripts/update_atc.py              # ask about every drug
+    python scripts/update_atc.py --gaps-only  # keep what we have, only ask about drugs with no code yet
+
+Same chain as the molecule screen: ChEMBL, then EMA, then the WHO index, then NLM. WHO wants ten seconds
+between requests, so a full run takes a while and --gaps-only is the one I normally want after an FDA rebuild.
+A drug none of the four know keeps no row at all. No code found, no field, the app never says a code does not exist.
 """
 
 import sys
@@ -14,30 +19,67 @@ sys.path.insert(0, str(ROOT))
 
 from halflife import config  # noqa: E402
 from halflife.interactions import cyp  # noqa: E402
-from halflife.molecules import drug_info  # noqa: E402
+from halflife.molecules import drug_info, who_atc  # noqa: E402
 from halflife.sources import ema  # noqa: E402
 
 
-def main() -> None:
-    rows, failed, today = [], [], date.today().isoformat()
+def _try(ask, drug):
+    """None means nobody could be asked, which is not the same as an empty answer."""
+    try:
+        return list(ask(drug))
+    except Exception as e:
+        print(f"  {drug}: {type(e).__name__} {e}", flush=True)
+        return None
+
+
+def codes_for(drug: str, medicines: list[dict]) -> tuple[list[str], str, str]:
+    """The codes, where they came from, and a note when a source knew the drug but not a full code."""
+    molecule = _try(lambda d: (drug_info.find_molecule(d) or {}).get("atc_classifications") or [], drug)
+    if molecule:
+        return molecule, "ChEMBL", ""
+    found = _try(lambda d: drug_info.ema_atc_codes(drug_info.ema_row(d, medicines)), drug)
+    if found:
+        return found, "EMA", ""
+    entries = who_atc.lookup(drug)  # never raises, None when WHO could not be asked
+    if entries:
+        return [e["code"] for e in entries], "WHO ATC index", ""
+    nlm = _try(drug_info.nlm_atc, drug) or []
+    full = [e["code"] for e in nlm if len(e["code"]) == 7]
+    if full:
+        return full, "NLM", ""
+    # RxClass knows the level 4 class but RxNorm has no code for the substance. A class is not a substance
+    # code, so it does not go in the table, but it is worth saying out loud
+    return [], "", f"NLM only has the level 4 class {nlm[0]['code']}" if nlm else ""
+
+
+def main(gaps_only: bool = False) -> None:
     medicines = ema.medicines()
+    today = date.today().isoformat()
+    have = {}
+    if gaps_only and config.ATC_TABLE.exists():
+        old = pd.read_csv(config.ATC_TABLE)
+        have = {d: g for d, g in old.groupby("drug")}
     drugs = [d for d in cyp.all_drugs() if " and " not in d and d.lower() not in cyp.VAGUE]
-    for drug in drugs:
-        try:
-            molecule = drug_info.find_molecule(drug)
-        except Exception as e:
-            failed.append(f"{drug}: {e}")
+    rows, nothing, notes = [], [], []
+    for n, drug in enumerate(drugs, 1):
+        if drug in have:
+            rows += have[drug].to_dict("records")
             continue
-        codes = list((molecule or {}).get("atc_classifications") or [])
-        source = "ChEMBL"
+        codes, source, note = codes_for(drug, medicines)
+        rows += [{"drug": drug, "atc": code, "source": f"{source} (retrieved {today})"} for code in codes]
         if not codes:
-            codes, source = drug_info.ema_atc_codes(drug_info.ema_row(drug, medicines)), "EMA"
-        rows.extend({"drug": drug, "atc": code, "source": f"{source} (retrieved {today})"} for code in codes)
+            nothing.append(drug)
+        if note:
+            notes.append(f"{drug}: {note}")
+        if n % 20 == 0:
+            print(f"{n} of {len(drugs)}", flush=True)
     pd.DataFrame(rows).sort_values(["drug", "atc"]).to_csv(config.ATC_TABLE, index=False)
-    print(f"{len({r['drug'] for r in rows})} of {len(drugs)} drugs have an ATC code, {len(rows)} codes")
-    if failed:
-        print("Could not check:", failed)
+    print(f"\n{len({r['drug'] for r in rows})} of {len(drugs)} drugs have an ATC code, {len(rows)} codes")
+    if notes:
+        print("\nA class but no substance code:\n  " + "\n  ".join(notes))
+    if nothing:
+        print(f"\nNo code from ChEMBL, EMA, WHO or NLM ({len(nothing)}), these keep no row:\n  " + "\n  ".join(nothing))
 
 
 if __name__ == "__main__":
-    main()
+    main("--gaps-only" in sys.argv)

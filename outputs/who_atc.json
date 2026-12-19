@@ -416,5 +416,141 @@
   "sonrotoclax": {
     "checked": "2026-12-14",
     "entries": []
+  },
+  "adefovir": {
+    "checked": "2026-12-19",
+    "entries": []
+  },
+  "curcumin": {
+    "checked": "2026-12-19",
+    "entries": []
+  },
+  "oseltamivir carboxylate": {
+    "checked": "2026-12-19",
+    "entries": []
+  },
+  "piperine": {
+    "checked": "2026-12-19",
+    "entries": []
+  },
+  "r-venlafaxine": {
+    "checked": "2026-12-19",
+    "entries": []
+  },
+  "s-mephenytoin": {
+    "checked": "2026-12-19",
+    "entries": []
+  },
+  "s-venlafaxine": {
+    "checked": "2026-12-19",
+    "entries": []
+  },
+  "sevabertinib": {
+    "checked": "2026-12-19",
+    "entries": [
+      {
+        "code": "L01EH06",
+        "levels": [
+          {
+            "level": 1,
+            "code": "L",
+            "name": "ANTINEOPLASTIC AND IMMUNOMODULATING AGENTS"
+          },
+          {
+            "level": 2,
+            "code": "L01",
+            "name": "ANTINEOPLASTIC AGENTS"
+          },
+          {
+            "level": 3,
+            "code": "L01E",
+            "name": "PROTEIN KINASE INHIBITORS"
+          },
+          {
+            "level": 4,
+            "code": "L01EH",
+            "name": "Human epidermal growth factor receptor 2 (HER2) tyrosine kinase inhibitors"
+          }
+        ],
+        "substance": "sevabertinib",
+        "url": "https://atcddd.fhi.no/atc_ddd_index/?code=L01EH06"
+      }
+    ]
+  },
+  "taletrectinib": {
+    "checked": "2026-12-19",
+    "entries": []
+  },
+  "tenofovir": {
+    "checked": "2026-12-19",
+    "entries": []
+  },
+  "zileuton": {
+    "checked": "2026-12-19",
+    "entries": []
+  },
+  "zongertinib": {
+    "checked": "2026-12-19",
+    "entries": [
+      {
+        "code": "L01EH04",
+        "levels": [
+          {
+            "level": 1,
+            "code": "L",
+            "name": "ANTINEOPLASTIC AND IMMUNOMODULATING AGENTS"
+          },
+          {
+            "level": 2,
+            "code": "L01",
+            "name": "ANTINEOPLASTIC AGENTS"
+          },
+          {
+            "level": 3,
+            "code": "L01E",
+            "name": "PROTEIN KINASE INHIBITORS"
+          },
+          {
+            "level": 4,
+            "code": "L01EH",
+            "name": "Human epidermal growth factor receptor 2 (HER2) tyrosine kinase inhibitors"
+          }
+        ],
+        "substance": "zongertinib",
+        "url": "https://atcddd.fhi.no/atc_ddd_index/?code=L01EH04"
+      }
+    ]
+  },
+  "peginterferon alpha-2a": {
+    "checked": "2026-12-19",
+    "entries": [
+      {
+        "code": "L03AB11",
+        "levels": [
+          {
+            "level": 1,
+            "code": "L",
+            "name": "ANTINEOPLASTIC AND IMMUNOMODULATING AGENTS"
+          },
+          {
+            "level": 2,
+            "code": "L03",
+            "name": "IMMUNOSTIMULANTS"
+          },
+          {
+            "level": 3,
+            "code": "L03A",
+            "name": "IMMUNOSTIMULANTS"
+          },
+          {
+            "level": 4,
+            "code": "L03AB",
+            "name": "Interferons"
+          }
+        ],
+        "substance": "peginterferon alfa-2a",
+        "url": "https://atcddd.fhi.no/atc_ddd_index/?code=L03AB11"
+      }
+    ]
   }
 }

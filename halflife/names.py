@@ -94,4 +94,9 @@ def normalise_query(name: str) -> list[str]:
         out.append(INN_TO_US[n])
     if n in US_TO_INN:
         out.append(US_TO_INN[n])
-    return out
+    # WHO and the INN spell the interferons "alfa", FDA writes "alpha". Same substance, one letter apart,
+    # and without this peginterferon alfa-2a looks like a drug nobody has ever given a code to
+    out += [swapped for term in list(out)
+            for swapped in (term.replace("alpha", "alfa"), term.replace("alfa", "alpha"))
+            if swapped != term]
+    return list(dict.fromkeys(out))
