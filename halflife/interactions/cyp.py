@@ -11,14 +11,17 @@ import pandas as pd
 from halflife import config
 from halflife.names import europeanise, to_inn
 
-SUBSTRATE_ROLES = {"sensitive substrate", "moderate sensitive substrate", "moderate substrate"}
+# the roles the model acts on. FDA also lists weak inhibitors and inducers and those stay in the table, a
+# pharmacist wants to see them, but a weak one never makes a finding on its own, so they are kept apart
+SUBSTRATE_ROLES = {"sensitive substrate", "moderate sensitive substrate"}
 INHIBITOR_ROLES = {"strong inhibitor", "moderate inhibitor"}
 INDUCER_ROLES = {"strong inducer", "moderate inducer"}
+WEAK_ROLES = {"weak inhibitor", "weak inducer"}
 
 
 @lru_cache(maxsize=1)
 def load_table() -> pd.DataFrame:
-    df = pd.read_csv(config.CYP_TABLE)
+    df = pd.read_csv(config.CYP_TABLE, keep_default_na=False)  # an empty note is an empty note, not a NaN
     df["key"] = df["drug"].str.lower()
     return df
 
@@ -37,11 +40,11 @@ def all_drugs() -> list[str]:
 
 def roles_for(drug: str) -> pd.DataFrame:
     df = load_table()
-    return df[df["key"] == to_inn(drug).lower()][["drug", "enzyme", "role"]]
+    return df[df["key"] == to_inn(drug).lower()][["drug", "enzyme", "role", "note"]]
 
 
 # vague entries, not one medicine, so I skip them for text matching and the daily pair
-VAGUE = {"oral contraceptives", "grapefruit juice"}
+VAGUE = {"oral contraceptives", "grapefruit juice", "tobacco (smoking)"}
 
 
 def find_drugs(text: str) -> list[str]:
@@ -136,12 +139,12 @@ def interacts(a: str, b: str) -> bool:
 def all_pairs() -> list[tuple[str, str]]:
     """Every (substrate, inhibitor or inducer) pair that shares an enzyme or transporter in the FDA table."""
     df = load_table()
-    df = df[~df["key"].isin(VAGUE)]
+    # a combination like lopinavir and ritonavir stays out of the daily pick, "x and y and z" does not read as a pair
+    df = df[~df["key"].isin(VAGUE) & ~df["key"].str.contains(" and ")]
     victims = df[df["role"].isin(SUBSTRATE_ROLES)]
     perps = df[df["role"].isin(INHIBITOR_ROLES | INDUCER_ROLES)]
     merged = victims.merge(perps, on="enzyme", suffixes=("_v", "_p"))
     pairs = {(v, p) for v, p in zip(merged["drug_v"], merged["drug_p"]) if v != p}
-    # a combination like lopinavir and ritonavir stays out of the daily pick, "x and y and z" does not read as a pair
     t = load_transporters()
     t = t[~t["key"].isin(VAGUE) & ~t["key"].str.contains(" and ")]
     joined = t[t["role"] == "substrate"].merge(t[t["role"] == "inhibitor"], on="transporter", suffixes=("_v", "_p"))

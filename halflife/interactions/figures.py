@@ -16,9 +16,10 @@ ROLE_COLOUR = {"substrate": P["navy"], "inhibitor": P["steel"], "inducer": P["ac
 
 
 def _role_group(role: str) -> str:
+    # the last word says it, so a weak inhibitor lands with the inhibitors and not with the inducers
     if role in cyp.SUBSTRATE_ROLES or role == "substrate":
         return "substrate"
-    return "inhibitor" if role in cyp.INHIBITOR_ROLES or role == "inhibitor" else "inducer"
+    return "inhibitor" if role.endswith("inhibitor") else "inducer"
 
 
 def network_figure(a: str, b: str, path: Path | None = None):

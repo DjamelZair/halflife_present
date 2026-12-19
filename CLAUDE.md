@@ -22,9 +22,18 @@ The person building it (the repo owner) wants the **easiest version** first.
 * `outputs/source_history.csv` holds the items per source per day (`source_log.py`), the overview figure shows it.
 * Topic tags go by the title, the opening sentences only count for terms that name a topic outright (`topics.py`).
   Headlines never drop population words, even when that makes them longer (`summarise/headline.py`).
-* Transporters (P-gp, BCRP, OATP1B1/1B3, OAT1/3, OCT2, MATE) come from the same FDA page, all of them:
-  `data/transporter_reference.csv`, refreshed by hand with `scripts/update_fda_tables.py`, parser in
-  `interactions/fda_page.py`. A transporter name it does not know stops the update, and so does a changed footnote: a
+* Both reference tables come from the one FDA page and the one parser, never typed in by hand (decided 19 December
+  2026, after `data/cyp_reference.csv` turned out to be a truncated copy whose moderate CYP3A inhibitors stopped at
+  isavuconazole, so verapamil and fluconazole were simply missing). `scripts/update_fda_tables.py` rebuilds
+  `data/cyp_reference.csv` and `data/transporter_reference.csv` together, run by hand, `--dry-run` to see the diff
+  first. The role of a row is the column it sits in, never the words in the cell, because FDA's wording wanders
+  ("moderate sensitive", "moderately sensitive", "moderate"). The script checks itself: it counts FDA's non-empty
+  cells without the cell parser and stops if the parser lost rows, and it flags any list ending early in the alphabet,
+  which is what a truncated copy looks like. FDA's weak inhibitors and inducers are in the table because a pharmacist
+  wants to see them, but a weak role never makes a finding (`cyp.WEAK_ROLES`). After a rebuild run
+  `python scripts/build_lab_structures.py`, every drug needs its bead.
+* Transporters (P-gp, BCRP, OATP1B1/1B3, OAT1/3, OCT2, MATE) come from that page too, all of them, in
+  `data/transporter_reference.csv`. A transporter or enzyme name it does not know stops the update, and so does a changed footnote: a
   few facts are only in footnotes (selexipag, the pro-drugs of tenofovir, adefovir and oseltamivir). They count for the Lab and the interaction of the day. The static model covers enzymes,
   so a pair linked only by a transporter gets no ratio. FDA footnotes stay, like rifampicin as a single dose.
 * The molecule section says why it is there (`molecule.reason` in brief.json): the Discovery card, today's interaction

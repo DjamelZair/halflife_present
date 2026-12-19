@@ -796,22 +796,34 @@ def test_a_hospital_name_is_not_a_population():
     assert keeps_population("a study at a Children's Hospital", "a study")
 
 
-# transporters. the odd cells below are copied from the live FDA page
+# the FDA interactions page. every odd cell below is copied from the live page
 
 FDA_INTERACTIONS_PAGE = """
-<table><tr><th>Drug or Other Substance</th><th>CYP Strg INH</th><th>TRNSP INH</th><th>TRNSP SUB</th></tr>
-<tr><td>amiodarone</td><td></td><td>P-gp inhibitor</td><td></td></tr>
-<tr><td>rifampin</td><td></td><td>OATP1B1 <sup>13</sup> ; OATP1B3 <sup>13</sup> inhibitor</td><td></td></tr>
-<tr><td>rolapitant <sup>17</sup></td><td></td><td>P-gp; BCRP inhibitor</td><td></td></tr>
-<tr><td>Loperamide</td><td></td><td></td><td>P-gp transporter substrate</td></tr>
-<tr><td>Pirtobrutinib</td><td></td><td>BCRP and P-gp transporters inhibitor</td><td></td></tr>
-<tr><td>ranolazine</td><td></td><td>P-gp ; OCT2; MATE1; MATE2-K inhibitor</td><td></td></tr>
-<tr><td>resmetirom</td><td></td><td>BCRP and OATP1B transporters inhibitor</td><td>OATP1B transporter substrate</td></tr>
-<tr><td>teriflunomide</td><td></td><td>BCRP; OATP1B1 inhibitor; OAT3 inhibitor</td><td></td></tr>
-<tr><td>adefovir <sup>1</sup></td><td></td><td></td><td>OAT1 substrate</td></tr>
-<tr><td>midazolam</td><td>x</td><td></td><td></td></tr></table>
-<h2>Footnotes</h2><p>1 These drugs are active moieties. Those pro-drugs are substrates of P-gp.</p><p>13 Single dose</p>
+<table><tr><th>Drug or Other Substance</th><th>CYP Strg INH</th><th>CYP Mod INH</th><th>CYP WK INH</th><th>CYP Strg IND</th><th>CYP Mod IND</th><th>CYP WK IND</th><th>CYP SENS SUB</th><th>CYP Mod SENS SUB</th><th>TRNSP INH</th><th>TRNSP SUB</th></tr>
+<tr><td>amiodarone</td><td></td><td>2C9 moderate inhibitor</td><td>2D6; 3A weak inhibitor</td><td></td><td></td><td></td><td></td><td></td><td>P-gp inhibitor</td><td></td></tr>
+<tr><td>ciprofloxacin</td><td></td><td>1A2 <sup>20</sup> ; 3A moderate inhibitor</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>cenobamate <sup>4</sup></td><td></td><td></td><td></td><td></td><td>CYP3A moderate inducer b</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>conivaptan</td><td></td><td>3A moderate inhibitor <sup>5</sup></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>atorvastatin</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>3A moderate substrate</td><td></td><td>OATP1B transporter substrate</td></tr>
+<tr><td>zanubrutinib</td><td></td><td></td><td></td><td></td><td></td><td>3A and 2C19 weak inducer</td><td></td><td>3A moderately sensitive substrate</td><td></td><td></td></tr>
+<tr><td>fluconazole</td><td>2C19 strong inhibitor</td><td>3A; 2C9 moderate inhibitor</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>R-venlafaxine</td><td></td><td></td><td></td><td></td><td></td><td></td><td>2D6 sensitive substrate</td><td></td><td></td><td></td></tr>
+<tr><td>penicillin G</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>OAT3 substrate</td></tr>
+<tr><td>rifampin</td><td></td><td></td><td></td><td>3A; 2C19 strong inducer</td><td></td><td></td><td></td><td></td><td>OATP1B1 <sup>13</sup> ; OATP1B3 <sup>13</sup> inhibitor</td><td></td></tr>
+<tr><td>rolapitant <sup>17</sup></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>P-gp; BCRP inhibitor</td><td></td></tr>
+<tr><td>Loperamide</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>P-gp transporter substrate</td></tr>
+<tr><td>Pirtobrutinib</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>BCRP and P-gp transporters inhibitor</td><td></td></tr>
+<tr><td>ranolazine</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>P-gp ; OCT2; MATE1; MATE2-K inhibitor</td><td></td></tr>
+<tr><td>resmetirom</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>BCRP and OATP1B transporters inhibitor</td><td>OATP1B transporter substrate</td></tr>
+<tr><td>teriflunomide</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>BCRP; OATP1B1 inhibitor; OAT3 inhibitor</td><td></td></tr>
+<tr><td>adefovir <sup>1</sup></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>OAT1 substrate</td></tr>
+<tr><td>midazolam</td><td></td><td></td><td></td><td></td><td></td><td></td><td>3A sensitive substrate</td><td></td><td></td><td></td></tr></table>
+<h2>Footnotes</h2><p>1 These drugs are active moieties. Those pro-drugs are substrates of P-gp.</p>
+<p>4 The classification is based on 200 mg daily dose.</p>
+<p>5 The classification is based on studies conducted with intravenously administered conivaptan.</p>
+<p>13 Single dose</p>
 <p>17 Intravenously administered rolapitant does not inhibit BCRP and P-gp.</p>
+<p>20 Ciprofloxacin is generally classified a moderate CYP 1A2 inhibitor.</p>
 <p>21 Selexipag is a prodrug. Selexipag and ACT-333679 are also substrates of OATP1B transporter</p>
 <h2>Content current as of:</h2><p><time datetime="2026-05-29T14:00:00Z">05/29/2026</time></p>
 """
@@ -846,6 +858,126 @@ def test_fda_page_gives_its_own_date_and_complains_when_it_changes():
         parse_transporters("<html>no tables</html>")
     with pytest.raises(ValueError):
         parse_transporters("<table><tr><th>Drug</th></tr></table>")
+
+
+def _cyps(name):
+    from halflife.interactions.fda_page import parse_cyps
+    return {(r["enzyme"], r["role"]): r["note"] for r in parse_cyps(FDA_INTERACTIONS_PAGE) if r["fda_name"] == name}
+
+
+def test_fda_page_odd_enzyme_cells():
+    assert set(_cyps("amiodarone")) == {("CYP2C9", "moderate inhibitor"), ("CYP2D6", "weak inhibitor"),
+                                        ("CYP3A", "weak inhibitor")}
+    assert set(_cyps("fluconazole")) == {("CYP2C19", "strong inhibitor"), ("CYP3A", "moderate inhibitor"),
+                                         ("CYP2C9", "moderate inhibitor")}
+    assert set(_cyps("zanubrutinib")) == {("CYP3A", "weak inducer"), ("CYP2C19", "weak inducer"),
+                                          ("CYP3A", "moderate sensitive substrate")}  # "and" between two enzymes
+    assert set(_cyps("cenobamate")) == {("CYP3A", "moderate inducer")}  # "CYP3A" written out, and a stray "b"
+    # the column is the category, so FDA's own looser wording still lands in the right role
+    assert set(_cyps("atorvastatin")) == {("CYP3A", "moderate sensitive substrate")}
+
+
+def test_an_enzyme_footnote_belongs_to_its_own_enzyme():
+    # "1A2 20 ; 3A moderate inhibitor" is only the 1A2 that carries the note
+    assert "moderate CYP 1A2 inhibitor" in _cyps("ciprofloxacin")[("CYP1A2", "moderate inhibitor")]
+    assert _cyps("ciprofloxacin")[("CYP3A", "moderate inhibitor")] == ""
+    assert "intravenously" in _cyps("conivaptan")[("CYP3A", "moderate inhibitor")]  # the note sits at the end
+    assert "200 mg" in _cyps("cenobamate")[("CYP3A", "moderate inducer")]  # this one hangs off the drug name
+
+
+def test_fda_page_keeps_a_capital_that_means_something():
+    from halflife.interactions.fda_page import parse_drug_name
+    assert parse_drug_name("Loperamide")[0] == "loperamide"  # only sentence case, FDA does that everywhere
+    assert parse_drug_name("penicillin G")[0] == "penicillin G"
+    assert parse_drug_name("R-venlafaxine")[0] == "R-venlafaxine"
+    assert parse_drug_name("St. John's wort 18") == ("St. John's wort", ["18"])
+
+
+def test_fda_page_stops_on_a_new_enzyme_or_a_moved_column():
+    from halflife.interactions.fda_page import parse_cyps, parse_enzyme_cell
+    with pytest.raises(ValueError, match="new enzyme"):
+        parse_enzyme_cell("2E1 moderate inhibitor", "moderate inhibitor")
+    with pytest.raises(ValueError, match="does not say"):  # the columns swapped round
+        parse_enzyme_cell("3A moderate inducer", "moderate inhibitor")
+    with pytest.raises(ValueError, match="enzyme columns moved"):
+        parse_cyps(FDA_INTERACTIONS_PAGE.replace("CYP Mod SENS SUB", "CYP Mod SUB"))
+
+
+def test_every_enzyme_cell_on_the_page_ends_up_in_the_table():
+    """FDA's cells counted without the cell parser, so a row the parser drops shows up here."""
+    from halflife.interactions.fda_page import cells_per_role, parse_cyps
+    rows = parse_cyps(FDA_INTERACTIONS_PAGE)
+    for role, count in cells_per_role(FDA_INTERACTIONS_PAGE).items():
+        assert len({r["fda_name"] for r in rows if r["role"] == role}) == count, role
+
+
+# the bug this guards: the first cyp_reference.csv was typed from a truncated copy of the page and its
+# moderate CYP3A inhibitors stopped at isavuconazole, so verapamil and fluconazole were simply not there
+
+def test_no_list_in_the_cyp_table_is_cut_off_mid_alphabet():
+    from halflife.interactions.fda_page import truncation_suspects
+    rows = cyp.load_table()[["drug", "enzyme", "role"]].rename(columns={"drug": "fda_name"}).to_dict("records")
+    assert truncation_suspects(rows, "enzyme") == []
+
+
+def test_the_cyp_table_holds_the_entries_a_pharmacist_would_miss_at_once():
+    have = {(r["drug"], r["enzyme"], r["role"]) for _, r in cyp.load_table().iterrows()}
+    for drug, enzyme, role in [
+        ("verapamil", "CYP3A", "moderate inhibitor"),      # the one that was missing
+        ("fluconazole", "CYP3A", "moderate inhibitor"),
+        ("fluconazole", "CYP2C19", "strong inhibitor"),
+        ("itraconazole", "CYP3A", "strong inhibitor"),
+        ("clarithromycin", "CYP3A", "strong inhibitor"),
+        ("rifampicin", "CYP3A", "strong inducer"),
+        ("carbamazepine", "CYP3A", "strong inducer"),
+        ("paroxetine", "CYP2D6", "strong inhibitor"),
+        ("fluoxetine", "CYP2D6", "strong inhibitor"),
+        ("midazolam", "CYP3A", "sensitive substrate"),
+        ("simvastatin", "CYP3A", "sensitive substrate"),
+        ("omeprazole", "CYP2C19", "sensitive substrate"),
+        ("amiodarone", "CYP2C9", "moderate inhibitor"),
+        ("warfarin", "CYP2C9", "moderate sensitive substrate"),
+        ("ciclosporin", "CYP3A", "weak inhibitor"),
+    ]:
+        assert (drug, enzyme, role) in have, f"{drug} as {role} of {enzyme} is not in the table"
+
+
+def test_the_transporter_table_holds_the_entries_a_pharmacist_would_miss_at_once():
+    have = {(r["drug"], r["transporter"], r["role"]) for _, r in cyp.load_transporters().iterrows()}
+    for drug, transporter, role in [
+        ("verapamil", "P-gp", "inhibitor"),
+        ("amiodarone", "P-gp", "inhibitor"),
+        ("digoxin", "P-gp", "substrate"),
+        ("ciclosporin", "OATP1B1", "inhibitor"),
+        ("atorvastatin", "OATP1B1", "substrate"),
+        ("rifampicin", "OATP1B1", "inhibitor"),
+    ]:
+        assert (drug, transporter, role) in have, f"{drug} as {role} of {transporter} is not in the table"
+
+
+def test_the_pairs_the_pharmacist_asked_about():
+    """What the Lab answers for four pairs anyone would try first."""
+    says = lambda a, b: " ".join(f.sentence() for f in cyp.check_pair(a, b) + cyp.check_transporters(a, b))
+    assert "verapamil is a moderate inhibitor of CYP3A" in says("simvastatin", "verapamil")
+    assert "verapamil is an inhibitor of P-gp" in says("digoxin", "verapamil")
+    assert "ciclosporin is an inhibitor of OATP1B1 and OATP1B3" in says("ciclosporin", "atorvastatin")
+    # both only inhibit, neither is a substrate of the other's enzyme or transporter, so there is no PK finding
+    assert says("amiodarone", "verapamil") == ""
+    assert cyp.roles_for("amiodarone")["role"].tolist()  # but both are in the table, so the Lab can say why
+
+
+def test_a_weak_role_is_in_the_table_but_never_makes_a_finding():
+    weak = cyp.load_table()[lambda d: d["role"].isin(cyp.WEAK_ROLES)]
+    assert len(weak) > 40  # FDA lists plenty and a pharmacist wants to see them
+    assert not cyp.SUBSTRATE_ROLES & cyp.WEAK_ROLES
+    assert not (cyp.INHIBITOR_ROLES | cyp.INDUCER_ROLES) & cyp.WEAK_ROLES
+    from halflife.interactions.figures import _role_group
+    assert _role_group("weak inhibitor") == "inhibitor" and _role_group("weak inducer") == "inducer"
+
+
+def test_a_combination_entry_never_becomes_the_pair_of_the_day():
+    assert any(" and " in d for d in cyp.all_drugs())  # FDA lists lopinavir and ritonavir as one row
+    assert not any(" and " in d for pair in cyp.all_pairs() for d in pair)
 
 
 def test_transporter_table_is_in_the_repo_with_source_and_date():
@@ -2078,7 +2210,12 @@ def test_the_story_is_in_the_app_with_its_structures(tmp_path):
     slug = lambda name: re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
     have = {p.stem for p in (config.ROOT / "web/lab-structures").glob("*.json")}
     missing = [d for d in cyp.all_drugs() if slug(d) not in have]
-    assert len(missing) <= 6, missing  # only mixtures and juices, they get a plain bead
+    # a structure is missing only where there is no single molecule to draw: a fixed combination, a plant
+    # extract, a protein. Those get a plain bead in the story
+    no_single_molecule = {"grapefruit juice", "oral contraceptives", "tobacco (smoking)", "st. john's wort",
+                          "peginterferon alpha-2a"}
+    odd = [d for d in missing if " and " not in d and d.lower() not in no_single_molecule]
+    assert not odd, odd
     assert "web/lab-structures" in script
 
 

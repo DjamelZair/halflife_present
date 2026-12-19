@@ -1,7 +1,13 @@
-"""Reads the transporter columns from the FDA page on drugs that interact with CYP enzymes and transporters.
+"""Reads the FDA page on drugs that interact with CYP enzymes and transporters, both the enzyme and the
+transporter columns.
 
 The cells are written by hand and it shows: "P-gp ; OCT2", "BCRP and P-gp transporters", "OATP1B1 13" where 13 is a
-footnote. Everything odd I found on the live page has a test.
+footnote, "3A; 2C9 moderate inhibitor", "2C8 and 3A moderately sensitive substrate". Everything odd I found on the
+live page has a test.
+
+The role of a row never comes from the words in the cell, it comes from the column it sits in. The column headers
+are FDA's own categories, the cell wording wanders ("moderate sensitive", "moderately sensitive", "moderate").
+The cell only says which enzymes and which footnotes.
 """
 
 import html
@@ -21,13 +27,39 @@ FOOTNOTE_FACTS = [
 ]
 
 
+# every enzyme on the page. an enzyme that is not here stops the update, same rule as the transporters
+ENZYMES = ("1A2", "2B6", "2C8", "2C9", "2C19", "2D6", "3A")
+# the enzyme columns, header to role. the header is the category, so "3A moderate substrate" still lands in
+# moderate sensitive substrate, which is the column FDA put it in
+CYP_COLUMNS = {
+    "CYP Strg INH": "strong inhibitor",
+    "CYP Mod INH": "moderate inhibitor",
+    "CYP WK INH": "weak inhibitor",
+    "CYP Strg IND": "strong inducer",
+    "CYP Mod IND": "moderate inducer",
+    "CYP WK IND": "weak inducer",
+    "CYP SENS SUB": "sensitive substrate",
+    "CYP Mod SENS SUB": "moderate sensitive substrate",
+}
+ROLE_WORDS = re.compile(r"\b(?:strong|strg|moderate|moderately|weak|wk|sensitive|sens|inhibitors?|inducers?"
+                        r"|substrates?|and)\b", re.I)
+
+
 def _text(cell: str) -> str:
-    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", cell))).strip()
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", cell))).strip().replace("’", "'")
 
 
 def _rows(table: str) -> list[list[str]]:
     return [[_text(c) for c in re.findall(r"<t[hd][^>]*>(.*?)</t[hd]>", tr, re.S)]
             for tr in re.findall(r"<tr.*?</tr>", table, re.S)]
+
+
+def _main_table(page: str) -> str:
+    """The big drug table. The others on the page only explain what strong, moderate and weak mean."""
+    tables = re.findall(r"<table.*?</table>", page, re.S)
+    if not tables:
+        raise ValueError("no tables on the FDA page, layout changed?")
+    return tables[0]
 
 
 def current_as_of(page: str) -> str:
@@ -63,18 +95,91 @@ def parse_cell(cell: str) -> tuple[list[str], list[str]]:
     return names, notes
 
 
+def parse_enzyme_cell(cell: str, role: str) -> list[tuple[str, list[str]]]:
+    """The enzymes a cell names, each with its own footnote numbers. "1A2 20 ; 3A moderate inhibitor"."""
+    kind = role.split()[-1]  # inhibitor, inducer or substrate
+    if kind not in cell.lower():
+        # the columns moved, or FDA started writing something else in them
+        raise ValueError(f"an enzyme cell in the {role} column does not say {kind}: {cell!r}")
+    found: list[tuple[str, list[str]]] = []
+    for token in ROLE_WORDS.sub(" ", cell).replace(";", " ").replace(",", " ").split():
+        token = re.sub(r"^CYP", "", token, flags=re.I)  # FDA writes "3A" nearly always and "CYP3A" once
+        if token.isdigit():
+            # a footnote belongs to the enzyme in front of it, "1A2 20 ; 3A" is only the 1A2 that has the note
+            if found:
+                found[-1][1].append(token)
+            continue
+        if len(token) == 1 and token.isalpha():
+            continue  # a stray marker with no footnote behind it, cenobamate has a "b"
+        if token not in ENZYMES:
+            raise ValueError(f"new enzyme on the FDA page: {token!r} in {cell!r}")
+        found.append((f"CYP{token}", []))
+    return found
+
+
+def parse_cyps(page: str) -> list[dict]:
+    """One row per drug, enzyme and role, from the enzyme columns."""
+    rows = _rows(_main_table(page))
+    header = rows[0]
+    missing = [h for h in CYP_COLUMNS if h not in header]
+    if missing:
+        raise ValueError(f"the enzyme columns moved on the FDA page: {missing} not in {header}")
+    notes = footnotes(page)
+    out = []
+    for row in rows[1:]:
+        name, name_notes = parse_drug_name(row[0])
+        for head, role in CYP_COLUMNS.items():
+            column = header.index(head)
+            if len(row) <= column or not row[column]:
+                continue
+            for enzyme, cell_notes in parse_enzyme_cell(row[column], role):
+                note = " ".join(notes[n] for n in dict.fromkeys(cell_notes + name_notes) if n in notes)
+                out.append({"fda_name": name, "enzyme": enzyme, "role": role, "note": note})
+    return out
+
+
+def cells_per_role(page: str) -> dict[str, int]:
+    """How many drugs FDA's own enzyme columns hold, counted without the cell parser.
+
+    An independent count, so a row the parser silently drops shows up as a mismatch.
+    """
+    rows = _rows(_main_table(page))
+    header = rows[0]
+    return {role: sum(1 for row in rows[1:] if len(row) > header.index(head) and row[header.index(head)].strip())
+            for head, role in CYP_COLUMNS.items()}
+
+
+# a hand copied list breaks off mid alphabet. a real list of this many drugs almost always reaches the
+# back of the alphabet, so anything ending before this letter is worth a look
+MIN_LIST = 6
+LAST_LETTER = "r"
+
+
+def truncation_suspects(rows: list[dict], column: str) -> list[str]:
+    """Lists that end suspiciously early in the alphabet. A rough check, it only ever reports."""
+    lists: dict[tuple[str, str], list[str]] = {}
+    for row in rows:
+        lists.setdefault((row[column], row["role"]), []).append(row["fda_name"].lower())
+    return [f"{key[0]} {key[1]}: {len(names)} drugs, ends at {max(names)}"
+            for key, names in sorted(lists.items())
+            if len(names) >= MIN_LIST and max(names)[0] < LAST_LETTER]
+
+
+# FDA capitalises a lot of names simply because they open the cell, so the table is lowercase. These few carry a
+# capital that means something: a stereo descriptor, the letter of a penicillin, a proper noun
+KEEP_CASE = re.compile(r"^[rs]-|^penicillin g$|^st\. john")
+
+
 def parse_drug_name(cell: str) -> tuple[str, list[str]]:
     """"rolapitant 17" becomes rolapitant and footnote 17."""
     match = re.match(r"^(.*?[^\d\s,])((?:\s+\d{1,2},?)*)$", cell.strip())
-    return match.group(1).lower(), re.findall(r"\d{1,2}", match.group(2))
+    name = match.group(1)
+    return (name if KEEP_CASE.search(name.lower()) else name.lower()), re.findall(r"\d{1,2}", match.group(2))
 
 
 def parse_transporters(page: str) -> list[dict]:
     """One row per drug, transporter and role."""
-    tables = re.findall(r"<table.*?</table>", page, re.S)
-    if not tables:
-        raise ValueError("no tables on the FDA page, layout changed?")
-    rows = _rows(tables[0])
+    rows = _rows(_main_table(page))
     header = rows[0]
     try:
         columns = {"inhibitor": header.index("TRNSP INH"), "substrate": header.index("TRNSP SUB")}
