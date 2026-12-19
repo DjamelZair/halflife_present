@@ -106,7 +106,18 @@ async function renderLabel(name, names) {
   byId("molecule-label-quote").textContent = "";
   const found = await labelInteractions(name, names);
   if (id !== labelAt || !found) return;
-  byId("molecule-label-quote").textContent = found.text;
+  const quote = byId("molecule-label-quote");
+  if (found.reason === "combination") {
+    // say it, because a drug that shows nothing at all looks like the app is broken
+    quote.hidden = true;
+    byId("molecule-label-source").textContent =
+      "No single-ingredient FDA label with an interactions section. The ones openFDA has for this drug are all "
+      + "combination products, and another product's interactions are not this drug's.";
+    section.hidden = false;
+    return;
+  }
+  quote.hidden = false;
+  quote.textContent = found.text;
   byId("molecule-label-source").replaceChildren(
     document.createTextNode(`Quoted from the US prescribing information for ${found.generic}`
       + `${found.effective ? `, version of ${found.effective}` : ""}, through openFDA. Not the European SmPC. `),

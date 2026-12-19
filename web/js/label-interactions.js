@@ -25,7 +25,9 @@ export function tidy(text) {
   return `${(stop > 80 ? cut.slice(0, stop + 1) : cut).trim()} […]`;
 }
 
-/** The label's interactions section for a drug, or null when openFDA has none. Never throws. */
+/** The label's interactions section for a drug. Three answers, because they are not the same thing:
+ *  the text, {reason: "combination"} when the only labels are combination products, or null for nothing
+ *  at all. A drug that simply shows nothing looks like a bug, so the middle case gets said out loud. */
 export async function labelInteractions(drug, names = {}) {
   // openFDA only knows US names, so paracetamol has to be asked for as acetaminophen
   const wants = nameCandidates(drug, names);
@@ -45,7 +47,9 @@ export async function labelInteractions(drug, names = {}) {
     return single(generic) && wants.some((n) => generic.includes(n));
   });
   const text = hit?.drug_interactions?.join(" ");
-  if (!text) return null;
+  // openFDA had labels, every one of them a combination product. paracetamol is the case: hundreds of
+  // labels, all of them with something else in the box
+  if (!text) return (data?.results ?? []).length ? { reason: "combination" } : null;
   const setId = hit.openfda?.spl_set_id?.[0] ?? hit.set_id;
   return {
     text: tidy(text),

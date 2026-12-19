@@ -80,7 +80,11 @@ The person building it (the repo owner) wants the **easiest version** first.
   (`#lab?a=<drug>&b=`), or the honest "not in FDA's example table, so there is no data here", never "no
   interactions". Under that, FDA's own Drug Interactions section from the label through openFDA
   (`web/js/label-interactions.js`), quoted, trimmed on a sentence, with the US label named and a DailyMed link.
-  Only a single ingredient label, never a combination product's, so nothing is shown for paracetamol. `resolve.nameCandidates`
+  Only a single ingredient label, never a combination product's. When every label openFDA has is a
+  combination product, which is paracetamol's case, the screen says so, because a drug showing nothing at
+  all looks like a broken app. FDA's own sentence stays as FDA wrote it, brand name and all: it is marked as
+  a quote with the source named, and editing a quote is worse than showing a brand. The INN rule is about
+  our own words. `resolve.nameCandidates`
   bridges the names: PubChem says "Cyclosporin A", the table says ciclosporin and openFDA says cyclosporine.
 * Hosting: GitHub Actions for the daily job. The app is a **static web app on GitHub Pages** (HTML, CSS,
   JavaScript with three.js), `web/index.html` at the main address, the portfolio page at `/about.html`, reading the
