@@ -1,5 +1,5 @@
 {
-  "last_search": "2026-12-16",
+  "last_search": "2026-12-19",
   "drugs": {
     "carbetocin": {
       "searched": "2026-11-12",
@@ -22,6 +22,15 @@
         "text": "INVIRASE brand of saquinavir mesylate is an inhibitor of the human immunodeficiency virus (HIV) protease.",
         "source": "DailyMed, web search snippet",
         "url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=SAQUINAVIR"
+      }
+    },
+    "taletrectinib adipate": {
+      "searched": "2026-12-19",
+      "used_for": null,
+      "mechanism": {
+        "text": "IBTROZI (taletrectinib) capsules contain taletrectinib adipate, a kinase inhibitor for oral use.",
+        "source": "FDA, web search snippet",
+        "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2025/219713s000lbl.pdf"
       }
     }
   }

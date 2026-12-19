@@ -1,0 +1,166 @@
+{
+  "date": "2026-12-20",
+  "mode": "mistral",
+  "demo": false,
+  "status": {
+    "demo": false,
+    "counts": {
+      "clinic/PubMed": 53,
+      "clinic/bioRxiv": 7,
+      "clinic/ClinicalTrials.gov": 20,
+      "clinic/Lareb": 4,
+      "discovery/EMA": 8,
+      "discovery/FDA": 5,
+      "discovery/PubMed": 18,
+      "discovery/ClinicalTrials.gov": 50
+    },
+    "errors": {},
+    "sources": {
+      "PubMed": 53,
+      "Preprints": 7,
+      "ClinicalTrials.gov": 20,
+      "Lareb": 4,
+      "EMA": 8,
+      "FDA": 5,
+      "PubMed discovery": 19,
+      "Phase 3 results": 50,
+      "EUDA": 0
+    },
+    "zero_streaks": {
+      "ClinicalTrials.gov": 0,
+      "EMA": 0,
+      "EUDA": 45,
+      "FDA": 0,
+      "Lareb": 0,
+      "Phase 3 results": 0,
+      "Preprints": 0,
+      "PubMed": 0,
+      "PubMed discovery": 0
+    }
+  },
+  "cards": [
+    {
+      "title": "Physiologically Based Pharmacokinetic Modeling of Empagliflozin in Children to Support Pediatric Dosing Optimization.",
+      "what": "Empagliflozin, a selective sodium-glucose cotransporter 2 inhibitor, has recently been shown to improve neutrophil dysfunction in pediatric patients with glycogen storage disease type Ib (GSD Ib). However, rational pediatric dosing strategies remain insufficiently characterized, and current practice largely relies on empirical body-weight-based extrapolation, which may result in excessive systemic exposure and an increased risk of dose-related adverse events.",
+      "why": "This study develops a model to characterize empagliflozin pharmacokinetics in children, aiming to optimize dosing.",
+      "pkpd_hook": "The model incorporates UGT-mediated metabolism and OAT3-mediated renal tubular secretion.",
+      "source": "PubMed, Clinical pharmacokinetics",
+      "url": "https://doi.org/10.1007/s40262-026-01737-y",
+      "peer_reviewed": true,
+      "original_title": "Physiologically Based Pharmacokinetic Modeling of Empagliflozin in Children to Support Pediatric Dosing Optimization.",
+      "drugs": [
+        "probenecid"
+      ],
+      "lane": "clinic",
+      "topic": "Dosing",
+      "headline": "Physiologically Based Pharmacokinetic Modeling of Empagliflozin in Children to Support Pediatric"
+    },
+    {
+      "title": "Clinical Drug-Drug Interaction Study to Evaluate the Effects of Pantoprazole and Itraconazole on the Pharmacokinetics of Tolebrutinib in Healthy Volunteers.",
+      "what": "Tolebrutinib, an oral, central nervous system (CNS)-penetrant, irreversible Bruton's tyrosine kinase inhibitor, has shown an overall consistent effect on disability accumulation in Phase 3 pivotal studies in multiple sclerosis. Given its weak-base physiochemistry, pH-dependent solubility, and predominantly in vitro cytochrome P450 (CYP) 3A4-dependent metabolism, tolebrutinib carries potential susceptibility to drug-drug interactions with gastric pH modifiers and CYP3A4 inhibitors.",
+      "why": "Co-administration of pantoprazole decreases tolebrutinib Cmax by 41%, while itraconazole increases AUC and Cmax by less than 2-fold.",
+      "pkpd_hook": "Pantoprazole affects tolebrutinib Cmax, while itraconazole increases its AUC and Cmax.",
+      "source": "PubMed, Clinical drug investigation",
+      "url": "https://doi.org/10.1007/s40261-026-01620-5",
+      "peer_reviewed": true,
+      "original_title": "Clinical Drug-Drug Interaction Study to Evaluate the Effects of Pantoprazole and Itraconazole on the Pharmacokinetics of Tolebrutinib in Healthy Volunteers.",
+      "drugs": [
+        "itraconazole"
+      ],
+      "lane": "clinic",
+      "topic": "Interaction",
+      "headline": "Pantoprazole and Itraconazole Interaction with Tolebrutinib in Healthy Volunteers"
+    },
+    {
+      "title": "Taletrectinib adipate recommended by EMA for adults with ROS1 positive advanced non-small cell lung cancer",
+      "what": "Treatment of adults with ROS1 positive advanced non-small cell lung cancer",
+      "why": "EMA recommends Taletrectinib for treating ROS1-positive advanced non-small cell lung cancer in adults.",
+      "pkpd_hook": "No pharmacokinetic or pharmacodynamic points mentioned.",
+      "source": "EMA, CHMP opinion",
+      "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/talemqi",
+      "peer_reviewed": true,
+      "original_title": "Taletrectinib adipate recommended by EMA for adults with ROS1 positive advanced non-small cell lung cancer",
+      "drugs": [
+        "taletrectinib adipate",
+        "taletrectinib"
+      ],
+      "lane": "discovery",
+      "topic": "",
+      "headline": "Taletrectinib recommended for ros1+ advanced lung cancer in adults"
+    }
+  ],
+  "molecule": {
+    "name": "taletrectinib adipate",
+    "smiles": "C[C@H](COC1=CC=C(C=C1)C2=CN=C3N2N=C(C=C3)N[C@H](C)C4=CC(=CC=C4)F)N.C(CCC(=O)O)CC(=O)O",
+    "source": "PubChem",
+    "url": "https://pubchem.ncbi.nlm.nih.gov/compound/72694302",
+    "Formula": "C29H34FN5O5",
+    "Molecular weight": 551.6,
+    "logP": 5.15,
+    "H bond donors": 4,
+    "H bond acceptors": 7,
+    "TPSA": 152.1,
+    "Rotatable bonds": 12,
+    "Rings": 4,
+    "Rule of five violations": 2,
+    "reason": {
+      "kind": "ema_opinion",
+      "text": "Recommended by EMA on 10 December 2026",
+      "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/talemqi"
+    },
+    "atc": [
+      {
+        "code": "L01EX",
+        "levels": [
+          {
+            "level": 1,
+            "code": "L",
+            "name": "Antineoplastic and immunomodulating agents"
+          },
+          {
+            "level": 2,
+            "code": "L01",
+            "name": "Antineoplastic agents"
+          },
+          {
+            "level": 3,
+            "code": "L01E",
+            "name": "Protein kinase inhibitors"
+          },
+          {
+            "level": 4,
+            "code": "L01EX",
+            "name": "Other protein kinase inhibitors"
+          }
+        ],
+        "substance": null
+      }
+    ],
+    "atc_status": "assigned",
+    "atc_source": "EMA",
+    "used_for": {
+      "text": "Treatment of adults with ROS1 positive advanced non-small cell lung cancer",
+      "source": "EMA indication",
+      "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/talemqi"
+    },
+    "mechanisms": [
+      {
+        "text": "IBTROZI (taletrectinib) capsules contain taletrectinib adipate, a kinase inhibitor for oral use.",
+        "source": "FDA, web search snippet",
+        "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2025/219713s000lbl.pdf"
+      }
+    ]
+  },
+  "pair": {
+    "a": "pralsetinib",
+    "b": "phenobarbital",
+    "sentences": [
+      "phenobarbital is a moderate inducer of CYP3A and pralsetinib is a moderate sensitive substrate of CYP3A, so pralsetinib exposure can be lower."
+    ],
+    "fm": 0.7,
+    "i_over_ki": 0.0,
+    "induction_fold": 3.0,
+    "illustrative_auc_ratio": 0.42,
+    "category": "moderate decrease"
+  }
+}
