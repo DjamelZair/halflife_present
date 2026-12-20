@@ -1,0 +1,164 @@
+{
+  "date": "2026-12-21",
+  "mode": "mistral",
+  "demo": false,
+  "status": {
+    "demo": false,
+    "counts": {
+      "clinic/PubMed": 45,
+      "clinic/bioRxiv": 4,
+      "clinic/ClinicalTrials.gov": 20,
+      "clinic/Lareb": 3,
+      "discovery/EMA": 8,
+      "discovery/FDA": 5,
+      "discovery/PubMed": 19,
+      "discovery/ClinicalTrials.gov": 50
+    },
+    "errors": {},
+    "sources": {
+      "PubMed": 45,
+      "Preprints": 4,
+      "ClinicalTrials.gov": 20,
+      "Lareb": 3,
+      "EMA": 8,
+      "FDA": 5,
+      "PubMed discovery": 19,
+      "Phase 3 results": 50,
+      "EUDA": 0
+    },
+    "zero_streaks": {
+      "ClinicalTrials.gov": 0,
+      "EMA": 0,
+      "EUDA": 46,
+      "FDA": 0,
+      "Lareb": 0,
+      "Phase 3 results": 0,
+      "Preprints": 0,
+      "PubMed": 0,
+      "PubMed discovery": 0
+    }
+  },
+  "cards": [
+    {
+      "title": "Marked fluctuations in cyclosporine concentrations following reinitiation after nirmatrelvir/ritonavir in a kidney transplant recipient with COVID-19: A case report.",
+      "what": "Cyclosporine (CyA) is highly susceptible to drug-drug interactions owing to metabolism by drug-metabolizing enzymes. We report a case of a man in his 60s with a history of kidney transplantation who experienced marked fluctuations in CyA concentrations during combination therapy for coronavirus disease 2019 (COVID-19).",
+      "why": "Unknown ciclosporin exposure during and after nirmatrelvir/ritonavir therapy",
+      "pkpd_hook": "Increased ciclosporin concentrations reaching 208.9 ng/mL and 247.6 ng/mL",
+      "source": "PubMed, Journal of infection and chemotherapy : official journal of the Japan Society of Chemotherapy",
+      "url": "https://doi.org/10.1016/j.jiac.2026.103155",
+      "peer_reviewed": true,
+      "original_title": "Marked fluctuations in cyclosporine concentrations following reinitiation after nirmatrelvir/ritonavir in a kidney transplant recipient with COVID-19: A case report.",
+      "drugs": [
+        "ciclosporin",
+        "ritonavir"
+      ],
+      "lane": "clinic",
+      "topic": "Interaction",
+      "headline": "Ciclosporin fluctuations post-NMV/r in COVID-19 kidney transplant patient"
+    },
+    {
+      "title": "Population PK Model of Elinzanetant in Postmenopausal Women With Vasomotor Symptoms Based on Data From Phase 3 Studies.",
+      "what": "The development of a population pharmacokinetic (popPK) model for elinzanetant (120 mg once daily) and its principal metabolites M30/34, M27, and M18/21 in postmenopausal women with vasomotor symptoms (VMS) is reported after the finalization of two pivotal Phase 3 trials (OASIS-1 and OASIS-2) and a long-term safety Phase 3 study (OASIS-3). The main objectives of this analysis were the assessment of the variability in PK, the evaluation of the contributions of intrinsic and extrinsic covariates to the variability of elinzanetant PK, and the prediction of the occupancies of the two target receptors NK-1 and NK-3 at steady state and after one or two consecutively missed doses in postmenopausal women with VMS.",
+      "why": "Three significant relationships between drug clearance and body mass index, age, and chronic use of weak CYP3A4 inhibitors were identified.",
+      "pkpd_hook": "Increasing body mass index is associated with decreasing clearance of elinzanetant and M30/34, and increasing age is associated with decreasing clearance of M30/34.",
+      "source": "PubMed, CPT: pharmacometrics & systems pharmacology",
+      "url": "https://doi.org/10.1002/psp4.70387",
+      "peer_reviewed": true,
+      "original_title": "Population PK Model of Elinzanetant in Postmenopausal Women With Vasomotor Symptoms Based on Data From Phase 3 Studies.",
+      "drugs": [],
+      "lane": "clinic",
+      "topic": "Clinic",
+      "headline": "Population PK Model of Elinzanetant in Postmenopausal Women"
+    },
+    {
+      "title": "Open-Label, Flexible-dose Study to Evaluate the Long-Term Safety and Tolerability of Cariprazine in the Treatment of Pediatric Participants With Schizophrenia, Bipolar I Disorder, or Autism Spectrum Disorder",
+      "what": "The purpose of this phase 3, multicenter, open-label, flexible-dose study was to evaluate the long-term safety and tolerability of cariprazine in the treatment of pediatric participants with schizophrenia, bipolar I disorder, or autism spectrum disorder (ASD) and to establish the benefit-risk profile of long-term treatment in this population. Participants included both de novo enrollees and participants rolling over from parent studies 3112-301-001 (bipolar disorder) or M21-465 (ASD).",
+      "why": "",
+      "pkpd_hook": "Dose ranges based on indication, age, and body weight.",
+      "source": "ClinicalTrials.gov, Phase 3 results",
+      "url": "https://clinicaltrials.gov/study/NCT04578756?tab=results",
+      "peer_reviewed": true,
+      "original_title": "Open-Label, Flexible-dose Study to Evaluate the Long-Term Safety and Tolerability of Cariprazine in the Treatment of Pediatric Participants With Schizophrenia, Bipolar I Disorder, or Autism Spectrum Disorder",
+      "drugs": [
+        "cariprazine flexible dose"
+      ],
+      "lane": "discovery",
+      "topic": "",
+      "headline": "Open-Label, Flexible-dose Study to Evaluate the Long-Term Safety and Tolerability of Cariprazine in the Treatment of Pediatric Participants"
+    }
+  ],
+  "molecule": {
+    "name": "maraviroc",
+    "smiles": "CC1=NN=C(N1C2C[C@H]3CC[C@@H](C2)N3CC[C@@H](C4=CC=CC=C4)NC(=O)C5CCC(CC5)(F)F)C(C)C",
+    "source": "PubChem",
+    "url": "https://pubchem.ncbi.nlm.nih.gov/compound/3002977",
+    "Formula": "C29H41F2N5O",
+    "Molecular weight": 513.7,
+    "logP": 5.95,
+    "H bond donors": 1,
+    "H bond acceptors": 4,
+    "TPSA": 63.1,
+    "Rotatable bonds": 8,
+    "Rings": 5,
+    "Rule of five violations": 2,
+    "reason": {
+      "kind": "interaction",
+      "text": "In today's interaction: maraviroc and ketoconazole",
+      "url": "#lab?a=maraviroc&b=ketoconazole"
+    },
+    "atc": [
+      {
+        "code": "J05AX09",
+        "levels": [
+          {
+            "level": 1,
+            "code": "J",
+            "name": "Antiinfectives for systemic use"
+          },
+          {
+            "level": 2,
+            "code": "J05",
+            "name": "Antivirals for systemic use"
+          },
+          {
+            "level": 3,
+            "code": "J05A",
+            "name": "Direct acting antivirals"
+          },
+          {
+            "level": 4,
+            "code": "J05AX",
+            "name": "Other antivirals"
+          }
+        ],
+        "substance": "maraviroc"
+      }
+    ],
+    "atc_status": "assigned",
+    "atc_source": "ChEMBL",
+    "used_for": {
+      "text": "Maraviroc is an HIV medicine used to treat patients from 2 years of age and weighing at least 10 kg who are infected with human immunodeficiency virus type 1 (HIV-1), a virus that causes acquired immune deficiency syndrome (AIDS).",
+      "source": "EMA summary of one medicine with this substance",
+      "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/celsentri"
+    },
+    "mechanisms": [
+      {
+        "text": "C-C chemokine receptor type 5 antagonist",
+        "source": "ChEMBL",
+        "url": "https://www.ebi.ac.uk/chembl/explore/compound/CHEMBL256907"
+      }
+    ]
+  },
+  "pair": {
+    "a": "maraviroc",
+    "b": "ketoconazole",
+    "sentences": [
+      "ketoconazole is a strong inhibitor of CYP3A and maraviroc is a sensitive substrate of CYP3A, so maraviroc exposure can be higher."
+    ],
+    "fm": 0.9,
+    "i_over_ki": 50.0,
+    "induction_fold": 1.0,
+    "illustrative_auc_ratio": 8.5,
+    "category": "strong increase"
+  }
+}
