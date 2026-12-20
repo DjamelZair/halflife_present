@@ -118,6 +118,18 @@ export const WEAK_LINE = "A role marked weak is FDA's own lowest category. It st
 
 export function noFindingWords(result) {
   const { a, b } = result.drugs;
+  // a drug the FDA table has never heard of. saying "they never meet" would be a claim we cannot make,
+  // the table simply has no row for it. the Lab knows drugs from the pharmacodynamic side too now
+  if (!result.inTable.a || !result.inTable.b) {
+    const missing = !result.inTable.a && !result.inTable.b ? `Neither ${a} nor ${b} is`
+      : `${cap(!result.inTable.a ? a : b)} is not`;
+    return {
+      title: "Nothing here from the FDA table",
+      lead: `${missing} in FDA's example table, so this lab has nothing to say about how these two are `
+        + "cleared. That is missing data, not a clean bill of health.",
+      hint: "Anything they do to each other in the body rather than in the liver would show below.",
+    };
+  }
   if (result.reason === "apart") {
     return {
       title: "They never meet",

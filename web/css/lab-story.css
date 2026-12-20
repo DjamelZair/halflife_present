@@ -416,3 +416,96 @@
 
 /* a shared gate that is also a weak role: quieter, but on the dark accent, so from the interaction tokens */
 .nm-chip.shared.weak { color: var(--interaction-secondary); }
+
+/* ===== the pharmacodynamic side =====
+   marked as a different kind of thing on purpose. the PK story is the house style, this sits in its own
+   frame with a plum edge so he never confuses a modelled ratio with an added effect in an organ */
+.pd {
+  margin-top: var(--space-2xl);
+  padding: var(--space-lg);
+  border: 1px solid var(--card-line);
+  border-radius: var(--radius-card);
+  background: var(--card-bg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.pd-kind {
+  display: inline-block;
+  padding: var(--space-xs) var(--space-md);
+  border-radius: var(--radius-pill);
+  background: var(--jewel-plum);
+  color: var(--tag-text-on-cobalt);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.pd-mark h2 {
+  margin: var(--space-sm) 0 var(--space-xs);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+}
+
+.pd-lead { margin: 0; color: var(--text-secondary); font-size: var(--text-sm); }
+
+.pd-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-lg); }
+
+.pd-finding {
+  padding: var(--space-md);
+  border: 1px solid var(--card-line);
+  border-radius: var(--radius-card);
+}
+
+.pd-finding h3 {
+  margin: 0 0 var(--space-sm);
+  font-family: var(--font-display);
+  font-size: var(--text-md);
+}
+
+/* the sentence that explains why a QT finding needs more than a channel */
+.pd-gate {
+  margin: 0 0 var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-card);
+  background: var(--interaction-bg);
+  color: var(--interaction-secondary);
+  font-size: var(--text-xs);
+}
+
+.pd-grid { display: grid; gap: var(--space-md); }
+@media (min-width: 430px) { .pd-grid { grid-template-columns: 1fr 1fr; } }
+
+.pd-side h4 { margin: 0 0 var(--space-sm); font-size: var(--text-sm); }
+
+.pd-targets { list-style: none; margin: 0 0 var(--space-sm); padding: 0; display: flex; flex-direction: column; gap: var(--space-xs); }
+.pd-targets li { font-size: var(--text-xs); line-height: 1.4; }
+
+.pd-src { margin: 0; color: var(--text-secondary); font-size: var(--text-xs); }
+.pd-rests { margin-top: var(--space-md); }
+
+/* FDA's own sentence, never ours, so it looks quoted */
+.pd-quote {
+  margin: 0 0 var(--space-xs);
+  padding-left: var(--space-md);
+  border-left: 1px solid var(--card-line);
+}
+.pd-quote p { margin: 0; font-size: var(--text-xs); font-style: italic; color: var(--text-secondary); }
+
+.pd-basis { margin-top: var(--space-md); }
+.pd-basis summary { cursor: pointer; font-size: var(--text-xs); color: var(--text-secondary); }
+.pd-basis-list { margin: var(--space-sm) 0 0; padding-left: var(--space-lg); }
+.pd-basis-list li { font-size: var(--text-xs); line-height: 1.5; margin-bottom: var(--space-xs); color: var(--text-secondary); }
+.pd-basis-list strong { color: var(--text); }
+
+/* the disclaimer is everywhere, but here it is the one that matters most, so it is not a whisper */
+.disclaimer-loud {
+  margin: 0;
+  padding: var(--space-md);
+  border: 1px solid var(--jewel-amber);
+  border-radius: var(--radius-card);
+  color: var(--text);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+}

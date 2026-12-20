@@ -86,6 +86,35 @@ The person building it (the repo owner) wants the **easiest version** first.
   a quote with the source named, and editing a quote is worse than showing a brand. The INN rule is about
   our own words. `resolve.nameCandidates`
   bridges the names: PubChem says "Cyclosporin A", the table says ciclosporin and openFDA says cyclosporine.
+* The pharmacodynamic side (decided 20 December 2026, `halflife/interactions/pd.py`, `web/js/pd.js`): two
+  drugs acting on the same target, or on different targets with the same organ effect. A different kind of
+  interaction from the PK one and marked as one in the app, because nothing about it changes a
+  concentration. **Never quantified**, no ratio and no model, the claim is only that both push the same way.
+  Three tables kept apart on purpose: `data/pd_targets.csv` from an outside source and never typed by hand,
+  `data/target_aliases.csv` mapping that source's target ids onto ours, and `data/target_effects.csv`, the
+  small hand curated part, the heart only, every row with its own PubMed source. `docs/PD_TARGETS.md` is
+  generated from it by `scripts/build_pd_docs.py` so it can never drift, and the app links to it.
+* The PD source is swappable and that is the point. `scripts/update_pd_targets.py` keeps it behind one
+  function. Today it is ChEMBL, curated mechanism of action only, never a binding assay, because a drug
+  binds things in a plate it never touches at a dose. The one we want is the Guide to Pharmacology, which
+  closed behind registration and an API key in 2026, every route including the ligand pages. When a key
+  arrives it writes the same columns under its own source name and gets alias rows, and the UI and the
+  effect table do not change. Its data is CC BY-SA 4.0 and their policy says share alike only reaches the
+  GtoPdb portion while the sources stay in separate files, so it keeps its own files.
+* **The QT group is decided by the label, never by the channel.** Blocking hERG in a dish and prolonging QT
+  in a person are different claims, and the review we cite says hERG assays throw false positives.
+  Verapamil blocks hERG and is not a QT drug. So a drug joins the QT group when its own FDA label warns
+  about QT (`data/qt_labels.csv`, `scripts/update_qt_labels.py`, the sentence quoted and shown), and a hERG
+  annotation is supporting detail that never carries the claim alone. The matcher throws away negated
+  sentences and sentences about another drug, because fluconazole's label warns about quinidine.
+* The Lab's drug list is the FDA table plus every approved drug on one of our targets: the PK limit was
+  never the PD side's, it only inherited it. A drug with no FDA row is marked in the picker and says so on
+  screen, so it is obvious why one kind of finding appears and the other cannot.
+* Parked until after Christmas, do not lose it: retrieval evaluation. A grading page plus
+  `scripts/eval_ranking.py` to score `rank.py` on precision@3 and nDCG@3 against graded judgements, source
+  coverage against the complete FDA and EMA lists, and Mistral faithfulness from the guard pass rates in
+  `outputs/llm_calls.jsonl`. The pipeline is not RAG: no embeddings, no vector store, no query time
+  retrieval, so the usual RAG metrics do not apply as they stand.
 * Hosting: GitHub Actions for the daily job. The app is a **static web app on GitHub Pages** (HTML, CSS,
   JavaScript with three.js), `web/index.html` at the main address, the portfolio page at `/about.html`, reading the
   JSON the pipeline writes. `scripts/build_site.py` checks `brief.json` against `data/brief.schema.json` first, a

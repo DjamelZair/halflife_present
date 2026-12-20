@@ -19,7 +19,7 @@ from halflife import config, topics, validate  # noqa: E402
 from halflife.notify import admin  # noqa: E402
 from halflife.molecules import structure  # noqa: E402
 from halflife.summarise import headline  # noqa: E402
-from halflife.interactions import cyp, model  # noqa: E402
+from halflife.interactions import cyp, model, pd as pd_side  # noqa: E402
 from halflife.interactions.organs import ORGANS  # noqa: E402
 from halflife.names import US_TO_INN  # noqa: E402
 from halflife.pipeline import FM_BY_ROLE, INDUCTION_BY_ROLE, IKI_BY_ROLE  # noqa: E402
@@ -81,6 +81,15 @@ def cyp_json() -> dict:
             "transporters": transporters[["drug", "transporter", "role", "note"]].to_dict(orient="records")}
 
 
+def pd_json() -> dict:
+    """The pharmacodynamic side. Every decision is made in halflife/interactions/pd.py, this only adds
+    which drugs the FDA table has never heard of, so the Lab can say why one kind of finding is missing."""
+    table = pd_side.table_json()
+    fda = {d.lower() for d in cyp.all_drugs()}
+    table["pdOnly"] = sorted(d for d in table["drugs"] if d not in fda)
+    return table
+
+
 def model_json() -> dict:
     # every number the lab needs comes from the python, the javascript hardcodes no pharmacology
     return {
@@ -98,7 +107,7 @@ def build(src: Path, site: Path) -> None:
     shutil.copytree(ROOT / "web", site, ignore=shutil.ignore_patterns("molecule-lab*", "lab-story-data"))  # only for trying on my phone
     (site / "data").mkdir()
     brief = brief_json(src)
-    files = {"brief": brief, "cyp": cyp_json(), "model": model_json()}
+    files = {"brief": brief, "cyp": cyp_json(), "model": model_json(), "pd": pd_json()}
     molecule = molecule_json(src, brief)
     if molecule:
         files["molecule"] = molecule

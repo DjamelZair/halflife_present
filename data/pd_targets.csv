@@ -1,0 +1,362 @@
+drug,source_name,source_target_id,target_name,action,url,retrieved
+abiraterone,ChEMBL,CHEMBL1871,Androgen receptor,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1871,2026-12-20
+abiraterone,ChEMBL,CHEMBL2363075,Steroid 5-alpha-reductase,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2363075,2026-12-20
+abiraterone,ChEMBL,CHEMBL3522,"Steroid 17-alpha-hydroxylase/17,20 lyase",inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL3522,2026-12-20
+acebutolol,ChEMBL,CHEMBL213,Beta-1 adrenergic receptor,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL213,2026-12-20
+acetyldigitoxin,ChEMBL,CHEMBL2095186,Sodium/potassium-transporting ATPase,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2095186,2026-12-20
+acyclovir,ChEMBL,CHEMBL1872,DNA polymerase catalytic subunit,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1872,2026-12-20
+adagrasib,ChEMBL,CHEMBL2189121,GTPase KRas,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2189121,2026-12-20
+adefovir,ChEMBL,CHEMBL2362994,DNA polymerase/reverse transcriptase,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2362994,2026-12-20
+adefovir dipivoxil,ChEMBL,CHEMBL2362994,DNA polymerase/reverse transcriptase,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2362994,2026-12-20
+alfentanil,ChEMBL,CHEMBL233,Mu-type opioid receptor,agonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL233,2026-12-20
+allopurinol,ChEMBL,CHEMBL1929,Xanthine dehydrogenase/oxidase,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1929,2026-12-20
+alosetron,ChEMBL,CHEMBL1899,5-hydroxytryptamine receptor 3A,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1899,2026-12-20
+alprazolam,ChEMBL,CHEMBL2093872,GABA-A receptor; anion channel,positive allosteric modulator,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2093872,2026-12-20
+amiodarone,ChEMBL,CHEMBL240,Voltage-gated inwardly rectifying potassium channel KCNH2,blocker,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL240,2026-12-20
+amlodipine,ChEMBL,CHEMBL2095229,Voltage-gated L-type calcium channel,blocker,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2095229,2026-12-20
+apalutamide,ChEMBL,CHEMBL1871,Androgen receptor,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1871,2026-12-20
+aprepitant,ChEMBL,CHEMBL249,Substance-P receptor,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL249,2026-12-20
+armodafinil,ChEMBL,CHEMBL238,Sodium-dependent dopamine transporter,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL238,2026-12-20
+atenolol,ChEMBL,CHEMBL213,Beta-1 adrenergic receptor,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL213,2026-12-20
+atomoxetine,ChEMBL,CHEMBL222,Sodium-dependent noradrenaline transporter,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL222,2026-12-20
+atorvastatin,ChEMBL,CHEMBL402,3-hydroxy-3-methylglutaryl-coenzyme A reductase,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL402,2026-12-20
+avanafil,ChEMBL,CHEMBL1827,"cGMP-specific 3',5'-cyclic phosphodiesterase",inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1827,2026-12-20
+baricitinib,ChEMBL,CHEMBL2835,Tyrosine-protein kinase JAK1,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2835,2026-12-20
+baricitinib,ChEMBL,CHEMBL2971,Tyrosine-protein kinase JAK2,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2971,2026-12-20
+belumosudil,ChEMBL,CHEMBL2973,Rho-associated protein kinase 2,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2973,2026-12-20
+benzylpenicillin,ChEMBL,CHEMBL2354204,Bacterial penicillin-binding protein,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2354204,2026-12-20
+betaxolol,ChEMBL,CHEMBL213,Beta-1 adrenergic receptor,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL213,2026-12-20
+bisoprolol,ChEMBL,CHEMBL213,Beta-1 adrenergic receptor,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL213,2026-12-20
+bosentan,ChEMBL,CHEMBL2096678,"Endothelin receptor, ET-A/ET-B",antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2096678,2026-12-20
+brigatinib,ChEMBL,CHEMBL203,Epidermal growth factor receptor,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL203,2026-12-20
+brigatinib,ChEMBL,CHEMBL4247,ALK tyrosine kinase receptor,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL4247,2026-12-20
+budesonide,ChEMBL,CHEMBL2034,Glucocorticoid receptor,agonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2034,2026-12-20
+bumetanide,ChEMBL,CHEMBL1874,Solute carrier family 12 member 1,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1874,2026-12-20
+bupropion,ChEMBL,CHEMBL222,Sodium-dependent noradrenaline transporter,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL222,2026-12-20
+bupropion,ChEMBL,CHEMBL238,Sodium-dependent dopamine transporter,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL238,2026-12-20
+buspirone,ChEMBL,CHEMBL214,5-hydroxytryptamine receptor 1A,partial agonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL214,2026-12-20
+caffeine,ChEMBL,CHEMBL2111329,Adenosine receptor,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2111329,2026-12-20
+capmatinib,ChEMBL,CHEMBL3717,Hepatocyte growth factor receptor,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL3717,2026-12-20
+carbamazepine,ChEMBL,CHEMBL2331043,Sodium channel alpha subunit,blocker,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2331043,2026-12-20
+cefaclor,ChEMBL,CHEMBL2354204,Bacterial penicillin-binding protein,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2354204,2026-12-20
+ceftizoxime,ChEMBL,CHEMBL2354204,Bacterial penicillin-binding protein,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2354204,2026-12-20
+celecoxib,ChEMBL,CHEMBL230,Prostaglandin G/H synthase 2,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL230,2026-12-20
+celiprolol,ChEMBL,CHEMBL2095158,Adrenergic receptor alpha-2,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2095158,2026-12-20
+celiprolol,ChEMBL,CHEMBL210,Beta-2 adrenergic receptor,partial agonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL210,2026-12-20
+celiprolol,ChEMBL,CHEMBL213,Beta-1 adrenergic receptor,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL213,2026-12-20
+cenobamate,ChEMBL,CHEMBL2093872,GABA-A receptor; anion channel,positive allosteric modulator,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2093872,2026-12-20
+cenobamate,ChEMBL,CHEMBL2331043,Sodium channel alpha subunit,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2331043,2026-12-20
+ceritinib,ChEMBL,CHEMBL2111387,NPM/ALK (Nucleophosmin/ALK tyrosine kinase receptor),inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2111387,2026-12-20
+ceritinib,ChEMBL,CHEMBL3883330,EML4-ALK,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL3883330,2026-12-20
+ceritinib,ChEMBL,CHEMBL4247,ALK tyrosine kinase receptor,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL4247,2026-12-20
+chlorzoxazone,ChEMBL,CHEMBL4305,Intermediate conductance calcium-activated potassium channel protein 4,opener,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL4305,2026-12-20
+ciclosporin,ChEMBL,CHEMBL1949,Peptidyl-prolyl cis-trans isomerase A,modulator,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1949,2026-12-20
+cilostazol,ChEMBL,CHEMBL241,"cGMP-inhibited 3',5'-cyclic phosphodiesterase 3A",inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL241,2026-12-20
+cimetidine,ChEMBL,CHEMBL1941,Histamine H2 receptor,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1941,2026-12-20
+cinacalcet,ChEMBL,CHEMBL1878,Extracellular calcium-sensing receptor,positive allosteric modulator,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1878,2026-12-20
+cinnarizine,ChEMBL,CHEMBL2095229,Voltage-gated L-type calcium channel,blocker,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2095229,2026-12-20
+cinnarizine,ChEMBL,CHEMBL231,Histamine H1 receptor,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL231,2026-12-20
+ciprofloxacin,ChEMBL,CHEMBL2311224,Bacterial DNA gyrase,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2311224,2026-12-20
+ciprofloxacin,ChEMBL,CHEMBL2363076,Topoisomerase IV,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2363076,2026-12-20
+clarithromycin,ChEMBL,CHEMBL2363135,Bacterial 70S ribosome,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2363135,2026-12-20
+clevidipine,ChEMBL,CHEMBL2095229,Voltage-gated L-type calcium channel,blocker,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2095229,2026-12-20
+clobazam,ChEMBL,CHEMBL2093872,GABA-A receptor; anion channel,positive allosteric modulator,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2093872,2026-12-20
+clopidogrel,ChEMBL,CHEMBL2001,P2Y purinoceptor 12,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2001,2026-12-20
+clotrimazole,ChEMBL,CHEMBL1780,Lanosterol 14-alpha demethylase,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1780,2026-12-20
+clozapine,ChEMBL,CHEMBL217,D(2) dopamine receptor,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL217,2026-12-20
+clozapine,ChEMBL,CHEMBL224,5-hydroxytryptamine receptor 2A,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL224,2026-12-20
+cobicistat,ChEMBL,CHEMBL2364675,Cytochrome P450 3A,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2364675,2026-12-20
+colchicine,ChEMBL,CHEMBL2095182,Tubulin,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2095182,2026-12-20
+conivaptan,ChEMBL,CHEMBL1790,Vasopressin V2 receptor,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1790,2026-12-20
+conivaptan,ChEMBL,CHEMBL1889,Vasopressin V1a receptor,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1889,2026-12-20
+crizotinib,ChEMBL,CHEMBL2111387,NPM/ALK (Nucleophosmin/ALK tyrosine kinase receptor),inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2111387,2026-12-20
+crizotinib,ChEMBL,CHEMBL2689,Macrophage-stimulating protein receptor,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2689,2026-12-20
+crizotinib,ChEMBL,CHEMBL3717,Hepatocyte growth factor receptor,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL3717,2026-12-20
+crizotinib,ChEMBL,CHEMBL3883330,EML4-ALK,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL3883330,2026-12-20
+crizotinib,ChEMBL,CHEMBL4247,ALK tyrosine kinase receptor,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL4247,2026-12-20
+crizotinib,ChEMBL,CHEMBL5568,Proto-oncogene tyrosine-protein kinase ROS,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL5568,2026-12-20
+dabigatran etexilate,ChEMBL,CHEMBL204,Prothrombin,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL204,2026-12-20
+dabrafenib,ChEMBL,CHEMBL5145,Serine/threonine-protein kinase B-raf,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL5145,2026-12-20
+danicopan,ChEMBL,CHEMBL2176771,Complement factor D,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2176771,2026-12-20
+darifenacin,ChEMBL,CHEMBL211,Muscarinic acetylcholine receptor M2,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL211,2026-12-20
+darifenacin,ChEMBL,CHEMBL245,Muscarinic acetylcholine receptor M3,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL245,2026-12-20
+darolutamide,ChEMBL,CHEMBL1871,Androgen receptor,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1871,2026-12-20
+darunavir,ChEMBL,CHEMBL243,Human immunodeficiency virus type 1 protease,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL243,2026-12-20
+dasatinib,ChEMBL,CHEMBL2096618,Bcr/Abl fusion protein,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2096618,2026-12-20
+deferasirox,ChEMBL,CHEMBL2363058,Iron,chelating agent,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2363058,2026-12-20
+desipramine,ChEMBL,CHEMBL222,Sodium-dependent noradrenaline transporter,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL222,2026-12-20
+deslanoside,ChEMBL,CHEMBL2095186,Sodium/potassium-transporting ATPase,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2095186,2026-12-20
+desloratadine,ChEMBL,CHEMBL231,Histamine H1 receptor,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL231,2026-12-20
+dextromethorphan,ChEMBL,CHEMBL1972,"Glutamate receptor ionotropic, NMDA 2A",antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1972,2026-12-20
+dextromethorphan,ChEMBL,CHEMBL287,Sigma non-opioid intracellular receptor 1,agonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL287,2026-12-20
+diazepam,ChEMBL,CHEMBL2093872,GABA-A receptor; anion channel,positive allosteric modulator,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2093872,2026-12-20
+digitoxin,ChEMBL,CHEMBL2095186,Sodium/potassium-transporting ATPase,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2095186,2026-12-20
+digoxin,ChEMBL,CHEMBL2095186,Sodium/potassium-transporting ATPase,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2095186,2026-12-20
+diltiazem,ChEMBL,CHEMBL2095229,Voltage-gated L-type calcium channel,blocker,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2095229,2026-12-20
+disulfiram,ChEMBL,CHEMBL1935,"Aldehyde dehydrogenase, mitochondrial",inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1935,2026-12-20
+dobutamine,ChEMBL,CHEMBL210,Beta-2 adrenergic receptor,agonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL210,2026-12-20
+dobutamine,ChEMBL,CHEMBL213,Beta-1 adrenergic receptor,agonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL213,2026-12-20
+docetaxel,ChEMBL,CHEMBL2095182,Tubulin,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2095182,2026-12-20
+dofetilide,ChEMBL,CHEMBL240,Voltage-gated inwardly rectifying potassium channel KCNH2,blocker,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL240,2026-12-20
+dolutegravir,ChEMBL,CHEMBL3471,Human immunodeficiency virus type 1 integrase,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL3471,2026-12-20
+dopamine,ChEMBL,CHEMBL213,Beta-1 adrenergic receptor,agonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL213,2026-12-20
+dronedarone,ChEMBL,CHEMBL1250417,Potassium/sodium hyperpolarization-activated cyclic nucleotide-gated channel 4,blocker,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1250417,2026-12-20
+dronedarone,ChEMBL,CHEMBL1914276,Inward rectifier potassium channel 2,blocker,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1914276,2026-12-20
+dronedarone,ChEMBL,CHEMBL2095229,Voltage-gated L-type calcium channel,blocker,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2095229,2026-12-20
+dronedarone,ChEMBL,CHEMBL2331043,Sodium channel alpha subunit,blocker,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2331043,2026-12-20
+duloxetine,ChEMBL,CHEMBL222,Sodium-dependent noradrenaline transporter,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL222,2026-12-20
+duloxetine,ChEMBL,CHEMBL228,Sodium-dependent serotonin transporter,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL228,2026-12-20
+edoxaban,ChEMBL,CHEMBL244,Coagulation factor X,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL244,2026-12-20
+efavirenz,ChEMBL,CHEMBL247,Human immunodeficiency virus type 1 reverse transcriptase,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL247,2026-12-20
+elagolix,ChEMBL,CHEMBL1855,Gonadotropin-releasing hormone receptor,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1855,2026-12-20
+eletriptan,ChEMBL,CHEMBL1805,5-hydroxytryptamine receptor 1F,agonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1805,2026-12-20
+eletriptan,ChEMBL,CHEMBL1898,5-hydroxytryptamine receptor 1B,agonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1898,2026-12-20
+eletriptan,ChEMBL,CHEMBL1983,5-hydroxytryptamine receptor 1D,agonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1983,2026-12-20
+eliglustat,ChEMBL,CHEMBL2063,Ceramide glucosyltransferase,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2063,2026-12-20
+eltrombopag,ChEMBL,CHEMBL1864,Thrombopoietin receptor,agonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1864,2026-12-20
+entrectinib,ChEMBL,CHEMBL3559684,Neurotrophic tyrosine kinase receptor,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL3559684,2026-12-20
+entrectinib,ChEMBL,CHEMBL4247,ALK tyrosine kinase receptor,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL4247,2026-12-20
+entrectinib,ChEMBL,CHEMBL5568,Proto-oncogene tyrosine-protein kinase ROS,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL5568,2026-12-20
+enzalutamide,ChEMBL,CHEMBL1871,Androgen receptor,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1871,2026-12-20
+eplerenone,ChEMBL,CHEMBL1994,Mineralocorticoid receptor,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1994,2026-12-20
+erythromycin,ChEMBL,CHEMBL2363135,Bacterial 70S ribosome,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2363135,2026-12-20
+escitalopram,ChEMBL,CHEMBL228,Sodium-dependent serotonin transporter,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL228,2026-12-20
+esmolol,ChEMBL,CHEMBL210,Beta-2 adrenergic receptor,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL210,2026-12-20
+esmolol,ChEMBL,CHEMBL213,Beta-1 adrenergic receptor,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL213,2026-12-20
+etravirine,ChEMBL,CHEMBL247,Human immunodeficiency virus type 1 reverse transcriptase,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL247,2026-12-20
+everolimus,ChEMBL,CHEMBL1902,Peptidyl-prolyl cis-trans isomerase FKBP1A,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1902,2026-12-20
+famotidine,ChEMBL,CHEMBL1941,Histamine H2 receptor,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1941,2026-12-20
+febuxostat,ChEMBL,CHEMBL1929,Xanthine dehydrogenase/oxidase,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1929,2026-12-20
+felbamate,ChEMBL,CHEMBL2094124,Glutamate [NMDA] receptor,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2094124,2026-12-20
+felodipine,ChEMBL,CHEMBL1994,Mineralocorticoid receptor,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1994,2026-12-20
+felodipine,ChEMBL,CHEMBL2095229,Voltage-gated L-type calcium channel,blocker,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2095229,2026-12-20
+fexofenadine,ChEMBL,CHEMBL231,Histamine H1 receptor,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL231,2026-12-20
+fezolinetant,ChEMBL,CHEMBL4429,Neuromedin-K receptor,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL4429,2026-12-20
+fluconazole,ChEMBL,CHEMBL1780,Lanosterol 14-alpha demethylase,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1780,2026-12-20
+fluoxetine,ChEMBL,CHEMBL228,Sodium-dependent serotonin transporter,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL228,2026-12-20
+fluvastatin,ChEMBL,CHEMBL402,3-hydroxy-3-methylglutaryl-coenzyme A reductase,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL402,2026-12-20
+fluvoxamine,ChEMBL,CHEMBL228,Sodium-dependent serotonin transporter,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL228,2026-12-20
+fosaprepitant,ChEMBL,CHEMBL249,Substance-P receptor,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL249,2026-12-20
+foslevodopa,ChEMBL,CHEMBL213,Beta-1 adrenergic receptor,agonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL213,2026-12-20
+fostamatinib,ChEMBL,CHEMBL2599,Tyrosine-protein kinase SYK,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2599,2026-12-20
+furosemide,ChEMBL,CHEMBL1874,Solute carrier family 12 member 1,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1874,2026-12-20
+gemfibrozil,ChEMBL,CHEMBL239,Peroxisome proliferator-activated receptor alpha,agonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL239,2026-12-20
+glibenclamide,ChEMBL,CHEMBL2096972,"Sulfonylurea receptor 1, Kir6.2",blocker,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2096972,2026-12-20
+glimepiride,ChEMBL,CHEMBL2096972,"Sulfonylurea receptor 1, Kir6.2",blocker,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2096972,2026-12-20
+ibrutinib,ChEMBL,CHEMBL5251,Tyrosine-protein kinase BTK,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL5251,2026-12-20
+ibutilide,ChEMBL,CHEMBL240,Voltage-gated inwardly rectifying potassium channel KCNH2,blocker,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL240,2026-12-20
+idelalisib,ChEMBL,CHEMBL3130,"Phosphatidylinositol 4,5-bisphosphate 3-kinase catalytic subunit delta isoform",inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL3130,2026-12-20
+imatinib,ChEMBL,CHEMBL1862,Tyrosine-protein kinase ABL1,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1862,2026-12-20
+imatinib,ChEMBL,CHEMBL1913,Platelet-derived growth factor receptor beta,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1913,2026-12-20
+imatinib,ChEMBL,CHEMBL1936,Mast/stem cell growth factor receptor Kit,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1936,2026-12-20
+imatinib,ChEMBL,CHEMBL2096618,Bcr/Abl fusion protein,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2096618,2026-12-20
+imipramine,ChEMBL,CHEMBL222,Sodium-dependent noradrenaline transporter,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL222,2026-12-20
+imipramine,ChEMBL,CHEMBL228,Sodium-dependent serotonin transporter,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL228,2026-12-20
+isradipine,ChEMBL,CHEMBL2095229,Voltage-gated L-type calcium channel,blocker,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2095229,2026-12-20
+istradefylline,ChEMBL,CHEMBL251,Adenosine receptor A2a,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL251,2026-12-20
+itraconazole,ChEMBL,CHEMBL1780,Lanosterol 14-alpha demethylase,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1780,2026-12-20
+ivabradine,ChEMBL,CHEMBL1250417,Potassium/sodium hyperpolarization-activated cyclic nucleotide-gated channel 4,blocker,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1250417,2026-12-20
+ivacaftor,ChEMBL,CHEMBL4051,Cystic fibrosis transmembrane conductance regulator,positive modulator,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL4051,2026-12-20
+ivosidenib,ChEMBL,CHEMBL2007625,Isocitrate dehydrogenase [NADP] cytoplasmic,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2007625,2026-12-20
+ketoconazole,ChEMBL,CHEMBL1780,Lanosterol 14-alpha demethylase,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1780,2026-12-20
+labetalol,ChEMBL,CHEMBL2331074,Adrenergic receptor,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2331074,2026-12-20
+landiolol,ChEMBL,CHEMBL213,Beta-1 adrenergic receptor,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL213,2026-12-20
+lansoprazole,ChEMBL,CHEMBL2095173,Potassium-transporting ATPase,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2095173,2026-12-20
+lapatinib,ChEMBL,CHEMBL1824,Receptor tyrosine-protein kinase erbB-2,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1824,2026-12-20
+lapatinib,ChEMBL,CHEMBL203,Epidermal growth factor receptor,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL203,2026-12-20
+larotrectinib,ChEMBL,CHEMBL3559684,Neurotrophic tyrosine kinase receptor,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL3559684,2026-12-20
+lazertinib,ChEMBL,CHEMBL203,Epidermal growth factor receptor,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL203,2026-12-20
+lemborexant,ChEMBL,CHEMBL4792,Orexin receptor type 2,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL4792,2026-12-20
+lemborexant,ChEMBL,CHEMBL5113,Orexin/Hypocretin receptor type 1,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL5113,2026-12-20
+leniolisib,ChEMBL,CHEMBL3130,"Phosphatidylinositol 4,5-bisphosphate 3-kinase catalytic subunit delta isoform",inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL3130,2026-12-20
+levamlodipine,ChEMBL,CHEMBL2095229,Voltage-gated L-type calcium channel,blocker,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2095229,2026-12-20
+levobetaxolol,ChEMBL,CHEMBL213,Beta-1 adrenergic receptor,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL213,2026-12-20
+levobunolol,ChEMBL,CHEMBL210,Beta-2 adrenergic receptor,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL210,2026-12-20
+levobunolol,ChEMBL,CHEMBL213,Beta-1 adrenergic receptor,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL213,2026-12-20
+lomitapide,ChEMBL,CHEMBL2364681,Microsomal triglyceride transfer protein,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2364681,2026-12-20
+loperamide,ChEMBL,CHEMBL233,Mu-type opioid receptor,agonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL233,2026-12-20
+lorcaserin,ChEMBL,CHEMBL225,5-hydroxytryptamine receptor 2C,agonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL225,2026-12-20
+lorlatinib,ChEMBL,CHEMBL3883330,EML4-ALK,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL3883330,2026-12-20
+lorlatinib,ChEMBL,CHEMBL4247,ALK tyrosine kinase receptor,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL4247,2026-12-20
+lovastatin,ChEMBL,CHEMBL402,3-hydroxy-3-methylglutaryl-coenzyme A reductase,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL402,2026-12-20
+lurasidone,ChEMBL,CHEMBL217,D(2) dopamine receptor,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL217,2026-12-20
+lurasidone,ChEMBL,CHEMBL224,5-hydroxytryptamine receptor 2A,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL224,2026-12-20
+maraviroc,ChEMBL,CHEMBL274,C-C chemokine receptor type 5,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL274,2026-12-20
+melatonin,ChEMBL,CHEMBL2094268,Melatonin receptor,agonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2094268,2026-12-20
+metformin,ChEMBL,CHEMBL2363065,Mitochondrial complex I (NADH dehydrogenase),inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2363065,2026-12-20
+metformin,ChEMBL,CHEMBL3391681,"Glycerol-3-phosphate dehydrogenase, mitochondrial",inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL3391681,2026-12-20
+methotrexate,ChEMBL,CHEMBL202,Dihydrofolate reductase,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL202,2026-12-20
+methoxsalen,ChEMBL,CHEMBL2311221,DNA,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2311221,2026-12-20
+metipranolol,ChEMBL,CHEMBL210,Beta-2 adrenergic receptor,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL210,2026-12-20
+metipranolol,ChEMBL,CHEMBL213,Beta-1 adrenergic receptor,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL213,2026-12-20
+metoprolol,ChEMBL,CHEMBL213,Beta-1 adrenergic receptor,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL213,2026-12-20
+mexiletine,ChEMBL,CHEMBL2331043,Sodium channel alpha subunit,blocker,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2331043,2026-12-20
+miconazole,ChEMBL,CHEMBL1780,Lanosterol 14-alpha demethylase,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1780,2026-12-20
+midazolam,ChEMBL,CHEMBL2093872,GABA-A receptor; anion channel,positive allosteric modulator,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2093872,2026-12-20
+mirabegron,ChEMBL,CHEMBL246,Beta-3 adrenergic receptor,agonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL246,2026-12-20
+mitotane,ChEMBL,CHEMBL1908,"Cytochrome P450 11B1, mitochondrial",inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1908,2026-12-20
+mitotane,ChEMBL,CHEMBL2033,"Cholesterol side-chain cleavage enzyme, mitochondrial",inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2033,2026-12-20
+mobocertinib,ChEMBL,CHEMBL203,Epidermal growth factor receptor,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL203,2026-12-20
+modafinil,ChEMBL,CHEMBL238,Sodium-dependent dopamine transporter,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL238,2026-12-20
+momelotinib,ChEMBL,CHEMBL2835,Tyrosine-protein kinase JAK1,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2835,2026-12-20
+momelotinib,ChEMBL,CHEMBL2971,Tyrosine-protein kinase JAK2,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2971,2026-12-20
+montelukast,ChEMBL,CHEMBL1798,Cysteinyl leukotriene receptor 1,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1798,2026-12-20
+nadolol,ChEMBL,CHEMBL210,Beta-2 adrenergic receptor,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL210,2026-12-20
+nadolol,ChEMBL,CHEMBL213,Beta-1 adrenergic receptor,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL213,2026-12-20
+naloxegol,ChEMBL,CHEMBL233,Mu-type opioid receptor,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL233,2026-12-20
+nebivolol,ChEMBL,CHEMBL210,Beta-2 adrenergic receptor,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL210,2026-12-20
+nebivolol,ChEMBL,CHEMBL213,Beta-1 adrenergic receptor,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL213,2026-12-20
+nefazodone,ChEMBL,CHEMBL222,Sodium-dependent noradrenaline transporter,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL222,2026-12-20
+nefazodone,ChEMBL,CHEMBL224,5-hydroxytryptamine receptor 2A,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL224,2026-12-20
+nefazodone,ChEMBL,CHEMBL225,5-hydroxytryptamine receptor 2C,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL225,2026-12-20
+nefazodone,ChEMBL,CHEMBL228,Sodium-dependent serotonin transporter,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL228,2026-12-20
+nelfinavir,ChEMBL,CHEMBL243,Human immunodeficiency virus type 1 protease,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL243,2026-12-20
+nevirapine,ChEMBL,CHEMBL247,Human immunodeficiency virus type 1 reverse transcriptase,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL247,2026-12-20
+nicardipine,ChEMBL,CHEMBL2095229,Voltage-gated L-type calcium channel,blocker,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2095229,2026-12-20
+nifedipine,ChEMBL,CHEMBL2095229,Voltage-gated L-type calcium channel,blocker,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2095229,2026-12-20
+nimodipine,ChEMBL,CHEMBL1994,Mineralocorticoid receptor,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1994,2026-12-20
+nimodipine,ChEMBL,CHEMBL2095229,Voltage-gated L-type calcium channel,blocker,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2095229,2026-12-20
+nisoldipine,ChEMBL,CHEMBL2095229,Voltage-gated L-type calcium channel,blocker,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2095229,2026-12-20
+nortriptyline,ChEMBL,CHEMBL222,Sodium-dependent noradrenaline transporter,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL222,2026-12-20
+nortriptyline,ChEMBL,CHEMBL228,Sodium-dependent serotonin transporter,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL228,2026-12-20
+omeprazole,ChEMBL,CHEMBL2095173,Potassium-transporting ATPase,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2095173,2026-12-20
+oseltamivir,ChEMBL,CHEMBL2051,Neuraminidase,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2051,2026-12-20
+oseltamivir,ChEMBL,CHEMBL3377,Neuraminidase,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL3377,2026-12-20
+oteseconazole,ChEMBL,CHEMBL4662933,Lanosterol 14-alpha demethylase,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL4662933,2026-12-20
+oxprenolol,ChEMBL,CHEMBL210,Beta-2 adrenergic receptor,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL210,2026-12-20
+oxprenolol,ChEMBL,CHEMBL213,Beta-1 adrenergic receptor,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL213,2026-12-20
+paclitaxel,ChEMBL,CHEMBL2095182,Tubulin,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2095182,2026-12-20
+paroxetine,ChEMBL,CHEMBL228,Sodium-dependent serotonin transporter,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL228,2026-12-20
+peginterferon alpha-2a,ChEMBL,CHEMBL2364170,Interferon alpha/beta receptor,agonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2364170,2026-12-20
+penbutolol,ChEMBL,CHEMBL210,Beta-2 adrenergic receptor,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL210,2026-12-20
+penbutolol,ChEMBL,CHEMBL213,Beta-1 adrenergic receptor,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL213,2026-12-20
+perphenazine,ChEMBL,CHEMBL217,D(2) dopamine receptor,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL217,2026-12-20
+pexidartinib,ChEMBL,CHEMBL1844,Macrophage colony-stimulating factor 1 receptor,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1844,2026-12-20
+pexidartinib,ChEMBL,CHEMBL1936,Mast/stem cell growth factor receptor Kit,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1936,2026-12-20
+pexidartinib,ChEMBL,CHEMBL1974,Receptor-type tyrosine-protein kinase FLT3,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1974,2026-12-20
+phenytoin,ChEMBL,CHEMBL2331043,Sodium channel alpha subunit,blocker,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2331043,2026-12-20
+pimozide,ChEMBL,CHEMBL2096905,Dopamine receptor,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2096905,2026-12-20
+pimozide,ChEMBL,CHEMBL224,5-hydroxytryptamine receptor 2A,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL224,2026-12-20
+pindolol,ChEMBL,CHEMBL210,Beta-2 adrenergic receptor,partial agonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL210,2026-12-20
+pindolol,ChEMBL,CHEMBL213,Beta-1 adrenergic receptor,partial agonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL213,2026-12-20
+pioglitazone,ChEMBL,CHEMBL235,Peroxisome proliferator-activated receptor gamma,agonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL235,2026-12-20
+pirtobrutinib,ChEMBL,CHEMBL5251,Tyrosine-protein kinase BTK,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL5251,2026-12-20
+pitavastatin,ChEMBL,CHEMBL402,3-hydroxy-3-methylglutaryl-coenzyme A reductase,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL402,2026-12-20
+posaconazole,ChEMBL,CHEMBL1780,Lanosterol 14-alpha demethylase,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1780,2026-12-20
+practolol,ChEMBL,CHEMBL213,Beta-1 adrenergic receptor,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL213,2026-12-20
+pralsetinib,ChEMBL,CHEMBL2041,Proto-oncogene tyrosine-protein kinase receptor Ret,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2041,2026-12-20
+pralsetinib,ChEMBL,CHEMBL3430888,Kinesin-1 heavy chain/ Tyrosine-protein kinase receptor RET,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL3430888,2026-12-20
+pralsetinib,ChEMBL,CHEMBL3430904,Coiled-coil domain-containing protein 6/Tyrosine-protein kinase receptor RET,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL3430904,2026-12-20
+pravastatin,ChEMBL,CHEMBL402,3-hydroxy-3-methylglutaryl-coenzyme A reductase,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL402,2026-12-20
+primidone,ChEMBL,CHEMBL2093872,GABA-A receptor; anion channel,positive allosteric modulator,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2093872,2026-12-20
+primidone,ChEMBL,CHEMBL2331043,Sodium channel alpha subunit,blocker,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2331043,2026-12-20
+probenecid,ChEMBL,CHEMBL1641347,Solute carrier family 22 member 6,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1641347,2026-12-20
+probenecid,ChEMBL,CHEMBL1641348,Organic anion transporter 3,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1641348,2026-12-20
+probenecid,ChEMBL,CHEMBL2073677,Solute carrier family 22 member 11,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2073677,2026-12-20
+pronetalol,ChEMBL,CHEMBL210,Beta-2 adrenergic receptor,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL210,2026-12-20
+pronetalol,ChEMBL,CHEMBL213,Beta-1 adrenergic receptor,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL213,2026-12-20
+propafenone,ChEMBL,CHEMBL210,Beta-2 adrenergic receptor,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL210,2026-12-20
+propafenone,ChEMBL,CHEMBL213,Beta-1 adrenergic receptor,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL213,2026-12-20
+propafenone,ChEMBL,CHEMBL2331043,Sodium channel alpha subunit,blocker,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2331043,2026-12-20
+propranolol,ChEMBL,CHEMBL210,Beta-2 adrenergic receptor,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL210,2026-12-20
+propranolol,ChEMBL,CHEMBL213,Beta-1 adrenergic receptor,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL213,2026-12-20
+pyrimethamine,ChEMBL,CHEMBL1939,Bifunctional dihydrofolate reductase-thymidylate synthase,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1939,2026-12-20
+quetiapine,ChEMBL,CHEMBL217,D(2) dopamine receptor,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL217,2026-12-20
+quetiapine,ChEMBL,CHEMBL224,5-hydroxytryptamine receptor 2A,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL224,2026-12-20
+quetiapine,ChEMBL,CHEMBL225,5-hydroxytryptamine receptor 2C,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL225,2026-12-20
+quinidine,ChEMBL,CHEMBL2331043,Sodium channel alpha subunit,blocker,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2331043,2026-12-20
+rabeprazole,ChEMBL,CHEMBL2095173,Potassium-transporting ATPase,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2095173,2026-12-20
+ramelteon,ChEMBL,CHEMBL2094268,Melatonin receptor,agonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2094268,2026-12-20
+ranitidine,ChEMBL,CHEMBL1941,Histamine H2 receptor,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1941,2026-12-20
+ranolazine,ChEMBL,CHEMBL1980,Sodium channel protein type 5 subunit alpha,blocker,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1980,2026-12-20
+ranolazine,ChEMBL,CHEMBL2072,Sodium channel protein type 4 subunit alpha,blocker,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2072,2026-12-20
+repaglinide,ChEMBL,CHEMBL2096972,"Sulfonylurea receptor 1, Kir6.2",blocker,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2096972,2026-12-20
+repotrectinib,ChEMBL,CHEMBL2815,High affinity nerve growth factor receptor,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2815,2026-12-20
+repotrectinib,ChEMBL,CHEMBL4680046,CD74-ROS1,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL4680046,2026-12-20
+repotrectinib,ChEMBL,CHEMBL4898,BDNF/NT-3 growth factors receptor,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL4898,2026-12-20
+repotrectinib,ChEMBL,CHEMBL5303568,ROS1-SDC4,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL5303568,2026-12-20
+repotrectinib,ChEMBL,CHEMBL5568,Proto-oncogene tyrosine-protein kinase ROS,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL5568,2026-12-20
+repotrectinib,ChEMBL,CHEMBL5608,NT-3 growth factor receptor,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL5608,2026-12-20
+resmetirom,ChEMBL,CHEMBL1947,Thyroid hormone receptor beta,agonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1947,2026-12-20
+rifampicin,ChEMBL,CHEMBL2364672,Bacterial DNA-directed RNA polymerase,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2364672,2026-12-20
+rilpivirine,ChEMBL,CHEMBL247,Human immunodeficiency virus type 1 reverse transcriptase,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL247,2026-12-20
+ritonavir,ChEMBL,CHEMBL2364675,Cytochrome P450 3A,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2364675,2026-12-20
+ritonavir,ChEMBL,CHEMBL243,Human immunodeficiency virus type 1 protease,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL243,2026-12-20
+rivaroxaban,ChEMBL,CHEMBL244,Coagulation factor X,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL244,2026-12-20
+rolapitant,ChEMBL,CHEMBL249,Substance-P receptor,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL249,2026-12-20
+rosiglitazone,ChEMBL,CHEMBL235,Peroxisome proliferator-activated receptor gamma,agonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL235,2026-12-20
+rosuvastatin,ChEMBL,CHEMBL402,3-hydroxy-3-methylglutaryl-coenzyme A reductase,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL402,2026-12-20
+rufinamide,ChEMBL,CHEMBL2331043,Sodium channel alpha subunit,blocker,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2331043,2026-12-20
+saquinavir,ChEMBL,CHEMBL243,Human immunodeficiency virus type 1 protease,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL243,2026-12-20
+selexipag,ChEMBL,CHEMBL1995,Prostacyclin receptor,agonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1995,2026-12-20
+selpercatinib,ChEMBL,CHEMBL2041,Proto-oncogene tyrosine-protein kinase receptor Ret,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2041,2026-12-20
+selpercatinib,ChEMBL,CHEMBL3430888,Kinesin-1 heavy chain/ Tyrosine-protein kinase receptor RET,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL3430888,2026-12-20
+selpercatinib,ChEMBL,CHEMBL3430904,Coiled-coil domain-containing protein 6/Tyrosine-protein kinase receptor RET,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL3430904,2026-12-20
+sertraline,ChEMBL,CHEMBL228,Sodium-dependent serotonin transporter,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL228,2026-12-20
+sildenafil,ChEMBL,CHEMBL1827,"cGMP-specific 3',5'-cyclic phosphodiesterase",inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1827,2026-12-20
+simvastatin,ChEMBL,CHEMBL402,3-hydroxy-3-methylglutaryl-coenzyme A reductase,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL402,2026-12-20
+sirolimus,ChEMBL,CHEMBL1902,Peptidyl-prolyl cis-trans isomerase FKBP1A,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1902,2026-12-20
+sotalol,ChEMBL,CHEMBL210,Beta-2 adrenergic receptor,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL210,2026-12-20
+sotalol,ChEMBL,CHEMBL213,Beta-1 adrenergic receptor,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL213,2026-12-20
+sotalol,ChEMBL,CHEMBL240,Voltage-gated inwardly rectifying potassium channel KCNH2,blocker,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL240,2026-12-20
+sotorasib,ChEMBL,CHEMBL2189121,GTPase KRas,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2189121,2026-12-20
+sulfasalazine,ChEMBL,CHEMBL2094253,Cyclooxygenase,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2094253,2026-12-20
+sulfasalazine,ChEMBL,CHEMBL215,Polyunsaturated fatty acid 5-lipoxygenase,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL215,2026-12-20
+tacrolimus,ChEMBL,CHEMBL1902,Peptidyl-prolyl cis-trans isomerase FKBP1A,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1902,2026-12-20
+tadalafil,ChEMBL,CHEMBL1827,"cGMP-specific 3',5'-cyclic phosphodiesterase",inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1827,2026-12-20
+taletrectinib,ChEMBL,CHEMBL3559684,Neurotrophic tyrosine kinase receptor,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL3559684,2026-12-20
+taletrectinib,ChEMBL,CHEMBL5568,Proto-oncogene tyrosine-protein kinase ROS,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL5568,2026-12-20
+tasimelteon,ChEMBL,CHEMBL2094268,Melatonin receptor,agonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2094268,2026-12-20
+tazemetostat,ChEMBL,CHEMBL2189110,Histone-lysine N-methyltransferase EZH2,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2189110,2026-12-20
+telithromycin,ChEMBL,CHEMBL2363135,Bacterial 70S ribosome,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2363135,2026-12-20
+tenofovir alafenamide,ChEMBL,CHEMBL247,Human immunodeficiency virus type 1 reverse transcriptase,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL247,2026-12-20
+tenofovir disoproxil,ChEMBL,CHEMBL2362994,DNA polymerase/reverse transcriptase,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2362994,2026-12-20
+tenofovir disoproxil,ChEMBL,CHEMBL247,Human immunodeficiency virus type 1 reverse transcriptase,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL247,2026-12-20
+terbinafine,ChEMBL,CHEMBL2364679,Squalene monooxygenase,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2364679,2026-12-20
+teriflunomide,ChEMBL,CHEMBL1966,"Dihydroorotate dehydrogenase (quinone), mitochondrial",inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1966,2026-12-20
+theophylline,ChEMBL,CHEMBL2093863,Phosphodiesterase 4,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2093863,2026-12-20
+theophylline,ChEMBL,CHEMBL2094125,Phosphodiesterase 3,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2094125,2026-12-20
+theophylline,ChEMBL,CHEMBL2111329,Adenosine receptor,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2111329,2026-12-20
+ticagrelor,ChEMBL,CHEMBL2001,P2Y purinoceptor 12,negative allosteric modulator,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2001,2026-12-20
+ticlopidine,ChEMBL,CHEMBL2001,P2Y purinoceptor 12,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2001,2026-12-20
+timolol,ChEMBL,CHEMBL210,Beta-2 adrenergic receptor,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL210,2026-12-20
+timolol,ChEMBL,CHEMBL213,Beta-1 adrenergic receptor,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL213,2026-12-20
+tipranavir,ChEMBL,CHEMBL243,Human immunodeficiency virus type 1 protease,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL243,2026-12-20
+tizanidine,ChEMBL,CHEMBL2095158,Adrenergic receptor alpha-2,agonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2095158,2026-12-20
+tolbutamide,ChEMBL,CHEMBL2096972,"Sulfonylurea receptor 1, Kir6.2",blocker,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2096972,2026-12-20
+tolterodine,ChEMBL,CHEMBL211,Muscarinic acetylcholine receptor M2,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL211,2026-12-20
+tolterodine,ChEMBL,CHEMBL245,Muscarinic acetylcholine receptor M3,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL245,2026-12-20
+tolvaptan,ChEMBL,CHEMBL1790,Vasopressin V2 receptor,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1790,2026-12-20
+tramadol,ChEMBL,CHEMBL233,Mu-type opioid receptor,agonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL233,2026-12-20
+triazolam,ChEMBL,CHEMBL2093872,GABA-A receptor; anion channel,positive allosteric modulator,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2093872,2026-12-20
+trimethoprim,ChEMBL,CHEMBL2364669,Dihydrofolate reductase,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2364669,2026-12-20
+trimipramine,ChEMBL,CHEMBL2094251,Adrenergic receptor alpha-1,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2094251,2026-12-20
+trimipramine,ChEMBL,CHEMBL217,D(2) dopamine receptor,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL217,2026-12-20
+trimipramine,ChEMBL,CHEMBL222,Sodium-dependent noradrenaline transporter,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL222,2026-12-20
+trimipramine,ChEMBL,CHEMBL224,5-hydroxytryptamine receptor 2A,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL224,2026-12-20
+trimipramine,ChEMBL,CHEMBL225,5-hydroxytryptamine receptor 2C,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL225,2026-12-20
+trimipramine,ChEMBL,CHEMBL231,Histamine H1 receptor,antagonist,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL231,2026-12-20
+tucatinib,ChEMBL,CHEMBL1824,Receptor tyrosine-protein kinase erbB-2,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1824,2026-12-20
+vadadustat,ChEMBL,CHEMBL3028,Prolyl hydroxylase EGLN2,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL3028,2026-12-20
+vadadustat,ChEMBL,CHEMBL5697,Egl nine homolog 1,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL5697,2026-12-20
+vadadustat,ChEMBL,CHEMBL5705,Prolyl hydroxylase EGLN3,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL5705,2026-12-20
+vandetanib,ChEMBL,CHEMBL2041,Proto-oncogene tyrosine-protein kinase receptor Ret,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2041,2026-12-20
+vandetanib,ChEMBL,CHEMBL2095227,Vascular endothelial growth factor receptor,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2095227,2026-12-20
+vandetanib,ChEMBL,CHEMBL2363043,Ephrin receptor,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2363043,2026-12-20
+vandetanib,ChEMBL,CHEMBL2363049,Epidermal growth factor receptor,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2363049,2026-12-20
+vandetanib,ChEMBL,CHEMBL267,Proto-oncogene tyrosine-protein kinase Src,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL267,2026-12-20
+vandetanib,ChEMBL,CHEMBL4128,Angiopoietin-1 receptor,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL4128,2026-12-20
+vandetanib,ChEMBL,CHEMBL4601,Protein-tyrosine kinase 6,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL4601,2026-12-20
+vardenafil,ChEMBL,CHEMBL1827,"cGMP-specific 3',5'-cyclic phosphodiesterase",inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1827,2026-12-20
+vemurafenib,ChEMBL,CHEMBL5145,Serine/threonine-protein kinase B-raf,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL5145,2026-12-20
+venetoclax,ChEMBL,CHEMBL4860,Apoptosis regulator Bcl-2,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL4860,2026-12-20
+verapamil,ChEMBL,CHEMBL2095229,Voltage-gated L-type calcium channel,blocker,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2095229,2026-12-20
+vernakalant,ChEMBL,CHEMBL1964,A-type voltage-gated potassium channel KCND3,blocker,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1964,2026-12-20
+vernakalant,ChEMBL,CHEMBL1980,Sodium channel protein type 5 subunit alpha,blocker,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1980,2026-12-20
+vernakalant,ChEMBL,CHEMBL240,Voltage-gated inwardly rectifying potassium channel KCNH2,blocker,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL240,2026-12-20
+vernakalant,ChEMBL,CHEMBL3038488,Kir3.1/Kir3.4,blocker,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL3038488,2026-12-20
+vernakalant,ChEMBL,CHEMBL4306,Potassium voltage-gated channel subfamily A member 5,blocker,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL4306,2026-12-20
+voriconazole,ChEMBL,CHEMBL1780,Lanosterol 14-alpha demethylase,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1780,2026-12-20
+warfarin,ChEMBL,CHEMBL1930,Vitamin K epoxide reductase complex subunit 1,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1930,2026-12-20
+zanubrutinib,ChEMBL,CHEMBL5251,Tyrosine-protein kinase BTK,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL5251,2026-12-20
+zileuton,ChEMBL,CHEMBL215,Polyunsaturated fatty acid 5-lipoxygenase,inhibitor,https://www.ebi.ac.uk/chembl/explore/target/CHEMBL215,2026-12-20

@@ -260,8 +260,27 @@ def used_for(name: str, row: dict | None) -> tuple[dict | None, list[str]]:
     return None, problems
 
 
-def mechanisms(chembl_id: str) -> list[dict]:
+def chembl_mechanisms(chembl_id: str) -> list[dict]:
+    """ChEMBL files a mechanism against the salt and points at the parent, so amiodarone's own id finds
+    nothing and the parent id finds it. Ask both ways or half the drugs look like they have no mechanism."""
     found = _chembl("mechanism", molecule_chembl_id=chembl_id, limit=20)["mechanisms"]
+    if found:
+        return found
+    try:  # the second ask is a bonus, so it failing means no mechanism, never "ChEMBL is broken"
+        return _chembl("mechanism", parent_molecule_chembl_id=chembl_id, limit=20)["mechanisms"]
+    except Exception:
+        return []
+
+
+@lru_cache(maxsize=None)
+def target_name(target_chembl_id: str) -> str:
+    """ChEMBL's own name for a target. Cached, a handful of targets cover hundreds of drugs."""
+    found = _chembl("target", target_chembl_id=target_chembl_id, limit=1)["targets"]
+    return found[0].get("pref_name", "") if found else ""
+
+
+def mechanisms(chembl_id: str) -> list[dict]:
+    found = chembl_mechanisms(chembl_id)
     texts = dict.fromkeys(m["mechanism_of_action"] for m in found if m.get("mechanism_of_action"))
     url = COMPOUND_PAGE.format(id=chembl_id)
     return [{"text": text, "source": "ChEMBL", "url": url} for text in texts]

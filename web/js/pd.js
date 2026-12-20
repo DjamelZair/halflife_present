@@ -1,0 +1,52 @@
+// The pharmacodynamic side: two drugs pushing the same way on the same part of the body.
+//
+// This holds no pharmacology of its own. Which targets a drug acts on, what a target does to an organ and
+// whether a drug is allowed into the QT group are all decided in python and arrive in data/pd.json. All
+// this file does is intersect two drugs' effect groups and hand the words to the view.
+//
+// Nothing here is ever a number. A PK interaction has a ratio because there is a model behind it. An added
+// effect in an organ has no model we could stand behind, so it never gets one.
+
+/** The findings for a pair. One per effect group both drugs are in, empty when they share none. */
+export function pdFindings(pd, a, b) {
+  if (!pd?.drugs) return [];
+  const first = pd.drugs[a?.toLowerCase()] ?? {};
+  const second = pd.drugs[b?.toLowerCase()] ?? {};
+  return Object.keys(first)
+    .filter((effect) => second[effect])
+    .sort()
+    .map((effect) => {
+      const used = new Set([...first[effect], ...second[effect]].map((t) => t.target));
+      return {
+        effect,
+        says: pd.effects[effect]?.says ?? "",
+        organ: pd.effects[effect]?.organ ?? "",
+        // only the rows of our own target table this finding actually leans on. showing the whole group
+        // would pad it with targets neither drug touches, and then he has to pick out which ones count
+        basis: (pd.targets ?? []).filter((t) => t.effect === effect && used.has(t.target)),
+        qt: effect === pd.qtEffect,
+        sides: [
+          { drug: a, targets: first[effect], qt: pd.qt?.[a?.toLowerCase()] ?? null },
+          { drug: b, targets: second[effect], qt: pd.qt?.[b?.toLowerCase()] ?? null },
+        ],
+      };
+    });
+}
+
+/** Does this drug appear in the pharmacodynamic data at all? "No targets" and "not in the table" differ. */
+export function pdKnows(pd, drug) {
+  return Boolean(pd?.drugs && drug && Object.prototype.hasOwnProperty.call(pd.drugs, drug.toLowerCase()));
+}
+
+/** One line naming every source a finding rests on, so he never has to guess where a claim came from. */
+export function restsOn(finding) {
+  const targets = [...new Set(finding.sides.flatMap((s) => (s.targets ?? []).map((t) => t.source)))];
+  const parts = [];
+  if (targets.length) parts.push(`${targets.join(" and ")} for which target each drug acts on`);
+  if (finding.basis.length) parts.push("the papers in our target table for what that target does to the heart");
+  if (finding.qt) {
+    const named = finding.sides.filter((s) => s.qt).map((s) => s.drug);
+    if (named.length) parts.push(`the FDA label of ${named.join(" and ")} for the QT warning itself`);
+  }
+  return parts.length ? `This rests on ${parts.join(", ")}.` : "";
+}

@@ -7,6 +7,7 @@ import { createPicker } from "./picker.js";
 import { resolveMessage, resolveName } from "./resolve.js";
 import { showNoFinding } from "./never-meet.js";
 import { clearStory, openStory } from "./lab-story.js";
+import { clearPd, showPd } from "./lab-pd.js";
 
 const byId = (id) => document.getElementById(id);
 const capitalise = (s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -25,6 +26,8 @@ const SLIDERS = {
 
 let cyp = null;
 let model = null;
+let pdData = null;
+let pdOnly = new Set();
 let names = {};
 let drugs = [];
 
@@ -99,6 +102,7 @@ function clearConclusion() {
   byId("no-story").hidden = true;
   byId("pair-title").textContent = "Lab";
   clearStory();
+  clearPd();
 }
 
 // what "For the nerds" holds, said in the summary and again inside, so it is never an empty box
@@ -156,11 +160,21 @@ function update({ keepSliders = false } = {}) {
   list.replaceChildren(...sentences.map((text) => Object.assign(document.createElement("li"), { textContent: capitalise(text) })));
   list.hidden = !sentences.length;
 
+  // the other kind of interaction. it stands on its own, so it runs whatever the PK side concluded
+  const pdCount = showPd(pdData, a, b);
+
   // exactly one of the two: the three step story, or the picture of why there is no finding
   const built = openStory(a, b);
   byId("no-story").hidden = built;
   if (!built) {
     showNoFinding({ cyp, model, a, b });
+    // "they never meet" is the first thing he reads. if they do meet further down the page, say so here,
+    // or the heading reads like the whole answer and he stops
+    if (pdCount) {
+      byId("nm-hint").textContent = "They do meet further down this page, though, in what they do to the "
+        + "body rather than in how they are cleared.";
+      byId("nm-hint").hidden = false;
+    }
     describeNerds("none");
     return;
   }
@@ -193,17 +207,24 @@ export function openFromHash(pair) {
   update();
 }
 
-export function setupLab(cypData, modelData) {
+export function setupLab(cypData, modelData, pdTable = null) {
   cyp = cypData;
   model = modelData;
+  pdData = pdTable;
+  pdOnly = new Set(pdTable?.pdOnly ?? []);
   names = modelData.names;
-  drugs = [...new Set([...cyp.rows, ...cyp.transporters].map((r) => r.drug))].sort((x, y) => x.localeCompare(y));
+  // the Lab knows the FDA table plus every drug the pharmacodynamic side has, which is a wider list. the
+  // PK limit was never the PD side's, it only inherited it
+  drugs = [...new Set([...[...cyp.rows, ...cyp.transporters].map((r) => r.drug),
+                       ...Object.keys(pdTable?.drugs ?? {})])].sort((x, y) => x.localeCompare(y));
   byId("lab-source").href = cyp.url;
   byId("lab-source-date").textContent = cyp.transporterSource;
   for (const id of ["lab-a", "lab-b"]) {
     createPicker(byId(id), {
       drugs,
-      label: (name) => (cyp.atc?.[name] ? `ATC ${cyp.atc[name].join(", ")}` : ""),
+      // a drug with no FDA row can only ever give one kind of finding, so the picker says so up front
+      label: (name) => (pdOnly.has(name) ? "No FDA row, body effects only"
+        : cyp.atc?.[name] ? `ATC ${cyp.atc[name].join(", ")}` : ""),
       onPick: () => update(),
       onType: () => update(),
     });

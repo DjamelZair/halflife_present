@@ -31,6 +31,7 @@ console.log(JSON.stringify({
       reason: result.reason,
       sharedNames: result.sharedNames,
       gateCount: { a: result.gates.a.length, b: result.gates.b.length },
+      inTable: result.inTable,
       anyWeak: [...result.gates.a, ...result.gates.b].some((g) => g.weak),
       words: noFindingWords(result),
     };

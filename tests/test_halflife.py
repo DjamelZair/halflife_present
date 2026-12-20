@@ -2222,8 +2222,9 @@ def test_a_misspelling_gets_the_nearest_name_and_nonsense_gets_none(tmp_path):
 @pytest.mark.skipif(shutil.which("node") is None, reason="needs node")
 def test_no_pk_finding_is_three_different_answers(tmp_path):
     """Sharing nothing, sharing a gate in the same role and sharing it weakly are not the same thing."""
-    out = _resolved(tmp_path, [], ["amiodarone,verapamil", "amiodarone,midazolam", "paracetamol,caffeine"])
-    same_role, weak, apart = out["noFinding"]
+    out = _resolved(tmp_path, [], ["amiodarone,verapamil", "amiodarone,midazolam", "digoxin,celecoxib",
+                                   "paracetamol,caffeine"])
+    same_role, weak, apart, outside = out["noFinding"]
     # both inhibit CYP3A and P-gp, neither is the other's substrate, so there is no victim and no perpetrator
     assert same_role["reason"] == "same-role" and same_role["sharedNames"] == "CYP3A and P-gp"
     assert "both in the same role" in same_role["words"]["lead"]
@@ -2234,6 +2235,11 @@ def test_no_pk_finding_is_three_different_answers(tmp_path):
     # these two share no gate at all, which is the only case that is really "they never meet"
     assert apart["reason"] == "apart" and apart["sharedNames"] == ""
     assert apart["words"]["title"] == "They never meet"
+    # paracetamol has no row in the FDA table at all, so "they never meet" would be an overclaim: the
+    # table has nothing to say about it, which is not the same as having looked and found nothing
+    assert not outside["inTable"]["a"]
+    assert outside["words"]["title"] == "Nothing here from the FDA table"
+    assert "missing data, not a clean bill of health" in outside["words"]["lead"]
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="needs node")
@@ -2463,3 +2469,121 @@ def test_no_new_fda_approval_is_not_a_problem():
     from halflife import health
     assert health.problems({"sources": {"FDA": 0}, "zero_streaks": {"FDA": 3}, "errors": {}}) == []
     assert health.problems({"sources": {"FDA": 0}, "zero_streaks": {}, "errors": {"FDA": "page parsed to zero rows"}})
+
+
+# ===== the pharmacodynamic side =====
+
+def test_our_curated_target_table_stays_small_and_every_row_is_checkable():
+    """The hand written part is the part a pharmacist has to trust, so it carries its own sources."""
+    import pandas
+    effects = pandas.read_csv(config.TARGET_EFFECT_TABLE)
+    assert len(effects) <= 12, "this table is meant to stay tiny, everything else comes from a source"
+    assert set(effects["organ"]) == {"heart"}, "the heart only, for now"
+    for row in effects.itertuples():
+        assert "PMID" in row.source, f"{row.target} has no citable source"
+        assert row.source_url.startswith("https://doi.org/"), f"{row.target} has no doi link"
+        assert row.claim.strip() and row.says.strip()
+
+
+def test_every_alias_points_at_a_target_we_have_an_effect_for():
+    """An alias row with no effect row would be a target the app can never do anything with."""
+    import pandas
+    aliases = pandas.read_csv(config.TARGET_ALIAS_TABLE)
+    known = set(pandas.read_csv(config.TARGET_EFFECT_TABLE)["target"])
+    assert set(aliases["target"]) <= known
+    assert set(aliases["source_name"]) == {"ChEMBL"}, "a new source needs its own alias rows"
+
+
+def test_the_qt_group_is_decided_by_the_label_and_never_by_the_channel_alone():
+    """Verapamil blocks hERG in a dish and is not a QT drug. The label leads, that is the whole gate."""
+    import pandas
+    from halflife.interactions import pd as pd_side
+    rows = pandas.DataFrame([
+        {"drug": "blocksonly", "source_name": "ChEMBL", "source_target_id": "CHEMBL240",
+         "target_name": "hERG", "action": "blocker", "url": "u", "retrieved": "2026-12-20"},
+        {"drug": "labelsays", "source_name": "ChEMBL", "source_target_id": "CHEMBL228",
+         "target_name": "SERT", "action": "inhibitor", "url": "u", "retrieved": "2026-12-20"},
+    ])
+    aliases = pandas.read_csv(config.TARGET_ALIAS_TABLE)
+    effects = pandas.read_csv(config.TARGET_EFFECT_TABLE)
+    joined = pd_side.canonical(rows, aliases)
+    # blocks the channel, no label warning: stays out, no matter how convincing the channel looks
+    assert pd_side.groups_for("blocksonly", joined, effects, set()) == {}
+    # the label warns, so it is in, even though nobody annotated a channel for it
+    with_label = pd_side.groups_for("labelsays", joined, effects, {"labelsays"})
+    assert list(with_label) == [pd_side.QT_GROUP] and with_label[pd_side.QT_GROUP] == []
+    # label and channel together: in, and the channel comes along as supporting detail
+    both = pd_side.groups_for("blocksonly", joined, effects, {"blocksonly"})
+    assert [t["target"] for t in both[pd_side.QT_GROUP]] == ["hERG"]
+
+
+def test_a_drug_outside_the_fda_table_can_still_have_a_pd_finding():
+    """The PK limit was never the PD side's. A drug with no FDA row is marked, not hidden."""
+    table = _site_builder().pd_json()
+    assert table["drugs"], "no pharmacodynamic data at all"
+    fda = {d.lower() for d in cyp.all_drugs()}
+    assert all(d not in fda for d in table["pdOnly"])
+    assert set(table["pdOnly"]) <= set(table["drugs"])
+
+
+def test_every_drug_in_the_qt_group_brought_its_own_label_sentence():
+    table = _site_builder().pd_json()
+    for drug, groups in table["drugs"].items():
+        if table["qtEffect"] in groups:
+            assert drug in table["qt"], f"{drug} is in the QT group with no label sentence"
+            assert "QT" in table["qt"][drug]["quote"] or "orsade" in table["qt"][drug]["quote"]
+
+
+def _pd_found(tmp_path, pairs):
+    site = _site_builder()
+    path = tmp_path / "pd.json"
+    path.write_text(json.dumps(site.pd_json()), encoding="utf-8")
+    out = subprocess.run(["node", str(config.ROOT / "tests/pd_check.mjs"), str(path), *pairs],
+                         capture_output=True, text=True, check=True).stdout
+    return {r["pair"]: r for r in json.loads(out)}
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="needs node")
+def test_the_browser_finds_the_pairs_that_act_on_the_same_part_of_the_heart(tmp_path):
+    out = _pd_found(tmp_path, ["propranolol,verapamil", "verapamil,midazolam"])
+    both = out["propranolol,verapamil"]
+    assert both["count"] == 1
+    finding = both["findings"][0]
+    assert finding["effect"] == "slows-conduction" and not finding["qt"]
+    assert "sinus and AV node" in finding["says"]
+    assert "ChEMBL" in finding["restsOn"] and "target table" in finding["restsOn"]
+    # a pair with nothing in common in the body gets nothing, not a vague maybe
+    assert out["verapamil,midazolam"]["count"] == 0
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="needs node")
+def test_the_browser_never_builds_a_qt_finding_on_the_channel_alone(tmp_path):
+    out = _pd_found(tmp_path, ["amiodarone,verapamil"])
+    for finding in out["amiodarone,verapamil"]["findings"]:
+        assert finding["effect"] != "prolongs-qt", "verapamil blocks hERG in a dish and is not a QT drug"
+
+
+def test_a_drug_the_label_puts_in_the_qt_group_needs_no_target_at_all():
+    """Citalopram's label caps the dose because of QT and no source gives it a cardiac target. The label
+    leads, so it is in the group anyway, and a pair of such drugs is a finding."""
+    from halflife.interactions import pd as pd_side
+    table = pd_side.table_json()
+    labelled = set(table["qt"])
+    assert labelled, "no QT label sentences at all"
+    assert labelled <= set(table["drugs"]), "a drug with a QT warning fell out of the app"
+
+
+def test_the_qt_matcher_throws_away_a_sentence_about_another_drug_or_a_denial():
+    """Fluconazole's label says quinidine prolongs QT. That is a fact about quinidine."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("qt", config.ROOT / "scripts/update_qt_labels.py")
+    qt = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(qt)
+    others = {"quinidine"}
+    label = {"warnings": ["Use of quinidine has been associated with QT prolongation in patients taking "
+                          "widgetinib."]}
+    assert qt.qt_sentence(label, "widgetinib", others) == ""
+    denied = {"warnings": ["Widgetinib did not prolong the QT interval in a thorough QT study."]}
+    assert qt.qt_sentence(denied, "widgetinib", set()) == ""
+    real = {"warnings": ["Widgetinib causes dose-dependent QTc prolongation."]}
+    assert "QTc prolongation" in qt.qt_sentence(real, "widgetinib", set())

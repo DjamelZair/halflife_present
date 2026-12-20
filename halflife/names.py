@@ -86,6 +86,24 @@ def europeanise(text: str) -> str:
     return _US_NAMES.sub(swap, text)
 
 
+# the counter ion a database files the product under. ChEMBL says "sotalol hydrochloride" and the FDA
+# interaction table says sotalol, and they are the same drug to a pharmacist
+SALT = re.compile(r"\s+(?:hydrochlorides?|hcl|hydrobromide|hydroiodide|sulfate|sulphate|phosphate|maleate"
+                  r"|citrate|fumarate|succinate|tartrate|bitartrate|mesylate|mesilate|besylate|tosylate"
+                  r"|acetate|decanoate|pamoate|palmitate|lactate|gluconate|nitrate|bromide|chloride|benzoate|malate"
+                  r"|dihydrate|monohydrate|hydrate|sodium|potassium|calcium|magnesium)$", re.I)
+
+
+def strip_salt(name: str) -> str:
+    """The base name, so a salt and its parent are one drug. Repeats, "metoprolol succinate dihydrate"."""
+    out = name.strip()
+    while True:
+        shorter = SALT.sub("", out).strip()
+        if shorter == out or not shorter:
+            return out
+        out = shorter
+
+
 def normalise_query(name: str) -> list[str]:
     """Search terms for a drug, so 'paracetamol' also finds 'acetaminophen' in US databases."""
     n = name.strip().lower()

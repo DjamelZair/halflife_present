@@ -224,19 +224,20 @@ async function startScene() {
 
 async function load() {
   try {
-    let molecule;
-    [brief, molecule, cyp, model] = await Promise.all([
+    let molecule, pdTable;
+    [brief, molecule, cyp, model, pdTable] = await Promise.all([
       getJson("brief"),
       getJson("molecule").catch(() => null), // some days have no 3D structure
       getJson("cyp").catch(() => null),
       getJson("model").catch(() => null),
+      getJson("pd").catch(() => null), // the pharmacodynamic side, the Lab copes without it
     ]);
     structure = molecule;
     wanted ??= molecule;
     renderToday(brief, molecule, cyp);
     renderMoleculeScreen(brief.molecule, molecule, cyp, model?.names);
     if (cyp && model) {
-      setupLab(cyp, model);
+      setupLab(cyp, model, pdTable);
       setupStory(cyp, model, brief);
       labReady = true;
       if (location.hash.startsWith("#lab")) {
