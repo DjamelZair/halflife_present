@@ -108,6 +108,17 @@
   --vessel-lining: #F4A9C0;
   --vessel-cell: #E8436E;
   --vessel-far: #3A1638;
+  /* the schematic heart and ecg in the pd story. calm on purpose: a slowed heart is a
+     finding, not an emergency, so there is no red and nothing that reads as an alarm */
+  --organ-wall: #5B74AB;
+  --organ-fill: rgba(143, 211, 255, 0.07);
+  --organ-active: rgba(143, 211, 255, 0.20);
+  --organ-node: #E6ECF7;
+  --organ-wave: #E6ECF7;
+  --organ-trace: #E6ECF7;
+  --organ-qt: #B45CD6;
+  --organ-drug-a: #8FD3FF;
+  --organ-drug-b: #B45CD6;
 }
 
 :root[data-theme="light"] {
@@ -155,6 +166,16 @@
   --vessel-lining: #FBD5E0;
   --vessel-cell: #E0335F;
   --vessel-far: #F6D9E3;
+  --organ-wall: #5B6F96;
+  --organ-fill: rgba(47, 85, 200, 0.09);
+  --organ-active: rgba(47, 85, 200, 0.16);
+  --organ-node: #0B1F3A;
+  --organ-wave: #2F55C8;
+  --organ-trace: #0B1F3A;
+  --organ-qt: #7B2FA8;
+  --organ-drug-a: #2F55C8;
+  --organ-drug-b: #8A3FB0;
+
 }
 
 /* the interaction card looks the same in both modes on the inside, its text is always on a dark surface */
