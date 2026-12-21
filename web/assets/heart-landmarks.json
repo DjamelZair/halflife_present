@@ -1,0 +1,59 @@
+{
+  "note": "Anchors for the drawn conduction system. The valve planes and chamber tags are from the mesh, the wires themselves are schematic and are not in any scan.",
+  "source": "Rodero C, Strocchi M, et al. Virtual cohort of adult healthy four-chamber heart meshes from CT images. Zenodo 2021, doi:10.5281/zenodo.4590294. CC BY 4.0",
+  "valve-mitral": [
+    0.1692,
+    -0.0651,
+    -0.3662
+  ],
+  "valve-tricuspid": [
+    -0.4122,
+    -0.2423,
+    0.0708
+  ],
+  "valve-aortic": [
+    -0.1184,
+    0.2929,
+    -0.1003
+  ],
+  "valve-pulmonary": [
+    0.1437,
+    0.5784,
+    0.121
+  ],
+  "centroid-left-ventricle": [
+    0.4231,
+    -0.2979,
+    0.0071
+  ],
+  "centroid-right-ventricle": [
+    -0.0679,
+    -0.1902,
+    0.4249
+  ],
+  "centroid-left-atrium": [
+    -0.1619,
+    0.1767,
+    -0.5518
+  ],
+  "centroid-right-atrium": [
+    -0.6309,
+    -0.0028,
+    -0.0612
+  ],
+  "apex-left-ventricle": [
+    0.485,
+    -0.9072,
+    0.1382
+  ],
+  "apex-right-ventricle": [
+    0.2884,
+    -0.9324,
+    0.5502
+  ],
+  "superior-right-atrium": [
+    -0.5487,
+    0.6111,
+    0.1396
+  ]
+}

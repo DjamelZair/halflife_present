@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The organ step, prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* Prototype only. These move into web/css/tokens.css once the look is signed off, nothing else
+     in the app is allowed to hold a colour. */
+  :root[data-theme="dark"] {
+    --page: #070B18;
+    --panel: #0C1226;
+    --tray: #121A33;
+    --line: rgba(159, 194, 255, 0.14);
+    --text: #E8EFFF;
+    --muted: #93A6CC;
+    --faint: #64759B;
+    --heart-muscle: #6B1F33;
+    --heart-inner: #C0495F;
+    --heart-sheen: #C98A99;
+    --heart-wire: #E9CB92;
+    --heart-lit: #8FD3FF;
+    --heart-recede: #24142A;
+    --heart-inside-alpha: 0.28;
+    --heart-exposure: 0.92;
+  }
+  :root[data-theme="light"] {
+    --page: #F4F7FC;
+    --panel: #FFFFFF;
+    --tray: #E9EEF7;
+    --line: rgba(11, 31, 58, 0.12);
+    --text: #0B1F3A;
+    --muted: #4A5875;
+    --faint: #7E8CA8;
+    --heart-muscle: #8E3049;
+    --heart-inner: #D4697E;
+    --heart-sheen: #E8B3BE;
+    --heart-wire: #A8761F;
+    --heart-lit: #1E54C4;
+    --heart-recede: #C2B4BE;
+    --heart-inside-alpha: 0.46;
+    --heart-exposure: 1.05;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--page); color: var(--text);
+    font: 15px/1.6 Inter, system-ui, sans-serif;
+    padding: 40px 28px 72px;
+  }
+  header { max-width: 1180px; margin: 0 auto 36px; }
+  .eyebrow {
+    display: inline-block; border: 1px solid var(--line); border-radius: 999px;
+    padding: 5px 13px; font-size: 10px; letter-spacing: .2em; text-transform: uppercase;
+    color: var(--muted);
+  }
+  h1 {
+    font-family: "Space Grotesk", sans-serif; font-weight: 500;
+    font-size: clamp(27px, 3.4vw, 40px); margin: 18px 0 10px; letter-spacing: -0.02em;
+  }
+  .standfirst { color: var(--muted); max-width: 62ch; margin: 0; }
+  .controls { display: flex; gap: 10px; margin-top: 22px; flex-wrap: wrap; }
+  button.ghost {
+    background: var(--tray); color: var(--text); border: 1px solid var(--line);
+    border-radius: 999px; padding: 9px 17px; font: inherit; font-size: 13px; cursor: pointer;
+    transition: all .45s cubic-bezier(.32,.72,0,1);
+  }
+  button.ghost:hover { border-color: var(--heart-lit); }
+
+  .grid {
+    max-width: 1180px; margin: 0 auto;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 26px;
+  }
+  /* the tray and plate, same double bezel the rest of the app uses */
+  .shell { background: var(--tray); border: 1px solid var(--line); border-radius: 26px; padding: 7px; }
+  .plate {
+    background: var(--panel); border-radius: 19px; overflow: hidden; position: relative;
+    box-shadow: inset 0 1px 1px rgba(255,255,255,.07);
+  }
+  .stage { position: relative; cursor: pointer; }
+  canvas.heart { display: block; width: 100%; aspect-ratio: 1 / 1; }
+  .hint {
+    position: absolute; left: 14px; bottom: 12px; font-size: 11px; letter-spacing: .09em;
+    text-transform: uppercase; color: var(--faint);
+    border: 1px solid var(--line); border-radius: 999px; padding: 5px 11px;
+    background: color-mix(in srgb, var(--panel) 72%, transparent);
+    backdrop-filter: blur(7px); pointer-events: none;
+    transition: opacity .5s cubic-bezier(.32,.72,0,1);
+  }
+  /* the trace gets its own tray rather than sitting loose between the heart and the caption */
+  .ecgtray { padding: 13px 13px 0; border-top: 1px solid var(--line); background: var(--tray); }
+  canvas.ecg {
+    display: block; width: 100%; height: 116px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+  }
+  .ecgnote { font-size: 11px; color: var(--faint); margin: 8px 2px 12px; line-height: 1.5; }
+  .meta { padding: 15px 17px 17px; border-top: 1px solid var(--line); }
+  .pair { font-family: "Space Grotesk", sans-serif; font-size: 15px; margin: 0 0 3px; }
+  .kind { font-size: 11.5px; letter-spacing: .13em; text-transform: uppercase; color: var(--faint); margin: 0 0 11px; }
+  dl.legend { margin: 0; font-size: 12.5px; }
+  dl.legend dt { display: flex; align-items: center; gap: 8px; color: var(--text); font-weight: 500; }
+  dl.legend dd { margin: 0 0 9px 16px; color: var(--muted); line-height: 1.45; }
+  dl.legend dd:last-of-type { margin-bottom: 0; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+  .dot.on { background: var(--heart-lit); box-shadow: 0 0 9px var(--heart-lit); }
+  .dot.off { background: transparent; border: 1px solid var(--faint); }
+  .note { font-size: 11.5px; color: var(--faint); margin: 13px 0 0; line-height: 1.55; }
+  footer { max-width: 1180px; margin: 40px auto 0; font-size: 11.5px; color: var(--faint); line-height: 1.7; }
+  footer a { color: var(--muted); }
+  @media (prefers-reduced-motion: reduce) { .hint { display: none; } }
+</style>
+</head>
+<body>
+<header>
+  <span class="eyebrow">Phase 4 prototype</span>
+  <h1>Which mechanism changes, and which does not</h1>
+  <p class="standfirst">
+    Tap a heart to go inside it. Only the structures a finding is about are lit, and everything else
+    is pushed back so the lit part can be found without reading the legend.
+    <strong>Not lit means this finding does not concern that structure. It does not mean the drugs
+    leave it alone.</strong> A drug can be in more than one finding: sotalol slows the rate as well
+    as prolonging QT, and those are two separate findings on two separate structures.
+    For curiosity and learning, not for clinical decisions.
+  </p>
+  <div class="controls">
+    <button class="ghost" id="theme">Switch to light</button>
+    <button class="ghost" id="openAll">Open all</button>
+    <button class="ghost" id="closeAll">Close all</button>
+  </div>
+</header>
+
+<div class="grid" id="grid"></div>
+
+<footer>
+  <p>
+    Heart geometry: Rodero C, Strocchi M, Marciniak M, et al.
+    <em>Virtual cohort of adult healthy four-chamber heart meshes from CT images.</em>
+    Zenodo, 2021. <a href="https://doi.org/10.5281/zenodo.4590294">doi:10.5281/zenodo.4590294</a>.
+    Licensed CC BY 4.0. Left and right ventricular myocardium, both atria and the great vessels are
+    the tagged regions of that mesh.
+  </p>
+  <p>
+    <strong>The conduction system is drawn, not imaged.</strong> The sinus node is not
+    distinguishable on a scan, so no atlas contains it. Its path here is fitted to this heart's own
+    valve planes and chamber landmarks, but it is a schematic, like the one in a textbook.
+  </p>
+  <p>Findings and their sources come from the pharmacodynamic tables. Nothing on this screen is quantified.</p>
+</footer>
+
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+</script>
+<script type="module">
+import { loadHeart, createHeartScene, FINDINGS } from "./js/heart-scene.js";
+
+const CARDS = [
+  { finding: "conduction", pair: "Propranolol + verapamil", kind: "Conduction slowing",
+    ecg: "Beats further apart, and the P wave further from the spike. Resting trace dotted behind.",
+    note: "Both act on the sinus node and the atrioventricular node, so the rate falls and the step "
+        + "from atrium to ventricle lags. This finding is not about repolarisation, so the "
+        + "ventricular muscle is not marked." },
+  { finding: "qt", pair: "Sotalol + citalopram", kind: "QT prolongation",
+    ecg: "Same rate, but the T wave sits further from the spike. Resting trace dotted behind.",
+    note: "Repolarisation of the ventricular myocardium takes longer. That is a property of the "
+        + "ventricular muscle, not of the conduction system, so the wires are not marked. Sotalol "
+        + "slows the rate as well, but that belongs to the other finding, not to this one." },
+  { finding: "none", pair: "Amoxicillin + paracetamol", kind: "No pharmacodynamic finding",
+    ecg: "Nothing is marked, because there is no finding here to mark.",
+    note: "The neutral baseline. These two do not push the same way in the heart, so no structure "
+        + "is the subject of anything and the whole organ stays at its resting tone." },
+];
+
+const RESTING = { period: 0.92, pr: 0.16, qt: 0.30 };
+const WINDOW = 2.75;                         // seconds across the canvas, never labelled
+
+const root = document.documentElement;
+const grid = document.getElementById("grid");
+const asset = await loadHeart(".");
+const scenes = [];
+
+for (const card of CARDS) {
+  const shell = document.createElement("div");
+  shell.className = "shell";
+  const finding = FINDINGS[card.finding];
+
+  shell.innerHTML = `
+    <div class="plate">
+      <div class="stage">
+        <canvas class="heart" width="760" height="760"></canvas>
+        <span class="hint">Tap to look inside</span>
+      </div>
+      <div class="ecgtray">
+        <canvas class="ecg" width="760" height="200"></canvas>
+        <p class="ecgnote">${card.ecg} Schematic, not a real ECG.</p>
+      </div>
+      <div class="meta">
+        <p class="pair">${card.pair}</p>
+        <p class="kind">${card.kind}</p>
+        <dl class="legend">
+          ${finding.legend.map(([what, how]) => {
+            const on = !/not lit|nothing lit/i.test(how);
+            return `<dt><span class="dot ${on ? "on" : "off"}"></span>${what}</dt><dd>${how}</dd>`;
+          }).join("")}
+        </dl>
+        <p class="note">${card.note}</p>
+      </div>
+    </div>`;
+  grid.append(shell);
+
+  const canvas = shell.querySelector("canvas.heart");
+  const scene = createHeartScene(canvas, asset, { finding: card.finding, styleHost: root });
+  scene.frame(760, 760);
+  scene.setTheme();
+
+  attachEcg(shell.querySelector("canvas.ecg"), scene, finding);
+
+  shell.querySelector(".stage").addEventListener("click", () => {
+    scene.toggle();
+    const hint = shell.querySelector(".hint");
+    hint.textContent = scene.state === "inside" ? "Tap to close" : "Tap to look inside";
+  });
+
+  scene.start();
+  scenes.push(scene);
+}
+
+/* The schematic ECG.
+
+   This is drawn on a TIME axis, across a fixed window, with the P, QRS and T at absolute offsets
+   inside each beat. That matters. The first version normalised one cycle to the full width and put
+   the T wave at a fraction of the cycle, which makes a slower rate impossible to draw at all (the
+   cycle is always the full width) and makes the QT band the same proportion whatever the finding is,
+   so the QT card and the baseline card came out identical. On a time axis all three effects fall
+   out of the geometry: a slower rate spaces the beats further apart, a longer PR moves the P wave
+   away from the QRS, and a longer QT moves the T wave away from it.
+
+   The resting trace is drawn as a ghost behind the finding's trace, because a stretched interval is
+   only visible against the thing it was stretched from.
+
+   There is deliberately no time axis drawn, no grid, and no interval in milliseconds. We do not
+   measure any of this. The claim is only that the interval is longer, so a number would be invented. */
+function shape(finding) {
+  // the two intervals the findings act on, in seconds. illustrative shape, not a measurement.
+  return {
+    period: finding.period,
+    pr: finding.id === "conduction" ? 0.27 : RESTING.pr,
+    qt: RESTING.qt + (finding.repolarise - 0.30) * 0.64,
+  };
+}
+
+/** height of the trace at time t seconds, for a beat shape s. */
+function traceAt(t, s) {
+  const inBeat = t % s.period;
+  const bump = (c, w, h) => h * Math.exp(-(((inBeat - c) / w) ** 2));
+  const qrs = 0.09 + s.pr;                   // the P wave sits one PR interval before the spike
+  return bump(0.09, 0.028, 0.17)             // P
+    + bump(qrs - 0.014, 0.007, -0.1)         // Q
+    + bump(qrs, 0.009, 1.0)                  // R
+    + bump(qrs + 0.018, 0.010, -0.22)        // S
+    + bump(qrs + s.qt - 0.07, 0.048, 0.3);   // T, sitting one QT after the QRS
+}
+
+function attachEcg(canvas, scene, finding) {
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width, H = canvas.height;
+  const read = (n, f) => getComputedStyle(root).getPropertyValue(n).trim() || f;
+  const s = shape(finding);
+
+  function path(shapeOf, mid, amp) {
+    ctx.beginPath();
+    for (let i = 0; i <= 900; i++) {
+      const x = i / 900;
+      const y = mid - traceAt(x * WINDOW, shapeOf) * amp;
+      i ? ctx.lineTo(x * W, y) : ctx.moveTo(x * W, y);
+    }
+  }
+
+  function draw(phase) {
+    const line = read("--text", "#E8EFFF");
+    const ghost = read("--faint", "#64759B");
+    const lit = read("--heart-lit", "#8FD3FF");
+    ctx.clearRect(0, 0, W, H);
+    const mid = H * 0.62, amp = H * 0.40;
+
+    // the marked interval, on the second beat so it is clear of the left edge. only the structure
+    // this finding is actually about gets a band: the no finding card gets none at all, because
+    // nothing is lit and so nothing should be annotated.
+    if (finding.trace !== "plain") {
+      const beat = s.period;                 // the second beat starts here
+      const qrs = beat + 0.09 + s.pr;
+      const band = finding.trace === "pr"
+        ? [beat + 0.09 - 0.03, qrs - 0.014]                      // P onset to QRS onset
+        : [qrs - 0.016, qrs + s.qt - 0.07 + 0.105];              // QRS onset to the end of the T
+      const x0 = band[0] / WINDOW, x1 = band[1] / WINDOW;
+      ctx.fillStyle = lit;
+      ctx.globalAlpha = 0.13;
+      ctx.fillRect(x0 * W, 10, (x1 - x0) * W, H - 20);
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = ghost;
+      ctx.font = "500 10px Inter, sans-serif";
+      ctx.fillText(finding.trace === "pr" ? "PR" : "QT", x0 * W + 5, 21);
+    }
+
+    // The resting trace behind, so the stretch has something to be measured against by eye.
+    //
+    // It fades out across the window, and that is the whole point rather than decoration. Both
+    // traces start together at the left edge, so at the first beat you are comparing like with
+    // like: same start, and you can see the P sitting further from the spike, or the T sitting
+    // further from it. Further right the resting trace has drifted out of phase, because it runs at
+    // the resting rate and the finding's does not, and a comparison between two beats that no
+    // longer line up is not a comparison at all. Drawing it at the finding's rate instead would fix
+    // the drift by lying about the rate, so it fades instead: solid where the comparison is valid,
+    // gone by the time it stops being valid.
+    if (finding.trace !== "plain") {
+      ctx.strokeStyle = ghost; ctx.lineWidth = 1.5; ctx.lineJoin = "round";
+      ctx.setLineDash([3, 3]);
+      const steps = 90;
+      for (let i = 0; i < steps; i++) {
+        const t0 = i / steps, t1 = (i + 1) / steps;
+        ctx.globalAlpha = 0.5 * Math.max(0, 1 - (t0 / 0.72) ** 1.6);
+        if (ctx.globalAlpha <= 0.01) break;
+        ctx.beginPath();
+        for (let j = 0; j <= 12; j++) {
+          const x = t0 + (t1 - t0) * (j / 12);
+          const y = mid - traceAt(x * WINDOW, RESTING) * amp;
+          j ? ctx.lineTo(x * W, y) : ctx.moveTo(x * W, y);
+        }
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+      ctx.globalAlpha = 1;
+    }
+
+    ctx.strokeStyle = line; ctx.lineWidth = 2.2; ctx.lineJoin = "round";
+    path(s, mid, amp);
+    ctx.stroke();
+
+    if (!scene.reducedMotion) {
+      const t = phase * s.period;
+      ctx.fillStyle = lit;
+      const y = mid - traceAt(t, s) * amp;
+      ctx.beginPath(); ctx.arc((t / WINDOW) * W, y, 4, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  draw(0.3);
+  scene.onBeat((b) => draw(b.cycle));
+}
+
+document.getElementById("theme").addEventListener("click", (e) => {
+  const next = root.dataset.theme === "dark" ? "light" : "dark";
+  root.dataset.theme = next;
+  e.target.textContent = next === "dark" ? "Switch to light" : "Switch to dark";
+  scenes.forEach((s) => s.setTheme());
+});
+document.getElementById("openAll").addEventListener("click", () => {
+  scenes.forEach((s) => s.setState("inside"));
+  document.querySelectorAll(".hint").forEach((h) => (h.textContent = "Tap to close"));
+});
+document.getElementById("closeAll").addEventListener("click", () => {
+  scenes.forEach((s) => s.setState("solid"));
+  document.querySelectorAll(".hint").forEach((h) => (h.textContent = "Tap to look inside"));
+});
+
+window.__scenes = scenes;
+document.title = "ready";
+</script>
+</body>
+</html>

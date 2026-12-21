@@ -2273,6 +2273,34 @@ def test_every_transporter_in_the_table_has_an_organ():
     assert _site_builder().model_json()["organs"] == ORGANS  # the app reads them from model.json
 
 
+@pytest.mark.skipif(shutil.which("node") is None, reason="needs node")
+def test_the_organ_contract_the_heart_and_the_synapse_share():
+    """One rule for every organ view: only what a finding touches changes. The heart was the first and
+    the synapse is the second, so the rule lives in organ-scene.js rather than in either of them."""
+    out = json.loads(subprocess.run(["node", str(config.ROOT / "tests/organ_check.mjs")],
+                                    capture_output=True, text=True, check=True).stdout)
+    # the signal is a hue, not a brightness. ACES bleaches anything bright towards white, so the lit
+    # structure is nudged and the contrast comes from pushing everything else down instead
+    assert out["litIsGentlerThanRecede"]
+    # QT is repolarisation of the ventricular muscle, so the ventricles light and the wires do not.
+    # getting this backwards is the one error a pharmacist spots instantly
+    assert out["states"]["qtVentricle"] == "lit"
+    assert out["states"]["qtWire"] == "receded" and out["states"]["qtAtrium"] == "receded"
+    # conduction is the nodes, and it says nothing about repolarisation
+    assert out["states"]["conductionSa"] == "lit"
+    assert out["states"]["conductionVentricle"] == "receded"
+    # nothing lit on the baseline card means nothing recedes either, the organ stays at rest
+    assert out["states"]["noneVentricle"] == "neutral"
+    # the first state is the realistic organ and carries no signal at all
+    assert out["solidStateIsSilent"]
+    assert out["legendQt"][0] == ["Ventricular myocardium", True]
+    assert all(row[1] is False for row in out["legendQt"][1:])
+    # and a broken organ is refused at load rather than drawing a card that lights nothing
+    assert "does not have: typo" in out["refusals"]["unknownStructure"]
+    assert "claim about the drugs" in out["refusals"]["drugClaim"]
+    assert "lights nothing but its legend" in out["refusals"]["contradictsItself"]
+
+
 def test_a_body_finding_is_never_below_the_drug_fields():
     """Almost every pharmacodynamic finding lands on a pair with no PK finding, so the Lab led with "they
     never meet" and then put the finding below the two search boxes, where it reads as the bottom of the
