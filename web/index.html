@@ -201,6 +201,23 @@
       <p class="note" id="no-structure" hidden>No 3D structure for one of these drugs, so a plain bead stands in for it.</p>
     </section>
 
+    <!-- the other kind of interaction. pd.js works out the findings, lab-pd.js draws them. it stands on its
+         own: a pair can have one of these with no PK finding, or a PK finding and none of these -->
+    <section id="pd" class="pd" aria-labelledby="pd-title" hidden>
+      <div class="pd-mark">
+        <span class="pd-kind">A different kind of interaction</span>
+        <h2 id="pd-title">In the body, not in the liver</h2>
+        <p class="pd-lead" id="pd-lead"></p>
+      </div>
+      <ul class="pd-list" id="pd-list"></ul>
+      <p class="pd-src"><a class="text-link" id="pd-docs" target="_blank" rel="noopener"
+        href="https://github.com/DjamelZair/halflife_present/blob/main/docs/PD_TARGETS.md">Our whole target
+        to effect table, with its sources</a></p>
+      <p class="disclaimer disclaimer-loud" id="pd-disclaimer">For curiosity and learning, not for clinical
+        decisions. This one is about what two drugs do to the body rather than how they are cleared, so the
+        real clinical judgement sits here. No amount of effect is shown or implied.</p>
+    </section>
+
     <section class="story-pick" aria-label="Pick two drugs">
       <div class="story-examples" id="examples"></div>
       <!-- our own dropdown, picker.js. every message sits under the field it is about -->
@@ -233,22 +250,6 @@
       </section>
     </section>
 
-    <!-- the other kind of interaction. pd.js works out the findings, lab-pd.js draws them. it stands on its
-         own: a pair can have one of these with no PK finding, or a PK finding and none of these -->
-    <section id="pd" class="pd" aria-labelledby="pd-title" hidden>
-      <div class="pd-mark">
-        <span class="pd-kind">A different kind of interaction</span>
-        <h2 id="pd-title">In the body, not in the liver</h2>
-        <p class="pd-lead" id="pd-lead"></p>
-      </div>
-      <ul class="pd-list" id="pd-list"></ul>
-      <p class="pd-src"><a class="text-link" id="pd-docs" target="_blank" rel="noopener"
-        href="https://github.com/DjamelZair/halflife_present/blob/main/docs/PD_TARGETS.md">Our whole target
-        to effect table, with its sources</a></p>
-      <p class="disclaimer disclaimer-loud" id="pd-disclaimer">For curiosity and learning, not for clinical
-        decisions. This one is about what two drugs do to the body rather than how they are cleared, so the
-        real clinical judgement sits here. No amount of effect is shown or implied.</p>
-    </section>
 
     <details class="story-nerds" id="nerds">
       <summary>For the nerds<span class="nerds-sub" id="nerds-sub"></span></summary>

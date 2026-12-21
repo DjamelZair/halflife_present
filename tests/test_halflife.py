@@ -2232,9 +2232,12 @@ def test_no_pk_finding_is_three_different_answers(tmp_path):
     # midazolam is a CYP3A substrate and amiodarone does inhibit CYP3A, but FDA calls that weak
     assert weak["reason"] == "weak" and weak["sharedNames"] == "CYP3A" and weak["anyWeak"]
     assert "weak" in weak["words"]["title"] and "never builds a finding" in weak["words"]["hint"]
-    # these two share no gate at all, which is the only case that is really "they never meet"
+    # these two share no gate at all, which is the only case that is really "they never meet". the heading
+    # says "in how they are cleared" on purpose: almost every pharmacodynamic finding lands on a pair with
+    # no PK finding, so a bare "they never meet" contradicted the finding further down the same page
     assert apart["reason"] == "apart" and apart["sharedNames"] == ""
-    assert apart["words"]["title"] == "They never meet"
+    assert apart["words"]["title"] == "They never meet in how they are cleared"
+    assert "how much of the other is in the blood" in apart["words"]["lead"]
     # paracetamol has no row in the FDA table at all, so "they never meet" would be an overclaim: the
     # table has nothing to say about it, which is not the same as having looked and found nothing
     assert not outside["inTable"]["a"]
@@ -2268,6 +2271,18 @@ def test_every_transporter_in_the_table_has_an_organ():
     from halflife.interactions.organs import ORGANS
     assert set(pd.read_csv(config.TRANSPORTER_TABLE, keep_default_na=False)["transporter"]) <= set(ORGANS)
     assert _site_builder().model_json()["organs"] == ORGANS  # the app reads them from model.json
+
+
+def test_a_body_finding_is_never_below_the_drug_fields():
+    """Almost every pharmacodynamic finding lands on a pair with no PK finding, so the Lab led with "they
+    never meet" and then put the finding below the two search boxes, where it reads as the bottom of the
+    page and nobody scrolls. The body finding has to come before the fields, not after them."""
+    html = (config.ROOT / "web/index.html").read_text()
+    assert html.index('id="pd"') < html.index('class="story-pick"')
+    # and the heading above it never claims more than clearance
+    words = (config.ROOT / "web/js/lab-story-model.js").read_text()
+    assert 'title: "They never meet in how they are cleared"' in words
+    assert 'title: "They never meet"' not in words
 
 
 def test_the_story_is_in_the_app_with_its_structures(tmp_path):

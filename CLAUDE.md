@@ -110,6 +110,20 @@ The person building it (the repo owner) wants the **easiest version** first.
 * The Lab's drug list is the FDA table plus every approved drug on one of our targets: the PK limit was
   never the PD side's, it only inherited it. A drug with no FDA row is marked in the picker and says so on
   screen, so it is obvious why one kind of finding appears and the other cannot.
+* Known gaps on the pharmacodynamic side, all open on 21 December 2026:
+  * **A pair can be in two effect groups at once and the app only draws one view per finding.**
+    `propafenone + sotalol` is the only pair in the current data with both (`prolongs-qt` and
+    `slows-conduction`). `pd.findings` already returns both, so this is a view gap, not a data one. Three
+    drugs at once will make it ordinary rather than rare, so solve them together.
+  * **Three drugs at once.** An effect group is already "which drugs share this effect", so asking it of a
+    list of three is the same question and should stay easy. The kinetics is the opposite: the ICH M12
+    static model is perpetrator and victim, pairwise, and there is no sourceable three way ratio. With
+    three drugs selected the body effects answer for all three and the ratio stays pairwise or says
+    plainly that it does not apply. **Never a combined number.**
+  * **The universe stops at the FDA tables plus the QT labels plus our PD targets**, so methylphenidate
+    and the amfetamines are not in it at all. Releasing agents are therefore absent as a mechanism: the
+    action vocabulary we hold is inhibitor, antagonist, blocker, agonist and modulators. The EUDA lane is
+    the precedent for drugs in no FDA table.
 * Parked until after Christmas, do not lose it: retrieval evaluation. A grading page plus
   `scripts/eval_ranking.py` to score `rank.py` on precision@3 and nDCG@3 against graded judgements, source
   coverage against the complete FDA and EMA lists, and Mistral faithfulness from the guard pass rates in

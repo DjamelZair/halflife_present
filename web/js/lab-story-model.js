@@ -132,9 +132,13 @@ export function noFindingWords(result) {
   }
   if (result.reason === "apart") {
     return {
-      title: "They never meet",
+      // "they never meet" on its own was a claim about the whole pair, and it is only ever a claim about
+      // clearance. 98% of the pharmacodynamic findings sit on a page that led with it, so the heading said
+      // the opposite of the finding further down. it is scoped to clearance now, in both the title and the
+      // lead, and lab.js puts the pointer to the body side right under it
+      title: "They never meet in how they are cleared",
       lead: `The FDA table gives ${a} and ${b} no enzyme or transporter in common, so there is no place where one `
-        + "can change the other.",
+        + "can change how much of the other is in the blood.",
       hint: "",
     };
   }

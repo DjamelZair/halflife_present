@@ -171,8 +171,8 @@ function update({ keepSliders = false } = {}) {
     // "they never meet" is the first thing he reads. if they do meet further down the page, say so here,
     // or the heading reads like the whole answer and he stops
     if (pdCount) {
-      byId("nm-hint").textContent = "They do meet further down this page, though, in what they do to the "
-        + "body rather than in how they are cleared.";
+      byId("nm-hint").textContent = "They do meet in what they do to the body, though, which is the finding "
+        + "just below.";
       byId("nm-hint").hidden = false;
     }
     describeNerds("none");
