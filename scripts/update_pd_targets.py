@@ -23,6 +23,7 @@ sys.path.insert(0, str(ROOT))
 
 from halflife import config  # noqa: E402
 from halflife.interactions import cyp  # noqa: E402
+from halflife.interactions import pd as pd_side  # noqa: E402
 from halflife.molecules import drug_info  # noqa: E402
 from halflife.names import strip_salt, to_inn  # noqa: E402
 
@@ -141,6 +142,19 @@ def main(source: str, only: list[str] | None) -> None:
     print(f"\n{table['drug'].nunique()} of {len(drugs)} drugs have at least one target, {len(table)} rows")
     if failed:
         print(f"\nCould not ask about {len(failed)}:\n  " + "\n  ".join(failed))
+
+    # the source can start using an action nobody has ruled on, and an unruled action is how a dopamine
+    # agonist joined a group about blocking dopamine receptors. the rows are written, the decision is not
+    # mine to guess, so this stops here and says what has to be decided
+    effects = pd_side.load_effects()
+    mapped = pd_side.canonical(pd.read_csv(config.PD_TARGET_TABLE, keep_default_na=False), pd_side.load_aliases())
+    undecided = pd_side.undecided_actions(effects, mapped)
+    if undecided:
+        lines = "\n  ".join(f"{target}: {', '.join(sorted(actions))}" for target, actions in undecided.items())
+        raise SystemExit(
+            f"\nThe rows are written, but {source} now uses actions no effect row rules on:\n  {lines}\n"
+            "Add each one to actions or to ignores in data/target_effects.csv, then run the tests. Until "
+            "then those drugs make no finding, which is the safe way round but is not a decision.")
 
 
 if __name__ == "__main__":

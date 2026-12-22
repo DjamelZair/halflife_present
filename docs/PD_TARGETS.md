@@ -12,8 +12,15 @@ Generated from `data/target_effects.csv` by `scripts/build_pd_docs.py` on 2026-1
 
 ## What a row claims
 
-A row says: a drug acting on this target produces this effect in this organ. Two drugs landing in the same
-effect group is what makes a finding.
+A row says: a drug acting on this target **in a stated direction** produces this effect in this organ. Two
+drugs landing in the same effect group is what makes a finding.
+
+The direction is part of the claim and not a detail. One target carries opposite actions: the source files
+both antagonists and agonists on the D2 receptor and on the beta-1 adrenoceptor, and both reuptake
+inhibitors and releasing agents on the monoamine transporters. A row that keyed on the target alone put
+cabergoline, a dopamine agonist, in a group about blocking dopamine receptors, and dobutamine, a beta-1
+agonist, in one about slowing conduction. So every row below names the actions that put a drug in its
+group, and a drug acting on that target any other way produces no finding at all.
 
 ## Every group is bounded by a mechanism, not by a risk
 
@@ -40,6 +47,8 @@ Group id `blocks-dopamine-receptors`.
 
 PET measures how much of the D2 receptor a drug occupies in a living brain, so this blockade is watched in people rather than inferred from a plate. The reported window is about 65 to 70% occupancy for the antipsychotic effect and up to about 80% before extrapyramidal symptoms. The group holds D2 blockade only, so a drug that lowers dopamine signalling another way is not in it.
 
+A drug is in this group when the source files its action on this target as `antagonist`, `inhibitor`. Seen and deliberately left out: `agonist`, `modulator`, `partial agonist`.
+
 Source: Arakawa R, Takano A, Halldin C. PET technology for drug development in psychiatry. Neuropsychopharmacol Rep 2020;40:114-21. PMID 32463584. [https://doi.org/10.1002/npr2.12084](https://doi.org/10.1002/npr2.12084)
 
 Matched from ChEMBL as `CHEMBL217`, "D(2) dopamine receptor".
@@ -52,6 +61,8 @@ Group id `prolongs-qt`. **The label decides who is in this group, not the target
 ### hERG
 
 Block of the hERG potassium channel is the usual mechanism of acquired long QT. The same review warns that hERG assays throw false positives, drugs that block the channel in a dish and are not arrhythmogenic in people, which is why this group also needs the drug's own label to say so.
+
+A drug is in this group when the source files its action on this target as `blocker`. Seen and deliberately left out: `nan`.
 
 Source: Witchel HJ. Drug-induced hERG block and long QT syndrome. Cardiovasc Ther 2011;29:251-9. PMID 20406244. [https://doi.org/10.1111/j.1755-5922.2010.00154.x](https://doi.org/10.1111/j.1755-5922.2010.00154.x)
 
@@ -66,6 +77,8 @@ Group id `raises-synaptic-serotonin`.
 
 Blocking the serotonin transporter stops serotonin being carried back into the neuron that released it, so more of it stays in the synapse. This group is mechanistic and bounded by that mechanism: it holds transporter blockade and nothing else, so a drug that raises serotonin by another route is not in it and its absence here says nothing about it.
 
+A drug is in this group when the source files its action on this target as `inhibitor`. Seen and deliberately left out: `substrate`.
+
 Source: Mikkelsen N, Damkier P, Pedersen SA. Serotonin syndrome, a focused review. Basic Clin Pharmacol Toxicol 2023;133:124-9. PMID 37309284. [https://doi.org/10.1111/bcpt.13912](https://doi.org/10.1111/bcpt.13912)
 
 Matched from ChEMBL as `CHEMBL228`, "Sodium-dependent serotonin transporter".
@@ -79,13 +92,17 @@ Group id `slows-conduction`.
 
 Blocking L-type calcium current in the sinus and AV node slows the pacemaker depolarisation and atrioventricular conduction.
 
+A drug is in this group when the source files its action on this target as `blocker`. Seen and deliberately left out: `nan`.
+
 Source: Mesirca P, Torrente AG, Mangoni ME. Functional role of voltage gated Ca2+ channels in heart automaticity. Front Physiol 2015;6:19. PMID 25698974. [https://doi.org/10.3389/fphys.2015.00019](https://doi.org/10.3389/fphys.2015.00019)
 
 Matched from ChEMBL as `CHEMBL2095229`, "Voltage-gated L-type calcium channel".
 
 ### Beta-1 adrenoceptor
 
-Beta-1 blockade measurably prolongs the refractory period of the AV node in patients: esmolol lengthened both the slow and the fast pathway.
+Beta-1 blockade measurably prolongs the refractory period of the AV node in patients: esmolol lengthened both the slow and the fast pathway. The group holds beta-1 blockade only, so a beta-1 agonist, which pushes the other way, is not in it.
+
+A drug is in this group when the source files its action on this target as `antagonist`, `inhibitor`. Seen and deliberately left out: `agonist`, `partial agonist`.
 
 Source: Corino VDA, Sandberg F, Mainardi LT, Platonov PG, Sornmo L. Noninvasive assessment of atrioventricular nodal function: effect of rate-control drugs during atrial fibrillation. Ann Noninvasive Electrocardiol 2015;20:534-41. PMID 25545540. [https://doi.org/10.1111/anec.12253](https://doi.org/10.1111/anec.12253)
 
@@ -95,6 +112,8 @@ Matched from ChEMBL as `CHEMBL213`, "Beta-1 adrenergic receptor".
 
 The funny current sets the slope of diastolic depolarisation in the sinus node, so blocking it lowers the firing rate.
 
+A drug is in this group when the source files its action on this target as `blocker`. Seen and deliberately left out: `nan`.
+
 Source: DiFrancesco D. The role of the funny current in pacemaker activity. Circ Res 2010;106:434-46. PMID 20167941. [https://doi.org/10.1161/CIRCRESAHA.109.208041](https://doi.org/10.1161/CIRCRESAHA.109.208041)
 
 Matched from ChEMBL as `CHEMBL1250417`, "Potassium/sodium hyperpolarization-activated cyclic nucleotide-gated channel 4".
@@ -102,6 +121,8 @@ Matched from ChEMBL as `CHEMBL1250417`, "Potassium/sodium hyperpolarization-acti
 ### Na/K-ATPase
 
 Rate slowing by digoxin is attributed to a vagotonic effect on the AV node rather than to a direct action in the node, so this one is indirect.
+
+A drug is in this group when the source files its action on this target as `inhibitor`. Seen and deliberately left out: `nan`.
 
 Source: Cheng JWM, Rybak I. Use of digoxin for heart failure and atrial fibrillation in elderly patients. Am J Geriatr Pharmacother 2010;8:419-27. PMID 21335295. [https://doi.org/10.1016/j.amjopharm.2010.10.001](https://doi.org/10.1016/j.amjopharm.2010.10.001)
 

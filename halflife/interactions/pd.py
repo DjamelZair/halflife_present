@@ -11,8 +11,10 @@ Three tables, deliberately kept apart (decided 19 December 2026):
                          scripts/update_pd_targets.py, never typed in by hand.
   data/target_aliases.csv  that source's own target id mapped onto our canonical target name. One row per
                          source, so swapping or adding a source is a few rows here and nothing else.
-  data/target_effects.csv  our own small hand curated part: a canonical target, the organ effect it produces,
-                         and the source for that claim. The heart only. Every row has to be checkable.
+  data/target_effects.csv  our own small hand curated part: a canonical target, the direction of action the
+                         claim is about, the organ effect it produces, and the source for that claim. Every
+                         row has to be checkable, and every row names which of the source's actions put a
+                         drug in its group and which ones it has seen and left out. See joining_actions.
 
 The source is swappable on purpose. The Guide to Pharmacology is the one we want, but it closed behind a
 login and an API key in 2026, so ChEMBL is behind it for now. A new source writes the same four columns into
@@ -67,30 +69,63 @@ def acts_on(drug: str, rows: pd.DataFrame) -> pd.DataFrame:
     return rows[(rows["drug"] == to_inn(drug).lower()) & (rows["target"] != "")]
 
 
+def listed(cell: str) -> set[str]:
+    """One cell of target_effects.csv holding several actions, written a|b|c."""
+    return {part.strip() for part in str(cell).split("|") if part.strip()}
+
+
+def joining_actions(effects: pd.DataFrame) -> dict[tuple[str, str], str]:
+    """(target, action) to effect group, for the actions a row actually claims.
+
+    The target alone is not the claim. A drug can act on one target in opposite directions, and ChEMBL
+    says which: it files 12 inhibitors and 9 releasing agents on the dopamine transporter, and antagonists,
+    partial agonists and plain agonists on the D2 receptor. For a while this function keyed on the target
+    alone, so cabergoline, a dopamine agonist, sat in a group saying it blocks dopamine receptors, with the
+    word agonist printed four lines below it on the same card. Dobutamine did the same in the heart group.
+    Each effect row now names the actions that put a drug in its group, and anything else makes no finding."""
+    return {(row.target, action): row.effect
+            for row in effects.itertuples() for action in listed(row.actions)}
+
+
+def undecided_actions(effects: pd.DataFrame, rows: pd.DataFrame) -> dict[str, set[str]]:
+    """Per target, the actions the source uses that our effect row says nothing about.
+
+    Empty is the only acceptable answer. Anything in here is a direction of action nobody has ruled on,
+    and an unruled direction is how an agonist joins a group about blockade. The update script stops on
+    this and a test refuses it, the same way an unknown FDA footnote stops the FDA rebuild."""
+    out: dict[str, set[str]] = {}
+    for row in effects.itertuples():
+        decided = listed(row.actions) | listed(row.ignores)
+        seen = set(rows[rows["target"] == row.target]["action"])
+        if seen - decided:
+            out[row.target] = seen - decided
+    return out
+
+
 def groups_for(drug: str, rows: pd.DataFrame, effects: pd.DataFrame, qt: set[str]) -> dict[str, list[dict]]:
     """The effect groups this drug belongs to, and which of its targets put it there.
 
-    Every group but one works the same way: the drug acts on a target, our table says what that target does,
-    so the drug is in that group. The QT group does not work that way, and this is the whole reason the
-    gate exists. There the label leads. A drug is in the QT group when its own label warns about QT
-    prolongation, full stop, and hERG is supporting detail we show when we have it. Blocking hERG never
+    Every group but one works the same way: the drug acts on a target in a direction our table claims an
+    effect for, so the drug is in that group. The QT group does not work that way, and this is the whole
+    reason the gate exists. There the label leads. A drug is in the QT group when its own label warns about
+    QT prolongation, full stop, and hERG is supporting detail we show when we have it. Blocking hERG never
     carries the claim on its own, which is why verapamil is not a QT drug here, and a drug whose label caps
     the dose precisely because of QT is not thrown out just because nobody annotated a channel for it."""
-    effect_of = {r.target: r.effect for r in effects.itertuples()}
+    joins = joining_actions(effects)
     mine = acts_on(drug, rows)
+    part = lambda row: {"target": row.target, "name": row.target_name, "action": row.action,
+                        "source": row.source_name, "url": row.url}
     found: dict[str, list[dict]] = {}
     for row in mine.itertuples():
-        effect = effect_of.get(row.target)
+        effect = joins.get((row.target, row.action))
         if not effect or effect == QT_GROUP:
             continue  # a QT target alone never puts a drug in the group, only the label does
-        found.setdefault(effect, []).append(
-            {"target": row.target, "name": row.target_name, "action": row.action,
-             "source": row.source_name, "url": row.url})
+        found.setdefault(effect, []).append(part(row))
     if to_inn(drug).lower() in qt:
-        qt_targets = [r.target for r in effects.itertuples() if r.effect == QT_GROUP]
-        found[QT_GROUP] = [{"target": row.target, "name": row.target_name, "action": row.action,
-                            "source": row.source_name, "url": row.url}
-                           for row in mine.itertuples() if row.target in qt_targets]
+        # the supporting hERG annotation, when there is one, and only where it points the same way as
+        # the row. a drug the source files as something other than a channel blocker is not evidence here
+        found[QT_GROUP] = [part(row) for row in mine.itertuples()
+                           if joins.get((row.target, row.action)) == QT_GROUP]
     return found
 
 
@@ -105,12 +140,24 @@ def table_json() -> dict:
     # the QT group is decided by the label, so a drug with a label warning belongs in the app even when
     # nobody has annotated a target for it. citalopram is the case: its label caps the dose because of QT
     # and ChEMBL knows it only as a serotonin transporter inhibitor
-    drugs = {}
+    joins = joining_actions(effects)
+    covered = set(effects["target"])
+    drugs, unclaimed = {}, {}
     for drug in sorted(set(rows["drug"]) | gate):
         groups = groups_for(drug, rows, effects, gate)
         if groups:
             drugs[drug] = groups
+            continue
+        # it acts on a target we do have a row for, just not in the direction that row claims. cabergoline
+        # is the case: a D2 agonist, and the D2 group holds blockade. it has to stay in the Lab and say so,
+        # because taking a false claim away must never take the drug away with it
+        why = [{"target": r.target, "name": r.target_name, "action": r.action, "url": r.url}
+               for r in acts_on(drug, rows).itertuples()
+               if r.target in covered and (r.target, r.action) not in joins]
+        if why:
+            unclaimed[drug] = why
     return {
+        "unclaimed": unclaimed,
         "sources": sorted(set(rows["source_name"])),
         "retrieved": max(rows["retrieved"]) if len(rows) else "",
         "effects": {r.effect: {"says": r.says, "organ": r.organ} for r in effects.itertuples()},

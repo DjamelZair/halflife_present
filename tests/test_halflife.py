@@ -2326,7 +2326,9 @@ def test_the_unlinked_prototype_routes_are_deliberate():
     unreachable for now. This test is the record of that, so the day one of them goes into the Lab the
     assertion here fails and whoever did it has to say so out loud and add the reachability check."""
     web = config.ROOT / "web"
-    unlinked = ["heart.html", "synapse.html"]
+    # all four, not the two newest. pd-organ.html and molecule-lab.html are prototypes too and were
+    # sitting outside this list, which made the list itself an incomplete answer to the same question
+    unlinked = ["heart.html", "synapse.html", "pd-organ.html", "molecule-lab.html"]
     linked = (web / "index.html").read_text() + (web / "about.html").read_text()
     for route in unlinked:
         assert (web / route).exists(), f"{route} is pinned here as a live route and has gone missing"
@@ -2614,6 +2616,89 @@ def test_our_curated_target_table_stays_small_and_every_row_is_checkable():
         assert row.claim.strip() and row.says.strip()
 
 
+def test_an_effect_row_names_every_direction_its_target_is_actually_used_in():
+    """A target is not a claim. The direction is.
+
+    ChEMBL files opposite actions on one target: agonists and antagonists on the D2 receptor and the
+    beta-1 adrenoceptor, inhibitors and releasing agents on the monoamine transporters, substrates on
+    the serotonin transporter. For a while groups_for keyed on the target alone, so cabergoline, a
+    dopamine agonist, was in a group saying it blocks dopamine receptors, and dobutamine, a beta-1
+    agonist, was in one saying it slows conduction. Both printed the word agonist on the same card.
+
+    So every row has to account for every action its target carries in the cached source data: either
+    actions, meaning a drug acting that way is in the group, or ignores, meaning we have seen it and
+    left it out on purpose. A new action in the data fails here and somebody has to decide about it,
+    which is the same rule the FDA update uses for a footnote it does not recognise."""
+    import pandas
+    from halflife.interactions import pd as pd_side
+    effects = pandas.read_csv(config.TARGET_EFFECT_TABLE, keep_default_na=False)
+    rows = pd_side.canonical(pd_side.load_targets(), pd_side.load_aliases())
+    for row in effects.itertuples():
+        assert pd_side.listed(row.actions), f"{row.target} joins on nothing, so the row can never fire"
+        overlap = pd_side.listed(row.actions) & pd_side.listed(row.ignores)
+        assert not overlap, f"{row.target} both joins on and ignores {', '.join(sorted(overlap))}"
+    undecided = pd_side.undecided_actions(effects, rows)
+    assert not undecided, (
+        f"{undecided} appears in data/pd_targets.csv and no effect row says what it means. Decide: put "
+        "the action in actions if a drug acting that way really does what says claims, or in ignores if "
+        "it does not. Do not leave it out, because leaving it out is how a dopamine agonist ended up in "
+        "a group about blocking dopamine receptors.")
+
+    # and the refusal itself, proved rather than assumed: one row, one unruled direction
+    import pandas as frames
+    made_up = frames.DataFrame([{"target": "Serotonin transporter", "action": "releasing agent"}])
+    assert pd_side.undecided_actions(effects, made_up) == {"Serotonin transporter": {"releasing agent"}}
+
+
+def test_a_drug_only_joins_a_group_through_an_action_that_row_claims():
+    """The other half of the gate: what the data actually produces, not what the table declares."""
+    import pandas
+    from halflife.interactions import pd as pd_side
+    effects = pandas.read_csv(config.TARGET_EFFECT_TABLE, keep_default_na=False)
+    joins = pd_side.joining_actions(effects)
+    table = _site_builder().pd_json()
+    for drug, groups in table["drugs"].items():
+        for effect, targets in groups.items():
+            if effect == table["qtEffect"]:
+                continue  # that one is the label's doing, the targets under it are supporting detail
+            assert any(joins.get((t["target"], t["action"])) == effect for t in targets), (
+                f"{drug} is in {effect} and none of its targets act in a direction that row claims")
+
+    # the three that were live and wrong, pinned by name so they cannot come back quietly
+    assert pd_side.findings("cabergoline", "quetiapine") == [], "cabergoline is a dopamine agonist"
+    assert pd_side.findings("dobutamine", "verapamil") == [], "dobutamine is a beta-1 agonist"
+    assert pd_side.findings("chlorphentermine", "sertraline") == [], "a transporter substrate is not a blocker"
+    # and the ones that must survive it, including the two the source files oddly as inhibitors of a
+    # receptor. practolol and fluspirilene really are blockers, so a receptor row joins on either word
+    assert [f["effect"] for f in pd_side.findings("practolol", "verapamil")] == ["slows-conduction"]
+    assert [f["effect"] for f in pd_side.findings("quetiapine", "perphenazine")] == ["blocks-dopamine-receptors"]
+
+
+def test_taking_a_false_claim_away_does_not_take_the_drug_out_of_the_lab():
+    """Reachability, which is its own category of bug and the third place it has turned up.
+
+    The action gate was right and its first version was a regression: all twelve drugs it dropped sit
+    outside the FDA table, and the Lab's picker is built from the FDA table plus the drugs in pd.json,
+    so aripiprazole, one of the most prescribed antipsychotics there is, could not even be typed in.
+    A drug we have a target for stays pickable and answers "no finding, and here is why" instead."""
+    table = _site_builder().pd_json()
+    unclaimed = table["unclaimed"]
+    assert "aripiprazole" in unclaimed and "cabergoline" in unclaimed
+    assert not set(unclaimed) & set(table["drugs"]), "a drug is either in a group or not, never both"
+    for drug, why in unclaimed.items():
+        assert why, f"{drug} is listed as unclaimed with no reason, so the Lab cannot say why"
+        for row in why:
+            assert row["target"] and row["action"] and row["url"], f"{drug} cannot be explained"
+
+    # the picker is the thing that actually has to grow, so check the source of the list, not the data
+    lab = (config.ROOT / "web/js/lab.js").read_text()
+    assert "pdTable?.unclaimed" in lab, ("the picker is built here and it has to include the drugs we "
+                                        "make no claim about, or they vanish from the Lab entirely")
+    # and the Lab has to have words for this third kind of silence, which is not the same as a gap
+    body = (config.ROOT / "web/js/lab-pd.js").read_text()
+    assert "pdUnclaimed" in body and "direction of the action rather than a gap" in body
+
+
 def test_every_alias_points_at_a_target_we_have_an_effect_for():
     """An alias row with no effect row would be a target the app can never do anything with."""
     import pandas
@@ -2656,7 +2741,10 @@ def test_a_drug_outside_the_fda_table_can_still_have_a_pd_finding():
     assert table["drugs"], "no pharmacodynamic data at all"
     fda = {d.lower() for d in cyp.all_drugs()}
     assert all(d not in fda for d in table["pdOnly"])
-    assert set(table["pdOnly"]) <= set(table["drugs"])
+    # pdOnly used to mean "has a body finding and no FDA row". Since the action gate it also covers the
+    # drugs we have a target for and make no claim about, because they are in the picker too and the
+    # label on the row says the same thing about them: nothing on this screen's other side
+    assert set(table["pdOnly"]) <= set(table["drugs"]) | set(table["unclaimed"])
 
 
 def test_every_drug_in_the_qt_group_brought_its_own_label_sentence():

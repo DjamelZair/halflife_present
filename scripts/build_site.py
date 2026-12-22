@@ -86,7 +86,10 @@ def pd_json() -> dict:
     which drugs the FDA table has never heard of, so the Lab can say why one kind of finding is missing."""
     table = pd_side.table_json()
     fda = {d.lower() for d in cyp.all_drugs()}
-    table["pdOnly"] = sorted(d for d in table["drugs"] if d not in fda)
+    # a drug with a target we cover but no claim for its direction is still in the Lab and still has no
+    # FDA row, so it is marked the same way. it is pickable, it just answers differently
+    known = set(table["drugs"]) | set(table["unclaimed"])
+    table["pdOnly"] = sorted(d for d in known if d not in fda)
     return table
 
 

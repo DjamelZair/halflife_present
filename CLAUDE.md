@@ -92,8 +92,23 @@ The person building it (the repo owner) wants the **easiest version** first.
   concentration. **Never quantified**, no ratio and no model, the claim is only that both push the same way.
   Three tables kept apart on purpose: `data/pd_targets.csv` from an outside source and never typed by hand,
   `data/target_aliases.csv` mapping that source's target ids onto ours, and `data/target_effects.csv`, the
-  small hand curated part, the heart only, every row with its own PubMed source. `docs/PD_TARGETS.md` is
-  generated from it by `scripts/build_pd_docs.py` so it can never drift, and the app links to it.
+  small hand curated part, the heart and the brain, every row with its own PubMed source. `docs/PD_TARGETS.md`
+  is generated from it by `scripts/build_pd_docs.py` so it can never drift, and the app links to it.
+* **A target is not a claim. The direction is** (decided 22 December 2026, after the gate below was found
+  missing). One target carries opposite actions: ChEMBL files agonists and antagonists on the D2 receptor
+  and on the beta-1 adrenoceptor, inhibitors and releasing agents on the monoamine transporters, and
+  substrates on the serotonin transporter. `groups_for` keyed on the target alone until this date, so the
+  live site told a pharmacist that cabergoline, a dopamine agonist, blocks dopamine receptors, and that
+  dobutamine, a beta-1 agonist, slows conduction, each with the word agonist printed on the same card.
+  424 pair findings were wrong or smeared across 12 drugs. Now every row in `data/target_effects.csv`
+  carries `actions`, the directions that put a drug in the group, and `ignores`, the ones we have seen and
+  left out on purpose. A receptor joins on `antagonist|inhibitor`, because the source files a few plain
+  blockers as inhibitors and an inhibitor of a receptor cannot be an agonist; a transporter joins on
+  `inhibitor`; a channel on `blocker`. `pd.undecided_actions` refuses any action neither column names, a
+  test asserts it is empty, and `scripts/update_pd_targets.py` stops on it after writing, the same way the
+  FDA rebuild stops on a footnote it does not recognise. **Removing a claim must never remove the drug**:
+  the twelve that lost a group are in `table_json()["unclaimed"]`, still in the picker, marked "no body
+  effect claimed", and the Lab says in words that the silence is about direction and not a gap.
 * The PD source is swappable and that is the point. `scripts/update_pd_targets.py` keeps it behind one
   function. Today it is ChEMBL, curated mechanism of action only, never a binding assay, because a drug
   binds things in a plate it never touches at a dose. The one we want is the Guide to Pharmacology, which
@@ -151,14 +166,20 @@ The person building it (the repo owner) wants the **easiest version** first.
     instead of `web/css/tokens.css`, which breaks the one rule about colours. Both pages are live and
     unlinked. They move into the tokens file once the look is signed off, not before, because they are
     prototype values and putting them in the app's token file would pollute it.
-  * **Reachability is its own category of bug and only one test guards it so far.** The body finding
-    was correct, deployed and rendered, and 98% of pairs still showed it below the search fields under
-    a heading saying the opposite, so nobody ever got to it. Every test asked whether a finding was
-    right and none asked whether it could be reached.
-    `test_a_body_finding_is_never_below_the_drug_fields` is the first. An unlinked page has the same
-    failure mode by design, so `test_the_unlinked_prototype_routes_are_deliberate` pins which routes
-    are deliberately unreachable: when the heart or the synapse enters the Lab, that test is where it
-    says so, and a reachability assertion goes in beside it.
+  * **Reachability**, found four times now. It has its own section below, read that one.
+  * **Partial agonism at D2 is the next row to propose after the monoamine reuptake ones.** The action
+    gate correctly threw aripiprazole, brexpiprazole and cariprazine out of the D2 blockade group,
+    because a partial agonist is not an antagonist. Aripiprazole is one of the most prescribed
+    antipsychotics there is, so leaving it silent indefinitely is the reachability failure in a new
+    place. Its source has to show more than "aripiprazole is a partial agonist", which is a binding
+    fact: it has to show what high D2 occupancy by a partial agonist does to dopamine signalling in a
+    person, ideally PET occupancy in patients alongside the clinical effect, because the whole point of
+    that class is that occupancy above 80% does not produce the extrapyramidal symptoms an antagonist
+    would at the same number. Until that row exists these drugs sit in `unclaimed` and say so.
+  * **Tapentadol arrives by the noradrenaline transporter and that must not read as if the serotonin
+    gap closed.** It is an opioid with a monoamine action, and the serotonin note above names opioids
+    with serotonergic action as a class we cannot reach. A NET row makes tapentadol reachable by a
+    different mechanism entirely. The drug being in the Lab says nothing about the gap it was named in.
 * Parked until after Christmas, do not lose it: retrieval evaluation. A grading page plus
   `scripts/eval_ranking.py` to score `rank.py` on precision@3 and nDCG@3 against graded judgements, source
   coverage against the complete FDA and EMA lists, and Mistral faithfulness from the guard pass rates in
@@ -200,6 +221,28 @@ The person building it (the repo owner) wants the **easiest version** first.
   always figures too.
 * Demo runs write `outputs/demo/` instead, which is in `.gitignore`. `config.dated_output_dirs()` skips it
 
+
+## Reachability, a standing review step
+
+Four times now a finding has been correct, tested, deployed and invisible. This is its own category of
+bug, it passes every correctness test, and it is not caught by writing more of them. So it is a question
+to answer in words, in the change itself, every time:
+
+**If this change adds, removes or alters a finding, say how someone reaches it.** Name the route from the
+morning push. If there is no route, that is the bug, and it ships with the change or the change waits.
+
+The four, so nobody has to rediscover the shape of it:
+1. The body finding sat below the search fields, under a heading announcing the opposite. Correct and
+   rendered for 98% of pairs, and nobody got to it. `test_a_body_finding_is_never_below_the_drug_fields`.
+2. `web/heart.html`, `web/synapse.html`, `web/pd-organ.html` and `web/molecule-lab.html` are pages
+   nothing links to, which is the same failure by design. `test_the_unlinked_prototype_routes_are_deliberate`
+   pins which routes are deliberately unreachable, and every one of the four belongs in that list until
+   it enters the Lab, at which point the test is where that is said out loud.
+3. The Molecule screen hides the way into the Lab unless the drug has an FDA row, so 106 of the 147
+   drugs with a body finding offer no route at all. The button goes by either list.
+4. The action gate dropped 12 drugs from `pd.json` and they fell straight out of the Lab's picker with
+   it, aripiprazole among them. **Removing a claim must never remove the drug.**
+   `test_taking_a_false_claim_away_does_not_take_the_drug_out_of_the_lab`.
 
 ## Code conventions
 * Python, modular, one job per module.

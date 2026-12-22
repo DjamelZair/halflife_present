@@ -4,7 +4,7 @@
 // has a model behind it. This is a claim about two drugs pushing the same way in one organ, and it has no
 // model behind it at all, so it never shows a number and says where every part of it came from.
 
-import { pdFindings, pdKnows, restsOn } from "./pd.js";
+import { pdFindings, pdKnows, pdUnclaimed, restsOn } from "./pd.js";
 
 const byId = (id) => document.getElementById(id);
 const el = (tag, className, text) => {
@@ -17,6 +17,8 @@ const link = (href, text) =>
   Object.assign(document.createElement("a"), { className: "text-link", href, target: "_blank",
                                                rel: "noopener", textContent: text });
 const title = (name) => name.charAt(0).toUpperCase() + name.slice(1);
+// "an agonist", "a partial agonist". one word of grammar so the sentence reads like a sentence
+const aOrAn = (word) => `${"aeiou".includes(word[0]) ? "an" : "a"} ${word}`;
 
 /** One drug's side of a finding: which of its targets put it in this group, and the QT quote if there is one. */
 function side(part) {
@@ -99,6 +101,17 @@ function nothingFound(pd, a, b) {
   if (missing.length) {
     return `Our body effects table has no rows at all for ${missing.join(" or ")}, so there is nothing here `
       + "to compare. That is a gap in our table, not a finding about the pair.";
+  }
+  // the third kind of silence: we do cover the target, and the drug acts on it the other way round.
+  // cabergoline is a D2 agonist and the D2 group holds blockade, so it is out of that group on purpose
+  const sideways = [a, b].flatMap((drug) => pdUnclaimed(pd, drug).map((row) => ({ drug, ...row })));
+  if (sideways.length) {
+    const said = sideways
+      .map((row) => `${title(row.drug)} acts on the ${row.target} as ${aOrAn(row.action)}.`)
+      .join(" ");
+    return `${said} Our table does cover that target, but the effect it claims is for blocking it, and the `
+      + "source files this action as something else. So there is no finding here, and that is about the "
+      + "direction of the action rather than a gap in the table.";
   }
   return `${title(a)} and ${b} are in none of the same effect groups in our table. The table is hand `
     + `written and holds ${count} effects, so what you are reading is a missing row rather than a claim `

@@ -33,9 +33,20 @@ export function pdFindings(pd, a, b) {
     });
 }
 
+const has = (bag, drug) => Boolean(bag && drug && Object.prototype.hasOwnProperty.call(bag, drug.toLowerCase()));
+
 /** Does this drug appear in the pharmacodynamic data at all? "No targets" and "not in the table" differ. */
 export function pdKnows(pd, drug) {
-  return Boolean(pd?.drugs && drug && Object.prototype.hasOwnProperty.call(pd.drugs, drug.toLowerCase()));
+  return has(pd?.drugs, drug) || has(pd?.unclaimed, drug);
+}
+
+/** The targets we cover that this drug acts on in a direction no row claims an effect for.
+ *
+ *  A third kind of silence, and it deserves its own words. Cabergoline is a D2 agonist and the D2 group
+ *  holds blockade, so there is no finding, and that is a statement about direction rather than a gap in
+ *  the table. Saying "no rows at all" there would be untrue: the row exists and it points the other way. */
+export function pdUnclaimed(pd, drug) {
+  return has(pd?.unclaimed, drug) ? pd.unclaimed[drug.toLowerCase()] : [];
 }
 
 /** One line naming every source a finding rests on, so he never has to guess where a claim came from. */

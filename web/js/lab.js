@@ -28,6 +28,7 @@ let cyp = null;
 let model = null;
 let pdData = null;
 let pdOnly = new Set();
+let noClaim = new Set();  // a target we cover, acted on in a direction we claim nothing for
 let names = {};
 let drugs = [];
 
@@ -212,18 +213,24 @@ export function setupLab(cypData, modelData, pdTable = null) {
   model = modelData;
   pdData = pdTable;
   pdOnly = new Set(pdTable?.pdOnly ?? []);
+  noClaim = new Set(Object.keys(pdTable?.unclaimed ?? {}));
   names = modelData.names;
   // the Lab knows the FDA table plus every drug the pharmacodynamic side has, which is a wider list. the
   // PK limit was never the PD side's, it only inherited it
+  // including the drugs we have a target for but make no claim about the direction of. they answer
+  // "no finding, and here is why" rather than nothing, and a drug you cannot type is a drug you cannot ask about
   drugs = [...new Set([...[...cyp.rows, ...cyp.transporters].map((r) => r.drug),
-                       ...Object.keys(pdTable?.drugs ?? {})])].sort((x, y) => x.localeCompare(y));
+                       ...Object.keys(pdTable?.drugs ?? {}),
+                       ...Object.keys(pdTable?.unclaimed ?? {})])].sort((x, y) => x.localeCompare(y));
   byId("lab-source").href = cyp.url;
   byId("lab-source-date").textContent = cyp.transporterSource;
   for (const id of ["lab-a", "lab-b"]) {
     createPicker(byId(id), {
       drugs,
       // a drug with no FDA row can only ever give one kind of finding, so the picker says so up front
-      label: (name) => (pdOnly.has(name) ? "No FDA row, body effects only"
+      // "body effects only" would be a promise we cannot keep for a drug we make no claim about
+      label: (name) => (noClaim.has(name) ? "No FDA row, and no body effect claimed"
+        : pdOnly.has(name) ? "No FDA row, body effects only"
         : cyp.atc?.[name] ? `ATC ${cyp.atc[name].join(", ")}` : ""),
       onPick: () => update(),
       onType: () => update(),

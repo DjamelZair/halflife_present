@@ -34,8 +34,15 @@ Generated from `data/target_effects.csv` by `scripts/build_pd_docs.py` on {today
 
 ## What a row claims
 
-A row says: a drug acting on this target produces this effect in this organ. Two drugs landing in the same
-effect group is what makes a finding.
+A row says: a drug acting on this target **in a stated direction** produces this effect in this organ. Two
+drugs landing in the same effect group is what makes a finding.
+
+The direction is part of the claim and not a detail. One target carries opposite actions: the source files
+both antagonists and agonists on the D2 receptor and on the beta-1 adrenoceptor, and both reuptake
+inhibitors and releasing agents on the monoamine transporters. A row that keyed on the target alone put
+cabergoline, a dopamine agonist, in a group about blocking dopamine receptors, and dobutamine, a beta-1
+agonist, in one about slowing conduction. So every row below names the actions that put a drug in its
+group, and a drug acting on that target any other way produces no finding at all.
 
 ## Every group is bounded by a mechanism, not by a risk
 
@@ -105,6 +112,13 @@ def main() -> None:
         for row in rows.itertuples():
             lines.append(f"### {row.target}\n")
             lines.append(f"{row.claim}\n")
+            # the direction, said out loud. a target is not a claim: the source files agonists and
+            # antagonists on the same receptor, and only one of them does what this group says
+            joins = ", ".join(f"`{a}`" for a in sorted(pd_side.listed(row.actions)))
+            out = sorted(pd_side.listed(row.ignores))
+            left = f" Seen and deliberately left out: {', '.join(f'`{a}`' for a in out)}." if out else ""
+            lines.append(f"A drug is in this group when the source files its action on this target as "
+                         f"{joins}.{left}\n")
             lines.append(f"Source: {row.source}. [{row.source_url}]({row.source_url})\n")
             seen = aliases[aliases["target"] == row.target]
             for alias in seen.itertuples():
