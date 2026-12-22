@@ -1,0 +1,164 @@
+{
+  "date": "2026-12-23",
+  "mode": "mistral",
+  "demo": false,
+  "status": {
+    "demo": false,
+    "counts": {
+      "clinic/PubMed": 44,
+      "clinic/bioRxiv": 2,
+      "clinic/medRxiv": 1,
+      "clinic/ClinicalTrials.gov": 20,
+      "clinic/Lareb": 3,
+      "discovery/EMA": 8,
+      "discovery/FDA": 6,
+      "discovery/PubMed": 13,
+      "discovery/ClinicalTrials.gov": 50
+    },
+    "errors": {},
+    "sources": {
+      "PubMed": 44,
+      "Preprints": 3,
+      "ClinicalTrials.gov": 20,
+      "Lareb": 3,
+      "EMA": 8,
+      "FDA": 6,
+      "PubMed discovery": 14,
+      "Phase 3 results": 50,
+      "EUDA": 0
+    },
+    "zero_streaks": {
+      "ClinicalTrials.gov": 0,
+      "EMA": 0,
+      "EUDA": 48,
+      "FDA": 0,
+      "Lareb": 0,
+      "Phase 3 results": 0,
+      "Preprints": 0,
+      "PubMed": 0,
+      "PubMed discovery": 0
+    }
+  },
+  "cards": [
+    {
+      "title": "The Dawn of the PROteolysis TArgeting Chimera Era: A Clinical Pharmacology Review of Vepdegestrant in Oncology.",
+      "what": "PROteolysis TArgeting Chimeras (PROTACs) are heterobifunctional small molecules that catalytically degrade target proteins via the ubiquitin-proteasome system through event-driven rather than occupancy-driven pharmacology. With over 30 oncology PROTACs in clinical evaluation, one approved and two in Phase III trials, the modality has rapidly advanced toward therapeutic application.",
+      "why": "Vepdegestrant demonstrates potent estrogen receptor degradation and a clinical pharmacology profile similar to traditional oral small molecules.",
+      "pkpd_hook": "Clinical pharmacology program includes DDI, ADME, food effect studies, PBPK modeling, PopPK analysis, and E-R analyses.",
+      "source": "PubMed, Clinical pharmacology and therapeutics",
+      "url": "https://doi.org/10.1002/cpt.70609",
+      "peer_reviewed": true,
+      "original_title": "The Dawn of the PROteolysis TArgeting Chimera Era: A Clinical Pharmacology Review of Vepdegestrant in Oncology.",
+      "drugs": [],
+      "lane": "clinic",
+      "topic": "Clinic",
+      "headline": "First FDA-approved PROTAC for breast cancer: Vepdegestrant"
+    },
+    {
+      "title": "Clinical Pharmacology of the Antibody-Drug Conjugate Telisotuzumab Vedotin in Patients With c-Met Protein Overexpressing Non-Small Cell Lung Cancer and Other Advanced Solid Tumors.",
+      "what": "Telisotuzumab-vedotin (Teliso-V), a first-in-class c-Met-protein-targeting antibody-drug conjugate (ADC), consists of the anti-c-Met antibody (ABT-700), a cleavable linker, and the cytotoxic payload monomethylauristatin E (MMAE). Based on the LUMINOSITY study (NCT03539536), the United States Food and Drug Administration (FDA) granted accelerated approval to Teliso-V (1.9 mg/kg every 2 weeks [Q2W]) for the treatment of adult patients with locally advanced/metastatic nonsquamous non-small cell lung cancer with high c-Met protein overexpression (≥ 50% tumor cells 3+ staining, as determined by an FDA-approved test), who had received a prior systemic therapy.",
+      "why": "The approved dosage of Teliso-V (1.9 mg/kg every 2 weeks) shows desirable antitumor activity while balancing safety.",
+      "pkpd_hook": "Teliso-V and MMAE display dose-proportional pharmacokinetics, with no meaningful impact from demographic factors or mild renal/hepatic impairment.",
+      "source": "PubMed, Clinical and translational science",
+      "url": "https://doi.org/10.1111/cts.70810",
+      "peer_reviewed": true,
+      "original_title": "Clinical Pharmacology of the Antibody-Drug Conjugate Telisotuzumab Vedotin in Patients With c-Met Protein Overexpressing Non-Small Cell Lung Cancer and Other Advanced Solid Tumors.",
+      "drugs": [
+        "midazolam"
+      ],
+      "lane": "clinic",
+      "topic": "Biologics",
+      "headline": "Clinical Pharmacology of the Antibody-Drug Conjugate Telisotuzumab Vedotin in Patients"
+    },
+    {
+      "title": "Phase 3 Efficacy and Durability of Ampreloxetine for the Treatment of Symptomatic nOH in Participants With Multiple System Atrophy",
+      "what": "This is a Phase 3, multi-center, randomized withdrawal study to evaluate the efficacy and durability of ampreloxetine in participants with MSA and symptomatic nOH after 20 weeks of treatment. This study includes 4 periods: Screening, open label, randomized withdrawal, and long-term treatment extension (LTE).",
+      "why": "This study evaluates the effectiveness of ampreloxetine in managing nocturnal hypotension in MSA patients over 20 weeks.",
+      "pkpd_hook": "The study includes a long-term treatment extension period.",
+      "source": "ClinicalTrials.gov, Phase 3 results",
+      "url": "https://clinicaltrials.gov/study/NCT05696717?tab=results",
+      "peer_reviewed": true,
+      "original_title": "Phase 3 Efficacy and Durability of Ampreloxetine for the Treatment of Symptomatic nOH in Participants With Multiple System Atrophy",
+      "drugs": [
+        "ampreloxetine"
+      ],
+      "lane": "discovery",
+      "topic": "",
+      "headline": "Phase 3 Efficacy and Durability of Ampreloxetine"
+    }
+  ],
+  "molecule": {
+    "name": "rivaroxaban",
+    "smiles": "C1COCC(=O)N1C2=CC=C(C=C2)N3C[C@@H](OC3=O)CNC(=O)C4=CC=C(S4)Cl",
+    "source": "PubChem",
+    "url": "https://pubchem.ncbi.nlm.nih.gov/compound/9875401",
+    "Formula": "C19H18ClN3O5S",
+    "Molecular weight": 435.9,
+    "logP": 2.52,
+    "H bond donors": 1,
+    "H bond acceptors": 6,
+    "TPSA": 88.2,
+    "Rotatable bonds": 5,
+    "Rings": 4,
+    "Rule of five violations": 0,
+    "reason": {
+      "kind": "interaction",
+      "text": "In today's interaction: rivaroxaban and nefazodone",
+      "url": "#lab?a=rivaroxaban&b=nefazodone"
+    },
+    "atc": [
+      {
+        "code": "B01AF01",
+        "levels": [
+          {
+            "level": 1,
+            "code": "B",
+            "name": "Blood and blood forming organs"
+          },
+          {
+            "level": 2,
+            "code": "B01",
+            "name": "Antithrombotic agents"
+          },
+          {
+            "level": 3,
+            "code": "B01A",
+            "name": "Antithrombotic agents"
+          },
+          {
+            "level": 4,
+            "code": "B01AF",
+            "name": "Direct factor Xa inhibitors"
+          }
+        ],
+        "substance": "rivaroxaban"
+      }
+    ],
+    "atc_status": "assigned",
+    "atc_source": "ChEMBL",
+    "used_for": {
+      "text": "Rivaroxaban is an anticoagulant medicine (a medicine that prevents blood clotting) used: to treat deep vein thrombosis (DVT, a blood clot in a deep vein, usually in the leg) and pulmonary embolism (a clot in a blood vessel supplying the lungs), and to prevent DVT and pulmonary embolism from recurring in adults; to prevent venous thromboembolism (VTE, the formation of blood clots in the veins) in adults who are undergoing surgery to replace a hip or knee; to treat VTE and prevent VTE from recurring in children and adolescents aged less than 18 years; to prevent stroke (caused by a blood clot in the brain) and systemic embolism (a blood clot in another organ) in adults with non-valvular atrial fibrillation (irregular rapid contractions of the upper chambers of the heart); to prevent atherothrombotic events (such as heart attack, stroke or death from heart disease) in adults: after an acute coronary syndrome, when it is used with an antiplatelet medicine (which prevents the formation of blood clots). Acute coronary syndrome consists of conditions such as unstable angina (a severe type of chest pain) and heart attack; at high risk of ischaemic events (problems caused by restricted blood supply) who have coronary artery disease (disease caused by obstructed blood supply to the heart muscle) or peripheral artery disease (disease caused by defective blood flow in the arteries). It is used with acetylsalicylic acid.",
+      "source": "EMA summary of one medicine with this substance",
+      "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/xarelto"
+    },
+    "mechanisms": [
+      {
+        "text": "Coagulation factor X inhibitor",
+        "source": "ChEMBL",
+        "url": "https://www.ebi.ac.uk/chembl/explore/compound/CHEMBL198362"
+      }
+    ]
+  },
+  "pair": {
+    "a": "rivaroxaban",
+    "b": "nefazodone",
+    "sentences": [
+      "nefazodone is a strong inhibitor of CYP3A and rivaroxaban is a moderate sensitive substrate of CYP3A, so rivaroxaban exposure can be higher."
+    ],
+    "fm": 0.7,
+    "i_over_ki": 50.0,
+    "induction_fold": 1.0,
+    "illustrative_auc_ratio": 3.19,
+    "category": "moderate increase"
+  }
+}
