@@ -39,9 +39,20 @@
     --heart-inner: #D4697E;
     --heart-sheen: #E8B3BE;
     --heart-wire: #A8761F;
-    --heart-lit: #1E54C4;
+    /* the same value the synapse uses for its lit tone in light, which it should be: the two organs
+       are the same cue in the same app, and in dark they already shared #8FD3FF. #1E54C4 measured
+       3.03:1 at the core of the cue against the tissue round it and this measures 3.55:1, on the
+       way to 4.62 once the veil below is fixed too */
+    --heart-lit: #16388C;
     --heart-recede: #C2B4BE;
-    --heart-inside-alpha: 0.46;
+    /* The conduction system sits inside the muscle and we look through it, so how thick that veil is
+       decides whether the lit node survives the trip out. On a dark page a pale veil lets added
+       light through, which is why 0.28 is generous in dark. On a pale page the same veil dilutes
+       ink, and this sat HIGHER than dark at 0.46, backwards for the same reason the emissive was:
+       it was set to stop a translucent organ vanishing against white, and it bought that by washing
+       out the one thing on the card that has to be found. Measured at the core of the cue: 3.55:1 at
+       0.46 and 4.62:1 at 0.26, with the organ still clearly an organ. */
+    --heart-inside-alpha: 0.26;
     --heart-exposure: 1.05;
   }
 

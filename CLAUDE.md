@@ -188,12 +188,33 @@ The person building it (the repo owner) wants the **easiest version** first.
     the FDA table in `web/js/lab.js`, which is where the two tables already meet. An alias row for
     H1 would also widen the universe by every approved antihistamine, all of them unclaimed, so
     measure that before adding one.
-  * **The heart's light theme loses the signal**, measured 22 December 2026 on the rendered pixels:
-    the lit sinus node is 3.24:1 against the tissue around it in dark and **1.22:1** in light. The
-    mesh's `TONE.litMix` cannot go up to fix it, because ACES bleaches anything bright, so the fix
-    has to come from the recede, the glow or a per theme lit hue. Light is a first class mode and he
-    may well open this on light, so **the heart does not go into the Lab until the cue reads in both
-    themes**.
+  * **The heart's light theme lost the signal because the signal pushed the wrong way**, found and
+    fixed 22 December 2026. The gate it was holding up is now lifted. Measured by differencing the
+    finding's card against the baseline card, which is a clean mask because nothing is lit on the
+    baseline and `restMix` equals `recedeMix`, so the only pixels that move are the ones the finding
+    lights. Report the distribution of that mask and not one average: a soft marker is a dense core
+    inside a wide faint halo, and one tail over the whole mask is mostly halo and understates the
+    core by about 1.2.
+    The cause was not `TONE.litMix`, which is what the note here used to say. The muscle was always
+    fine in light, because mixing rose towards a deep navy goes darker by itself and ACES has
+    nothing to bleach: the light QT card measured 6.50:1 at the core with nothing changed. The cause
+    was the **emissive**, which only ever adds light. On a dark page that is the whole signal; on a
+    pale page it blew the lit sinus node to #F5F7FC, a white dot at 1.27:1 against the tissue it is
+    meant to be found against. Three things fixed it, and only the first is code:
+    `heart-scene.js` scales every emissive by a `glow` factor read off the luminance of the recede
+    tone rather than off a theme name; `--heart-lit` in light became **#16388C**, which is the value
+    the synapse already uses, because the two organs are the same cue in the same app and in dark
+    they already shared #8FD3FF; and `--heart-inside-alpha` in light went 0.46 to **0.26**, because
+    the conduction system sits inside the muscle and we look through it, so on a pale page that veil
+    dilutes ink exactly as much as it lets added light through on a dark one, and it had been set
+    higher in light for the opposite reason.
+    Core of the cue, against the tissue around it: conduction 2.48 to **4.98** in light against 6.90
+    in dark, QT **6.50** in light against 4.81 in dark. Light is now at or above dark at every share
+    of the mask except the conduction core. `test_the_lit_cue_is_light_on_a_dark_page_and_ink_on_a_pale_one`
+    pins the rule underneath all three, from the tokens alone and for every organ: **on a dark page
+    the lit tone is lighter than the tone a receded structure takes, and on a pale page it is
+    darker.** The synapse had the same bug spelled differently, as `mix-blend-mode: screen` in both
+    themes, which adds nothing on paper.
   * **Debt: `web/heart.html` and `web/synapse.html` hold their own `--heart-*` and `--syn-*` colours**
     instead of `web/css/tokens.css`, which breaks the one rule about colours. Both pages are live and
     unlinked. They move into the tokens file once the look is signed off, not before, because they are

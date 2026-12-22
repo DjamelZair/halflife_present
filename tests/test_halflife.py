@@ -2274,6 +2274,62 @@ def test_every_transporter_in_the_table_has_an_organ():
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="needs node")
+def test_the_lit_cue_is_light_on_a_dark_page_and_ink_on_a_pale_one():
+    """The direction of the signal, which is not the same thing as its strength.
+
+    Both organ views got this wrong in light mode and each one spelled it differently, which is how
+    it survived so long. The synapse painted its halo with mix-blend-mode screen in both themes, and
+    screen on paper adds nothing. The heart drove its lit node with an emissive, and an emissive only
+    ever adds light: measured on the rendered pixels of the conduction card against the baseline
+    card, the lit sinus node came out #F5F7FC, a white dot at 1.27:1 against the tissue it is
+    supposed to be found against, while in dark the same emissive is the whole signal at 3.69:1.
+
+    Underneath the two spellings there is one rule, and it is checkable from the tokens alone without
+    a renderer: on a dark page the lit tone has to be lighter than what it sits on, and on a pale
+    page it has to be darker. A theme that breaks this cannot be rescued by turning the number up,
+    because the number is pushing the wrong way. Checked for every organ, so a third one inherits
+    the rule rather than the bug.
+    """
+    def channels(value):
+        return [int(value[i:i + 2], 16) for i in (1, 3, 5)]
+
+    def luminance(value):
+        def channel(c):
+            c /= 255
+            return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+        r, g, b = (channel(c) for c in channels(value))
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+    organs = {"heart": ("web/heart.html", "--heart-lit", "--heart-recede"),
+              "synapse": ("web/synapse.html", "--syn-lit", "--syn-recede")}
+    for organ, (page, lit_name, recede_name) in organs.items():
+        body = (config.ROOT / page).read_text()
+        # the dark block comes first in both pages and the light block sits under [data-theme="light"]
+        light_at = body.index('[data-theme="light"]')
+        for theme, text in (("dark", body[:light_at]), ("light", body[light_at:])):
+            found = {}
+            for name in (lit_name, recede_name):
+                line = re.search(rf"{re.escape(name)}:\s*(#[0-9A-Fa-f]{{6}})", text)
+                assert line, f"{organ} has no {name} in its {theme} block"
+                found[name] = luminance(line.group(1))
+            lit, recede = found[lit_name], found[recede_name]
+            if theme == "dark":
+                assert lit > recede, (f"{organ} in dark: the lit tone must be lighter than the tone "
+                                      f"a receded structure takes, got {lit:.3f} against {recede:.3f}")
+            else:
+                assert lit < recede, (f"{organ} in light: the lit tone must be darker than the tone "
+                                      f"a receded structure takes, because on paper the cue is ink "
+                                      f"and not light, got {lit:.3f} against {recede:.3f}")
+
+    # and the heart's renderer has to act on it, because an emissive would undo the token: it is
+    # read off the recede tone rather than off a theme name so a third theme never has to be added
+    scene = (config.ROOT / "web/js/heart-scene.js").read_text()
+    assert "let glow = 1;" in scene
+    assert "(0.3 - luminance(behind)) / 0.18" in scene
+    assert "(0.5 + pulse * 0.75) * glow" in scene, "the lit wire's emissive must follow the page"
+    assert "(anyLit ? 0.12 : 0.28) * glow" in scene
+
+
 def test_the_organ_contract_the_heart_and_the_synapse_share():
     """One rule for every organ view: only what a finding touches changes. The heart was the first and
     the synapse is the second, so the rule lives in organ-scene.js rather than in either of them."""

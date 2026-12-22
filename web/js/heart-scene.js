@@ -13,7 +13,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { buildConduction, buildNodes } from "./heart-conduction.js";
-import { structureTone } from "./organ-scene.js";
+import { luminance, structureTone } from "./organ-scene.js";
 import { MUSCLE, VESSELS, ATRIA, VENTRICLES, FINDINGS, HEART } from "./heart-findings.js";
 export { MUSCLE, VESSELS, FINDINGS, HEART };
 
@@ -176,6 +176,22 @@ export function createHeartScene(canvas, { gltf, marks }, options = {}) {
   let blend = 0;             // 0 solid, 1 inside
   let insideAlpha = parseFloat(read("--heart-inside-alpha", "0.28")) || 0.28;
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // How much of the signal is allowed to come from emissive. Emissive only ever adds light, and
+  // adding light is a signal on a dark page and the opposite of one on a pale page. Measured on the
+  // rendered pixels of the conduction card against the baseline card, which is a clean mask because
+  // nothing is lit on the baseline and restMix equals recedeMix, so the only pixels that move are
+  // the ones the finding lights. In dark the lit sinus node is the bright tenth of that cue at
+  // 3.69:1 against the tissue round it. In light the same emissive blew it to #F5F7FC, a white dot
+  // at 1.27:1, and the only part of the cue carrying any signal at all was the halo's ink behind it
+  // at 2.19:1. So this is not a number to tune up or down. On a pale page the cue has to be ink and
+  // has to go darker than what surrounds it, which is the same thing the synapse found when it chose
+  // multiply over screen, in a renderer that spells it differently.
+  // The muscle never had this problem: mixing rose towards a deep navy goes darker by itself, and
+  // the light QT card measures 6.76:1 with nothing changed, so litMix.mesh is not what was blocking
+  // light mode even though it looked like the obvious suspect.
+  // Read off the recede tone instead of a theme name, so a third theme gets this right without
+  // anybody having to remember it: full emissive below 0.12 luminance, none above 0.30.
+  let glow = 1;
 
   function setTheme() {
     palette.muscle.set(read("--heart-muscle", "#8A3147"));
@@ -185,6 +201,10 @@ export function createHeartScene(canvas, { gltf, marks }, options = {}) {
     palette.lit.set(read("--heart-lit", "#8FD3FF"));
     renderer.toneMappingExposure = parseFloat(read("--heart-exposure", "1")) || 1;
     palette.recede.set(read("--heart-recede", "#24142A"));
+    const behind = read("--heart-recede", "#24142A");
+    glow = /^#[0-9a-f]{6}$/i.test(behind)
+      ? Math.max(0, Math.min(1, (0.3 - luminance(behind)) / 0.18))
+      : 1;
     insideAlpha = parseFloat(read("--heart-inside-alpha", "0.28")) || 0.28;
     for (const { mesh } of parts.values()) {
       if (!VESSELS.includes(mesh.name)) mesh.material.color.copy(palette.muscle);
@@ -311,7 +331,7 @@ export function createHeartScene(canvas, { gltf, marks }, options = {}) {
       mixSrgb(material.color, palette.recede, tone.recedeMix);
       material.opacity *= 1 - tone.alphaMix;
       // gentle: ACES turns a strong emissive into white, which is the thing we are avoiding
-      material.emissiveIntensity = involved ? (0.03 + pulse * 0.11) * depth : 0;
+      material.emissiveIntensity = involved ? (0.03 + pulse * 0.11) * depth * glow : 0;
     }
 
     const anyLit = litSet.size > 0;
@@ -332,8 +352,8 @@ export function createHeartScene(canvas, { gltf, marks }, options = {}) {
         mixSrgb(mesh.material.emissive, palette.recede, wireTone.recedeMix);
       }
       mesh.material.emissiveIntensity = involved
-        ? 0.5 + pulse * 0.75
-        : (anyLit ? 0.12 : 0.28);
+        ? (0.5 + pulse * 0.75) * glow
+        : (anyLit ? 0.12 : 0.28) * glow;
       const halo = mesh.userData.halo;
       if (halo) {
         halo.material.color.copy(palette.lit);
