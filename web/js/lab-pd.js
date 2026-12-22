@@ -4,7 +4,7 @@
 // has a model behind it. This is a claim about two drugs pushing the same way in one organ, and it has no
 // model behind it at all, so it never shows a number and says where every part of it came from.
 
-import { pdFindings, restsOn } from "./pd.js";
+import { pdFindings, pdKnows, restsOn } from "./pd.js";
 
 const byId = (id) => document.getElementById(id);
 const el = (tag, className, text) => {
@@ -76,22 +76,56 @@ function finding(item) {
   return card;
 }
 
-/** Shows the pharmacodynamic findings for a pair, or hides the section. Returns how many there were. */
+/** Where a set of findings lands, in words. The table used to be the heart only and the lead said so in
+ *  plain text, which went wrong the moment a brain row existed: "both raise the amount of serotonin in the
+ *  synapse" sat under "the same part of the heart". The organ comes from the row now, and a pair can land
+ *  in two organs at once. */
+function whereItLands(found) {
+  const organs = [...new Set(found.map((item) => item.organ).filter(Boolean))];
+  if (!organs.length) return "the same part of the body";
+  if (organs.length === 1) return `the same part of the ${organs[0]}`;
+  return `the same parts of the ${organs.join(" and the ")}`;
+}
+
+/** What it means that we found nothing, said out loud.
+ *
+ *  Silence is the failure the clearance heading had, pointing the other way. An empty body section reads as
+ *  "nothing to worry about" when all it means is that our effect table has no row for it. The table is tiny
+ *  and hand written and it is bounded by mechanism, not by risk, so the absence of a finding is never
+ *  evidence of anything and the page has to say that where he would otherwise read reassurance. */
+function nothingFound(pd, a, b) {
+  const missing = [a, b].filter((drug) => !pdKnows(pd, drug));
+  const count = Object.keys(pd?.effects ?? {}).length;
+  if (missing.length) {
+    return `Our body effects table has no rows at all for ${missing.join(" or ")}, so there is nothing here `
+      + "to compare. That is a gap in our table, not a finding about the pair.";
+  }
+  return `${title(a)} and ${b} are in none of the same effect groups in our table. The table is hand `
+    + `written and holds ${count} effects, so what you are reading is a missing row rather than a claim `
+    + "that these two do nothing to the body together.";
+}
+
+/** Shows the pharmacodynamic findings for a pair, or says plainly why there are none. Returns how many. */
 export function showPd(pd, a, b) {
   const section = byId("pd");
   const list = byId("pd-list");
+  const none = byId("pd-none");
   const found = a && b ? pdFindings(pd, a, b) : [];
   list.replaceChildren(...found.map(finding));
+  const where = whereItLands(found);
   byId("pd-lead").textContent = found.length === 1
-    ? `${title(a)} and ${b} both act on the same part of the heart. Nothing about this changes how much of `
+    ? `${title(a)} and ${b} both act on ${where}. Nothing about this changes how much of `
       + `either drug is in the blood, which is why the model above has nothing to say about it.`
-    : `${title(a)} and ${b} act on the same parts of the heart in ${found.length} ways. None of this changes `
+    : `${title(a)} and ${b} act on ${where} in ${found.length} ways. None of this changes `
       + `how much of either drug is in the blood.`;
   section.hidden = found.length === 0;
+  none.hidden = Boolean(found.length) || !a || !b;
+  if (!none.hidden) none.textContent = nothingFound(pd, a, b);
   return found.length;
 }
 
 export function clearPd() {
   byId("pd").hidden = true;
+  byId("pd-none").hidden = true;
   byId("pd-list").replaceChildren();
 }

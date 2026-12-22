@@ -27,7 +27,7 @@ comes from an outside source: which targets a drug acts on, and whether its labe
 exists so a pharmacist can check the one part we wrote ourselves and tell us where it is wrong.
 
 **For curiosity and learning, not for clinical decisions.** Nothing here is quantified. The lab will say
-that two drugs push the same way on the same part of the heart. It will never say by how much, because we
+that two drugs push the same way on the same part of the body. It will never say by how much, because we
 have no model that could carry that claim.
 
 Generated from `data/target_effects.csv` by `scripts/build_pd_docs.py` on {today}. Do not edit by hand.
@@ -35,7 +35,23 @@ Generated from `data/target_effects.csv` by `scripts/build_pd_docs.py` on {today
 ## What a row claims
 
 A row says: a drug acting on this target produces this effect in this organ. Two drugs landing in the same
-effect group is what makes a finding. The heart only, for now.
+effect group is what makes a finding.
+
+## Every group is bounded by a mechanism, not by a risk
+
+This is the most important thing on the page and it is easy to miss. A group holds one mechanism. It does
+not hold "the drugs that cause this problem", and the two are not the same set.
+
+The serotonin group is the clearest case. It holds drugs that block the serotonin transporter, because
+that is the mechanism the row describes and the one ChEMBL can tell us about. Plenty of drugs raise
+serotonin by other routes and are in none of our tables: monoamine oxidase inhibitors, linezolid,
+methylene blue, serotonin receptor agonists such as the triptans, opioids with serotonergic action such as
+tramadol, lithium and St John's wort. **A pair that produces no finding here has not been cleared of
+anything.** It means our table holds no row that covers it, and the Lab says so in those words rather than
+going quiet.
+
+The same holds in the other direction for QT, where the group is decided by the label instead of the
+target, for exactly the opposite reason. See below.
 """
 
 QT_NOTE = """

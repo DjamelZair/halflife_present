@@ -5,15 +5,44 @@ comes from an outside source: which targets a drug acts on, and whether its labe
 exists so a pharmacist can check the one part we wrote ourselves and tell us where it is wrong.
 
 **For curiosity and learning, not for clinical decisions.** Nothing here is quantified. The lab will say
-that two drugs push the same way on the same part of the heart. It will never say by how much, because we
+that two drugs push the same way on the same part of the body. It will never say by how much, because we
 have no model that could carry that claim.
 
-Generated from `data/target_effects.csv` by `scripts/build_pd_docs.py` on 2026-12-20. Do not edit by hand.
+Generated from `data/target_effects.csv` by `scripts/build_pd_docs.py` on 2026-12-22. Do not edit by hand.
 
 ## What a row claims
 
 A row says: a drug acting on this target produces this effect in this organ. Two drugs landing in the same
-effect group is what makes a finding. The heart only, for now.
+effect group is what makes a finding.
+
+## Every group is bounded by a mechanism, not by a risk
+
+This is the most important thing on the page and it is easy to miss. A group holds one mechanism. It does
+not hold "the drugs that cause this problem", and the two are not the same set.
+
+The serotonin group is the clearest case. It holds drugs that block the serotonin transporter, because
+that is the mechanism the row describes and the one ChEMBL can tell us about. Plenty of drugs raise
+serotonin by other routes and are in none of our tables: monoamine oxidase inhibitors, linezolid,
+methylene blue, serotonin receptor agonists such as the triptans, opioids with serotonergic action such as
+tramadol, lithium and St John's wort. **A pair that produces no finding here has not been cleared of
+anything.** It means our table holds no row that covers it, and the Lab says so in those words rather than
+going quiet.
+
+The same holds in the other direction for QT, where the group is decided by the label instead of the
+target, for exactly the opposite reason. See below.
+
+
+## Block dopamine receptors on the receiving neuron (brain)
+
+Group id `blocks-dopamine-receptors`.
+
+### D2 dopamine receptor
+
+PET measures how much of the D2 receptor a drug occupies in a living brain, so this blockade is watched in people rather than inferred from a plate. The reported window is about 65 to 70% occupancy for the antipsychotic effect and up to about 80% before extrapyramidal symptoms. The group holds D2 blockade only, so a drug that lowers dopamine signalling another way is not in it.
+
+Source: Arakawa R, Takano A, Halldin C. PET technology for drug development in psychiatry. Neuropsychopharmacol Rep 2020;40:114-21. PMID 32463584. [https://doi.org/10.1002/npr2.12084](https://doi.org/10.1002/npr2.12084)
+
+Matched from ChEMBL as `CHEMBL217`, "D(2) dopamine receptor".
 
 
 ## Prolong the QT interval (heart)
@@ -27,6 +56,19 @@ Block of the hERG potassium channel is the usual mechanism of acquired long QT. 
 Source: Witchel HJ. Drug-induced hERG block and long QT syndrome. Cardiovasc Ther 2011;29:251-9. PMID 20406244. [https://doi.org/10.1111/j.1755-5922.2010.00154.x](https://doi.org/10.1111/j.1755-5922.2010.00154.x)
 
 Matched from ChEMBL as `CHEMBL240`, "Voltage-gated inwardly rectifying potassium channel KCNH2".
+
+
+## Raise the amount of serotonin in the synapse (brain)
+
+Group id `raises-synaptic-serotonin`.
+
+### Serotonin transporter
+
+Blocking the serotonin transporter stops serotonin being carried back into the neuron that released it, so more of it stays in the synapse. This group is mechanistic and bounded by that mechanism: it holds transporter blockade and nothing else, so a drug that raises serotonin by another route is not in it and its absence here says nothing about it.
+
+Source: Mikkelsen N, Damkier P, Pedersen SA. Serotonin syndrome, a focused review. Basic Clin Pharmacol Toxicol 2023;133:124-9. PMID 37309284. [https://doi.org/10.1111/bcpt.13912](https://doi.org/10.1111/bcpt.13912)
+
+Matched from ChEMBL as `CHEMBL228`, "Sodium-dependent serotonin transporter".
 
 
 ## Slow the heart's electrical conduction in the sinus and AV node (heart)

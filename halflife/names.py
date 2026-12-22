@@ -90,7 +90,8 @@ def europeanise(text: str) -> str:
 # interaction table says sotalol, and they are the same drug to a pharmacist
 SALT = re.compile(r"\s+(?:hydrochlorides?|hcl|hydrobromide|hydroiodide|sulfate|sulphate|phosphate|maleate"
                   r"|citrate|fumarate|succinate|tartrate|bitartrate|mesylate|mesilate|besylate|tosylate"
-                  r"|acetate|decanoate|pamoate|palmitate|lactate|gluconate|nitrate|bromide|chloride|benzoate|malate"
+                  r"|acetate|decanoate|enanthate|pamoate|palmitate|lactate|gluconate|nitrate|bromide|chloride"
+                  r"|benzoate|malate|oxalate|edisylate"
                   r"|dihydrate|monohydrate|hydrate|sodium|potassium|calcium|magnesium)$", re.I)
 
 

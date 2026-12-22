@@ -67,18 +67,43 @@ const FORBIDDEN = ["unchanged", "untouched", "not affected", "unaffected", "stay
 
 /** Build an organ and refuse a broken one at load, rather than drawing a finding that lights nothing.
 
+    silent is the list of structures that are drawn and lit by nothing: [id, the word a legend must not
+    use for it]. The synapse has vesicles and a breakdown enzyme, and both belong in the drawing because
+    a synapse without them is not a synapse. Neither has a sourced finding, so neither ever lights, and
+    the legend never mentions them either. A line saying why something is dark is a claim about the
+    drugs wearing the clothes of a caption, and the reader has no way to tell the two apart. They can be
+    lit the moment a row exists: dexamfetamine's vesicular transporter mechanism is in ChEMBL already
+    and would light the vesicles, and taking a structure out of silent is the one line that does it.
+
     A finding naming a structure the organ does not have is the failure that worries me most: it fails
     silently, the card renders, nothing is lit, and it looks exactly like a pair with no finding. A
     typo in one id would be invisible on screen and wrong in the only way that matters. */
-export function defineOrgan({ id, structures, findings, wires = [] }) {
+export function defineOrgan({ id, structures, findings, wires = [], silent = [] }) {
   const known = new Set([...structures, ...wires]);
+  const mute = new Map(silent);
+  for (const [structure] of silent) {
+    if (!known.has(structure)) {
+      throw new Error(`${id} marks "${structure}" silent but does not have it`);
+    }
+  }
   for (const [key, finding] of Object.entries(findings)) {
     const unknown = finding.lit.filter((s) => !known.has(s));
     if (unknown.length) {
       throw new Error(`${id} finding "${key}" lights structures this organ does not have: ${unknown.join(", ")}`);
     }
+    const spoken = finding.lit.filter((s) => mute.has(s));
+    if (spoken.length) {
+      throw new Error(`${id} finding "${key}" lights ${spoken.join(", ")}, which is drawn on purpose and `
+        + "lit by nothing. No sourced finding concerns it yet. Take it out of silent when one does.");
+    }
     if (!finding.legend?.length) throw new Error(`${id} finding "${key}" has no legend`);
     for (const [name, says] of finding.legend) {
+      const named = [...mute].find(([, word]) => `${name} ${says}`.toLowerCase().includes(word));
+      if (named) {
+        throw new Error(`${id} finding "${key}" legend mentions "${named[1]}", which is drawn and never `
+          + "lit. A legend that explains why something is dark turns a quiet part of the drawing into a "
+          + "claim about the drugs. Leave it out.");
+      }
       const bad = FORBIDDEN.find((w) => says.toLowerCase().includes(w));
       if (bad) {
         throw new Error(`${id} finding "${key}" legend row "${name}" says "${bad}", which is a claim about `
@@ -91,5 +116,5 @@ export function defineOrgan({ id, structures, findings, wires = [] }) {
       throw new Error(`${id} finding "${key}" lights nothing but its legend says something is lit`);
     }
   }
-  return { id, structures, wires, findings };
+  return { id, structures, wires, findings, silent: silent.map(([s]) => s) };
 }

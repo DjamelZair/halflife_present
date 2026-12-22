@@ -43,7 +43,9 @@ export function restsOn(finding) {
   const targets = [...new Set(finding.sides.flatMap((s) => (s.targets ?? []).map((t) => t.source)))];
   const parts = [];
   if (targets.length) parts.push(`${targets.join(" and ")} for which target each drug acts on`);
-  if (finding.basis.length) parts.push("the papers in our target table for what that target does to the heart");
+  if (finding.basis.length) {
+    parts.push(`the papers in our target table for what that target does to the ${finding.organ || "body"}`);
+  }
   if (finding.qt) {
     const named = finding.sides.filter((s) => s.qt).map((s) => s.drug);
     if (named.length) parts.push(`the FDA label of ${named.join(" and ")} for the QT warning itself`);

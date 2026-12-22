@@ -2300,6 +2300,89 @@ def test_the_organ_contract_the_heart_and_the_synapse_share():
     assert "claim about the drugs" in out["refusals"]["drugClaim"]
     assert "lights nothing but its legend" in out["refusals"]["contradictsItself"]
 
+    # the synapse, held to the same contract by the same function
+    synapse = out["synapse"]
+    # the two findings are about opposite faces of the gap. if both lit the same part the drawing
+    # would be decoration, because the picture would not be saying which mechanism this is
+    assert synapse["reuptakeLights"] == ["transporter"]
+    assert synapse["receptorLights"] == ["receptor"]
+    assert synapse["sharesNothing"]
+    assert synapse["receptorStateUnderReuptake"] == "receded"
+    assert synapse["transporterStateUnderReceptor"] == "receded"
+    assert synapse["noneIsNeutral"] == "neutral"
+    # the vesicles and the breakdown enzyme are drawn because a synapse without them is not a
+    # synapse, and they are lit by nothing because no sourced finding concerns them. the legend does
+    # not mention them either: a caption explaining why something is dark is a claim about the drugs
+    assert synapse["silent"] == ["vesicles", "enzyme"]
+    assert synapse["silentIsNeverLit"] and synapse["silentIsNeverExplained"]
+    assert "lit by nothing" in out["refusals"]["lightingASilentPart"]
+    assert "drawn and never" in out["refusals"]["explainingASilentPart"]
+    assert "silent but does not have it" in out["refusals"]["silentPartDoesNotExist"]
+
+
+def test_the_unlinked_prototype_routes_are_deliberate():
+    """A page nothing links to has the reachability failure by design, which is the same bug as the body
+    finding sitting below the search fields: correct, deployed, and never seen. These two are meant to be
+    unreachable for now. This test is the record of that, so the day one of them goes into the Lab the
+    assertion here fails and whoever did it has to say so out loud and add the reachability check."""
+    web = config.ROOT / "web"
+    unlinked = ["heart.html", "synapse.html"]
+    linked = (web / "index.html").read_text() + (web / "about.html").read_text()
+    for route in unlinked:
+        assert (web / route).exists(), f"{route} is pinned here as a live route and has gone missing"
+        assert route not in linked, (f"{route} is linked from the app now, so it is no longer an "
+                                     "unlinked prototype. Move it out of this list and add a test "
+                                     "that the view can actually be reached from the Lab.")
+    # and the site build carries them, or "live but out of the way" is only the first half
+    build = (config.ROOT / "scripts/build_site.py").read_text()
+    assert "molecule-lab" in build  # the only things copy_tree skips are these, never a whole page
+
+
+def test_the_body_side_never_says_heart_when_it_means_brain():
+    """The effect table was the heart only, so the Lab said "the same part of the heart" in plain text.
+    The serotonin and dopamine rows are organ brain, and that sentence then sat under a finding about a
+    synapse. The organ has to come from the row."""
+    from halflife.interactions import pd as pd_side
+    organs = set(pd_side.load_effects()["organ"])
+    assert organs == {"heart", "brain"}, organs
+    for name in ("web/js/lab-pd.js", "web/js/pd.js"):
+        # comments may still say "heart", they are explaining how this went wrong. the code may not
+        code = [line for line in (config.ROOT / name).read_text().splitlines()
+                if not line.lstrip().startswith(("//", "*", "/*"))]
+        assert "of the heart" not in "\n".join(code), f"{name} still hard codes the heart"
+    # the organ a finding lands in comes from the row, and a pair can land in two at once
+    assert "whereItLands" in (config.ROOT / "web/js/lab-pd.js").read_text()
+
+
+def test_no_body_finding_never_reads_as_nothing_to_worry_about():
+    """Every group holds one mechanism, so most of the drugs that matter clinically are outside it: the
+    serotonin group has transporter blockade and not the monoamine oxidase inhibitors, the triptans or
+    tramadol. An empty section would read as reassurance, which is the "they never meet" failure pointing
+    the other way, so the Lab says in words what its silence means."""
+    assert 'id="pd-none"' in (config.ROOT / "web/index.html").read_text()
+    words = (config.ROOT / "web/js/lab-pd.js").read_text()
+    assert "missing row" in words and "not a finding about the pair" in words
+    # and the generated docs name the classes the mechanism cannot reach, so the bound is written down
+    docs = (config.ROOT / "docs/PD_TARGETS.md").read_text()
+    for cannot in ("monoamine oxidase", "triptans", "tramadol", "linezolid", "methylene blue"):
+        assert cannot in docs, cannot
+    assert "has not been cleared of" in docs
+
+
+def test_the_serotonin_group_describes_a_mechanism_and_never_a_syndrome():
+    """We describe what two drugs do, we do not screen for a syndrome. The group id, what the card says
+    and the legend are all about the transporter. The cited paper keeps its own title, because editing a
+    citation is worse than showing its words, and that is the only place the phrase may appear."""
+    from halflife.interactions import pd as pd_side
+    effects = pd_side.load_effects()
+    row = effects[effects["effect"] == "raises-synaptic-serotonin"].iloc[0]
+    for field in ("effect", "says", "claim"):
+        assert "syndrome" not in str(row[field]).lower(), field
+    assert row["organ"] == "brain"
+    assert "transporter" in row["claim"].lower()
+    # the bound is on the card itself, not only in the docs
+    assert "another route is not in it" in row["claim"]
+
 
 def test_a_body_finding_is_never_below_the_drug_fields():
     """Almost every pharmacodynamic finding lands on a pair with no PK finding, so the Lab led with "they
@@ -2521,7 +2604,10 @@ def test_our_curated_target_table_stays_small_and_every_row_is_checkable():
     import pandas
     effects = pandas.read_csv(config.TARGET_EFFECT_TABLE)
     assert len(effects) <= 12, "this table is meant to stay tiny, everything else comes from a source"
-    assert set(effects["organ"]) == {"heart"}, "the heart only, for now"
+    # the heart was the whole table until 22 December 2026. an organ is a closed list on purpose: a
+    # new one means new wording everywhere the app says where a finding lands, which is the thing
+    # that went wrong when the brain rows arrived and the Lab still said "the same part of the heart"
+    assert set(effects["organ"]) == {"heart", "brain"}, "a new organ needs the wording checked too"
     for row in effects.itertuples():
         assert "PMID" in row.source, f"{row.target} has no citable source"
         assert row.source_url.startswith("https://doi.org/"), f"{row.target} has no doi link"
@@ -2544,8 +2630,12 @@ def test_the_qt_group_is_decided_by_the_label_and_never_by_the_channel_alone():
     rows = pandas.DataFrame([
         {"drug": "blocksonly", "source_name": "ChEMBL", "source_target_id": "CHEMBL240",
          "target_name": "hERG", "action": "blocker", "url": "u", "retrieved": "2026-12-20"},
-        {"drug": "labelsays", "source_name": "ChEMBL", "source_target_id": "CHEMBL228",
-         "target_name": "SERT", "action": "inhibitor", "url": "u", "retrieved": "2026-12-20"},
+        # a target nobody has mapped, so this drug can only ever be in a group the label puts it in.
+        # this used to be CHEMBL228, which is the serotonin transporter and now has an effect row of
+        # its own, so the fixture was quietly testing two things at once
+        {"drug": "labelsays", "source_name": "ChEMBL", "source_target_id": "CHEMBL-not-mapped",
+         "target_name": "something unmapped", "action": "inhibitor", "url": "u",
+         "retrieved": "2026-12-20"},
     ])
     aliases = pandas.read_csv(config.TARGET_ALIAS_TABLE)
     effects = pandas.read_csv(config.TARGET_EFFECT_TABLE)

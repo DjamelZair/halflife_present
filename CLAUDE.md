@@ -120,10 +120,45 @@ The person building it (the repo owner) wants the **easiest version** first.
     static model is perpetrator and victim, pairwise, and there is no sourceable three way ratio. With
     three drugs selected the body effects answer for all three and the ratio stays pairwise or says
     plainly that it does not apply. **Never a combined number.**
-  * **The universe stops at the FDA tables plus the QT labels plus our PD targets**, so methylphenidate
-    and the amfetamines are not in it at all. Releasing agents are therefore absent as a mechanism: the
-    action vocabulary we hold is inhibitor, antagonist, blocker, agonist and modulators. The EUDA lane is
-    the precedent for drugs in no FDA table.
+  * **Every effect group is bounded by a mechanism and not by a risk, so no finding never means no
+    risk.** The serotonin group holds serotonin transporter blockade, because that is what the row
+    describes and what ChEMBL can tell us. Most of the drugs that actually matter clinically here raise
+    serotonin by routes we cannot reach and are in none of our tables: monoamine oxidase inhibitors,
+    linezolid, methylene blue, serotonin receptor agonists such as the triptans, opioids with
+    serotonergic action such as tramadol, lithium, St John's wort. The group is therefore structurally
+    incomplete, on purpose, and the app must never let its silence read as reassurance. `#pd-none` in
+    the Lab says so in words whenever a pair produces nothing, and the generated `docs/PD_TARGETS.md`
+    names the classes we cannot reach. **The group never says serotonin syndrome**, not in its id, its
+    legend or its card: we describe a mechanism, we do not screen for a syndrome.
+  * **The universe stops at the FDA tables plus the QT labels plus our PD targets.** Widening it is
+    nearly free, because `pd_universe()` already derives from `data/target_aliases.csv`: adding the
+    serotonin transporter and the D2 receptor on 22 December 2026 pulled in 51 approved drugs by
+    itself, citalopram among them, with no new code. But **methylphenidate is still not in it**, and
+    that was the point of the exercise. Its ChEMBL mechanisms are the dopamine and noradrenaline
+    transporters, CHEMBL238 and CHEMBL222, and neither has an effect row, so it falls outside the
+    universe. Having a target in `data/pd_targets.csv` is not the same as having an effect group: the
+    dopamine transporter is in that file for bupropion, modafinil and armodafinil and makes no finding
+    at all, because nothing in `data/target_effects.csv` says what it does. A monoamine reuptake row
+    for DAT and NET is the next one to propose, with its source, before it is written.
+  * **Releasing agents are absent because those drugs are outside the universe, not because the
+    vocabulary lacks them.** ChEMBL uses `RELEASING AGENT` and uses it on exactly these drugs: 10
+    mechanisms on the dopamine transporter, 18 on the noradrenaline transporter, 1 on the serotonin
+    transporter, amfetamine and dexamfetamine included. The EUDA lane is the precedent for drugs in no
+    FDA table. Lisdexamfetamine is the one case widening cannot fix: it is a prodrug with **zero**
+    mechanisms in ChEMBL, so it needs the prodrug route the FDA footnotes already use, and that is a
+    separate job that must not be folded into any of the above.
+  * **Debt: `web/heart.html` and `web/synapse.html` hold their own `--heart-*` and `--syn-*` colours**
+    instead of `web/css/tokens.css`, which breaks the one rule about colours. Both pages are live and
+    unlinked. They move into the tokens file once the look is signed off, not before, because they are
+    prototype values and putting them in the app's token file would pollute it.
+  * **Reachability is its own category of bug and only one test guards it so far.** The body finding
+    was correct, deployed and rendered, and 98% of pairs still showed it below the search fields under
+    a heading saying the opposite, so nobody ever got to it. Every test asked whether a finding was
+    right and none asked whether it could be reached.
+    `test_a_body_finding_is_never_below_the_drug_fields` is the first. An unlinked page has the same
+    failure mode by design, so `test_the_unlinked_prototype_routes_are_deliberate` pins which routes
+    are deliberately unreachable: when the heart or the synapse enters the Lab, that test is where it
+    says so, and a reachability assertion goes in beside it.
 * Parked until after Christmas, do not lose it: retrieval evaluation. A grading page plus
   `scripts/eval_ranking.py` to score `rank.py` on precision@3 and nDCG@3 against graded judgements, source
   coverage against the complete FDA and EMA lists, and Mistral faithfulness from the guard pass rates in
