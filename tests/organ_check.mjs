@@ -9,6 +9,44 @@ const { FINDINGS } = await import("../web/js/heart-findings.js");
 // the synapse is the second organ and the reason the contract was pulled out at all. it imports
 // cleanly here because synapse-findings.js holds no drawing either
 const { FINDINGS: SYN, SYNAPSE } = await import("../web/js/synapse-findings.js");
+// the painter itself, not a copy of its arithmetic: it imports cleanly in node because the drawing
+// only touches the DOM inside its functions, and measuring a copy would measure the copy
+const { silentTone, toneOf } = await import("../web/js/synapse-scene.js");
+const { contrast } = await import("../web/js/organ-scene.js");
+
+/* The two palettes as the page actually sets them, read out of the stylesheet rather than restated,
+   so a token edit moves the numbers below instead of quietly leaving them behind. */
+import { readFileSync } from "node:fs";
+const page = readFileSync(new URL("../web/synapse.html", import.meta.url), "utf8");
+const palettes = {};
+for (const [theme, selector] of [["dark", ':root[data-theme="dark"] {'], ["light", ':root[data-theme="light"] {']]) {
+  const block = page.slice(page.indexOf(selector), page.indexOf("}", page.indexOf(selector)));
+  const token = (name) => block.match(new RegExp(`--${name}:\\s*(#[0-9A-Fa-f]{6})`))[1];
+  palettes[theme] = {
+    cell: token("syn-cell"), lit: token("syn-lit"), recede: token("syn-recede"),
+    edge: token("panel"), ink: token("muted"), transmitter: token("syn-transmitter"),
+  };
+}
+
+/* What the two fixes are for, measured end to end. The lit cue has to be comfortably clear of the
+   3:1 floor for telling two graphical things apart and not sitting on it, the no finding card must
+   not outshine a card that has one, and a structure that can never light has to be visible anyway. */
+const measured = {};
+for (const [theme, palette] of Object.entries(palettes)) {
+  const litPart = SYN.reuptake.lit[0];
+  const lit = toneOf(SYN.reuptake, litPart, palette).colour;
+  const receded = toneOf(SYN.reuptake, "terminal-bouton", palette).colour;
+  const resting = toneOf(SYN.none, "terminal-bouton", palette).colour;
+  const silent = silentTone(SYN.none, "vesicles", palette);
+  measured[theme] = {
+    litAgainstReceded: +contrast(lit, receded).toFixed(2),
+    // the inversion: the same structure on the card with no finding, against the card with one
+    restingAgainstReceded: +contrast(resting, receded).toFixed(2),
+    silentOutlineAgainstHost: +contrast(silent.stroke, silent.behind).toFixed(2),
+    // and the silent structure's own fill must stay quiet, or it becomes a second signal
+    silentFillAgainstHost: +contrast(silent.fill, silent.behind).toFixed(2),
+  };
+}
 
 const organ = defineOrgan({
   id: "heart",
@@ -27,15 +65,25 @@ const refused = (organDef) => {
 
 console.log(JSON.stringify({
   tone: TONE,
-  // the lit mix has to stay below the recede mix: the signal is a hue, and brightness bleaches
-  litIsGentlerThanRecede: TONE.litMix < TONE.recedeMix,
+  // the mesh's lit mix stays below the recede mix, because ACES bleaches anything bright and the
+  // contrast has to come from pushing everything else down instead
+  meshLitIsGentlerThanRecede: TONE.litMix.mesh < TONE.recedeMix,
+  // the drawing's does not, and that is the point: there is no tone mapper in an SVG, so the number
+  // is free to be what the contrast needs. it was 0.26 for a while purely by inheritance
+  drawingLitIsStronger: TONE.litMix.drawing > TONE.litMix.mesh,
+  // a scene with nothing lit steps back as far as a receded structure, so the resting drawing is
+  // the same on every card and only the light a finding adds ever differs
+  restIsAsFarBackAsRecede: TONE.restMix === TONE.recedeMix,
+  // the two renderers are the only two, and a typo in the key would silently mean a lit mix of
+  // undefined, which paints NaN and fails quietly
+  litMixKeys: Object.keys(TONE.litMix).sort(),
   states: {
     qtVentricle: litState(FINDINGS.qt, "myocardium-left-ventricle"),
     qtAtrium: litState(FINDINGS.qt, "myocardium-left-atrium"),
     qtWire: litState(FINDINGS.qt, "his"),
     conductionSa: litState(FINDINGS.conduction, "sa-node"),
     conductionVentricle: litState(FINDINGS.conduction, "myocardium-left-ventricle"),
-    // nothing is lit on the baseline card, so nothing recedes either
+    // nothing is lit on the baseline card, which is its own state and no longer its own brightness
     noneVentricle: litState(FINDINGS.none, "myocardium-left-ventricle"),
   },
   // outside, no finding is signalled at all, whatever the finding is
@@ -45,6 +93,7 @@ console.log(JSON.stringify({
       return t.litMix === 0 && t.recedeMix === 0 && t.alphaMix === 0;
     })),
   legendQt: legendFor(FINDINGS.qt).map((row) => [row.name, row.lit]),
+  measured,
 
   // the second organ, held to the same contract by the same function
   synapse: {

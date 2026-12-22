@@ -13,17 +13,79 @@
    and a synapse is a drawing, and pretending those are the same thing would help nobody. */
 
 /** How far a structure moves from its resting tone. One set of numbers for every organ, so the heart
-    and the synapse recede by the same amount and the viewer learns the language once.
-
-    litMix is deliberately the smaller number. The signal is a hue, not a brightness: ACES compresses
-    anything bright towards white, so pushing the lit structure harder just bleaches it and the colour
-    stops meaning anything. The contrast comes from recedeMix instead, pushing everything else down. */
+    and the synapse recede by the same amount and the viewer learns the language once. */
 export const TONE = {
-  litMix: 0.26,        // how far a lit structure moves towards the lit tone
+  /* How far a lit structure moves towards the lit tone. Two numbers, one per renderer, each with its
+     own reason, because for a while there was one number carrying a reason that only applied to one
+     of them and the other inherited it silently. */
+  litMix: {
+    /* three.js. ACES tone mapping compresses anything bright towards white, so pushing the lit
+       structure harder bleaches the hue out and the colour stops meaning anything: past about 0.3
+       the lit myocardium goes pale rather than blue. Here the contrast has to come from recedeMix,
+       pushing everything else down, and this number stays small on purpose. */
+    mesh: 0.26,
+    /* An SVG, painted in plain sRGB. There is no tone mapper, nothing compresses, and a number means
+       what it looks like, so none of the reason above applies. It was 0.26 anyway, copied across
+       with structureTone, which put the signal on #7282ac, a steel grey, and is why the lit part was
+       hard to find. This one is set by measurement instead of by inheritance: at 0.74 a lit
+       structure is 6.65:1 against a receded neighbour in dark and 4.51:1 in light, both well clear
+       of the 3:1 floor for telling two graphical things apart. */
+    drawing: 0.74,
+  },
   recedeMix: 0.68,     // how far an unlit structure moves towards the recede tone, when anything is lit
   recedeAlpha: 0.34,   // how much transparency an unlit structure gains on top of that
   wireRecedeMix: 0.55, // the drawn parts step back a little less, they are thin and vanish easily
+  /* Nothing on this scene is lit at all. Every structure steps back by exactly as much as a receded
+     one, and the two being equal is the decision rather than a coincidence: the resting drawing then
+     looks the same on every card, and the only thing that ever differs between two cards is the
+     light a finding adds. At the full tone instead, the no finding card was the brightest thing in a
+     row of three, measured 1.70:1 above the same structure on the cards that did have a finding. The
+     inversion was in the area, not in the peak: one small bright part on a receded body is less
+     light than a whole drawing at full strength. */
+  restMix: 0.68,
+  /* A structure drawn on purpose and lit by nothing still has to be clearly drawn. The synapse's
+     vesicles sat at 1.33:1 against the terminal they live in, under the point of being seen at all,
+     and an enforcement in defineOrgan about something nobody can see protects nothing. How a
+     renderer reaches this is its own business, the number is the promise. */
+  silentFloor: 2.2,
 };
+
+/* Colour arithmetic in plain sRGB, for the promises above. It lives here rather than in a renderer
+   because the drawing and the tests both need it and two implementations of a contrast ratio drift.
+   heart-scene.js keeps its own linear space version on purpose: three.js mixes in linear sRGB, where
+   a 26% mix lands where a 46% mix lands here, and that difference cost a day once. */
+const channels = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+const toHex = (rgb) => `#${rgb.map((c) => Math.round(Math.max(0, Math.min(255, c)))
+  .toString(16).padStart(2, "0")).join("")}`;
+
+export function mixHex(from, towards, amount) {
+  if (amount <= 0) return from;
+  const target = channels(towards);
+  return toHex(channels(from).map((c, i) => c + (target[i] - c) * amount));
+}
+
+export function luminance(hex) {
+  const channel = (c) => (c / 255 <= 0.03928 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4);
+  const [r, g, b] = channels(hex).map(channel);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** WCAG contrast ratio, 1 to 21. Used for the signal and for the silent floor, so both are measured
+    rather than judged by eye. */
+export function contrast(a, b) {
+  const [high, low] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (high + 0.05) / (low + 0.05);
+}
+
+/** Steps away from what a shape sits on until it can be seen, and says how far it got. Used for the
+    structures that may never light: they have to be found without being signalled. */
+export function stepUntilVisible(host, towards, floor) {
+  for (let amount = 0.2; amount <= 1.0001; amount += 0.1) {
+    const candidate = mixHex(host, towards, Math.min(amount, 1));
+    if (contrast(candidate, host) >= floor) return candidate;
+  }
+  return towards;
+}
 
 /** What a finding has to say about one structure. Three states and no fourth: a structure is the
     subject of this finding, or it is not and something else is, or nothing on this organ is lit. */
@@ -39,14 +101,16 @@ export function litState(finding, structure) {
     only ever small next to a bright base and muscle in linear space is almost pure red, so a little
     pale blue roughly triples the green channel and the organ goes pink. The signal belongs inside,
     where there is a resting structure next to it to compare against. */
-export function structureTone(finding, structure, inside, { wire = false } = {}) {
+export function structureTone(finding, structure, inside, { wire = false, renderer = "mesh" } = {}) {
   const state = litState(finding, structure);
-  const recedeMix = wire ? TONE.wireRecedeMix : TONE.recedeMix;
+  // a wire is thin and vanishes easily, so it steps back less whichever of the two reasons applies
+  const back = wire ? TONE.wireRecedeMix : (state === "neutral" ? TONE.restMix : TONE.recedeMix);
   return {
     state,
-    litMix: state === "lit" ? TONE.litMix * inside : 0,
-    recedeMix: state === "receded" ? recedeMix * inside : 0,
-    alphaMix: state === "receded" ? TONE.recedeAlpha * inside : 0,
+    litMix: state === "lit" ? TONE.litMix[renderer] * inside : 0,
+    // neutral steps back as far as receded does, so the resting drawing is the same on every card
+    recedeMix: state === "lit" ? 0 : back * inside,
+    alphaMix: state === "lit" ? 0 : TONE.recedeAlpha * inside,
   };
 }
 

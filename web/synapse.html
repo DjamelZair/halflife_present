@@ -37,8 +37,14 @@
     --muted: #4A5875;
     --faint: #7E8CA8;
     --syn-cell: #7B5C8D;
-    --syn-lit: #1E54C4;
-    --syn-recede: #C9BFD2;
+    /* a deeper blue than the app's accent, because in light mode the signal is the darkest thing on
+       the card rather than the brightest, and #1E54C4 could not clear 3:1 against a receded
+       neighbour at any mix at all: 2.73:1 was its ceiling */
+    --syn-lit: #16388C;
+    /* and the recede had to actually recede. at #C9BFD2 a receded structure sat only 2.46:1 off the
+       white card while the lit one could not get past it, which is the light mirror of the dark
+       theme where recede sits almost on the panel colour */
+    --syn-recede: #DCD5E1;
     --syn-transmitter: #9A6A14;
   }
 
@@ -192,6 +198,9 @@ const palette = () => {
     recede: read.getPropertyValue("--syn-recede").trim(),
     transmitter: read.getPropertyValue("--syn-transmitter").trim(),
     edge: read.getPropertyValue("--panel").trim(),
+    // for the silent structures. never the lit tone: that is the one colour on the card
+    // that means something, and an outline in it would say the vesicles were the subject
+    ink: read.getPropertyValue("--muted").trim(),
   };
 };
 

@@ -14,7 +14,8 @@
    46% of the way across in sRGB and the lit structure came out white. SVG has no such trap, the numbers
    mean what they look like, so the same TONE constants give the same result on both views. */
 
-import { legendFor, structureTone } from "./organ-scene.js";
+import { contrast, legendFor, mixHex, stepUntilVisible, structureTone, TONE }
+  from "./organ-scene.js";
 import { FINDINGS, SYNAPSE } from "./synapse-findings.js";
 
 export { FINDINGS, SYNAPSE, legendFor };
@@ -35,26 +36,40 @@ const node = (name, attrs = {}) => {
 
 /* ---------- colour ---------- */
 
-const hex = (value) => {
-  const n = parseInt(value.trim().replace("#", ""), 16);
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-};
-const toHex = (rgb) => "#" + rgb.map((c) => Math.round(Math.max(0, Math.min(255, c)))
-  .toString(16).padStart(2, "0")).join("");
-const mix = (from, towards, amount) =>
-  amount <= 0 ? from : toHex(hex(from).map((c, i) => c + (hex(towards)[i] - c) * amount));
-const luma = (colour) => {
-  const [r, g, b] = hex(colour).map((c) => c / 255);
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-};
+// the mixing, the luminance and the contrast ratio all come from organ-scene.js now. they used to
+// live here as well, and two implementations of a contrast ratio is how a floor gets measured one
+// way in the drawing and another way in the test
+const mix = mixHex;
 
 /** The tone one part wears under one finding. inside is 1 here: a synapse has no outside state to
  *  open from, the drawing is the inside. */
-function toneOf(finding, part, palette) {
-  const tone = structureTone(finding, part, 1);
+export function toneOf(finding, part, palette) {
+  const tone = structureTone(finding, part, 1, { renderer: "drawing" });
   let colour = mix(palette.cell, palette.lit, tone.litMix);
   colour = mix(colour, palette.recede, tone.recedeMix);
   return { colour, alpha: 1 - tone.alphaMix, state: tone.state };
+}
+
+/** A structure that is drawn and can never light. It still has to be plainly there: the vesicles sat
+ *  at 1.33:1 against the terminal around them, under the point of being seen at all, and an
+ *  enforcement in defineOrgan about something nobody can see protects nothing.
+ *
+ *  The fill stays near whatever it sits on, so a silent structure adds no brightness to the card and
+ *  can never be mistaken for the signal. The outline does the work, stepped towards the secondary
+ *  text colour until it clears the contract's floor against that host. Never towards the lit tone:
+ *  that is the one colour on the card that means something, and an outline in it would say the
+ *  vesicles were the subject of the finding. */
+export function silentTone(finding, part, palette) {
+  // the cleft is painted at a third of its opacity, so what is actually behind the enzyme is the
+  // panel with a third of the cleft over it rather than the cleft's own colour
+  const behind = part === "enzyme"
+    ? mix(palette.edge, toneOf(finding, "cleft", palette).colour, 0.34)
+    : toneOf(finding, "terminal-bouton", palette).colour;
+  return {
+    behind,
+    fill: mix(behind, palette.recede, 0.25),
+    stroke: stepUntilVisible(behind, palette.ink, TONE.silentFloor),
+  };
 }
 
 /* ---------- the drawing ---------- */
@@ -177,7 +192,6 @@ function molecule(u, finding, seed) {
 /** Paints the drawing for one finding at one moment. seconds is wall clock, so every card on the page
  *  runs off the same number and they stay in step. */
 export function paintSynapse(parts, finding, palette, seconds) {
-  const anythingLit = finding.lit.length > 0;
   for (const part of SYNAPSE.structures) {
     const element = parts[part];
     if (!element) continue;
@@ -216,7 +230,9 @@ export function paintSynapse(parts, finding, palette, seconds) {
   const strength = finding.answer * Math.sin(travel * Math.PI);
   const arcs = parts.answer.children;
   const under = toneOf(finding, "post-dendrite", palette).colour;
-  const arcInk = mix(under, luma(under) > 0.45 ? "#000000" : "#FFFFFF", 0.4);
+  // whichever of the two reads over what is under it, measured rather than guessed by a threshold
+  const arcInk = [mix(under, "#000000", 0.4), mix(under, "#FFFFFF", 0.4)]
+    .reduce((best, option) => (contrast(option, under) > contrast(best, under) ? option : best));
   for (let i = 0; i < arcs.length; i++) {
     const spread = 26 + travel * 54 + i * 19;
     arcs[i].setAttribute("d", `M${RECEPTOR_X - spread} ${CLEFT_FLOOR + 18 + spread * 0.42} `
@@ -233,14 +249,21 @@ export function paintSynapse(parts, finding, palette, seconds) {
   for (const label of parts.labels.children) {
     const over = label.getAttribute("data-over");
     const behind = over ? toneOf(finding, over, palette).colour : palette.edge;
-    label.setAttribute("fill", luma(behind) > 0.45 ? mix(palette.cell, "#000000", 0.62)
-                                                   : mix(palette.cell, "#FFFFFF", 0.74));
+    label.setAttribute("fill", [mix(palette.cell, "#000000", 0.62), mix(palette.cell, "#FFFFFF", 0.74)]
+      .reduce((best, ink) => (contrast(ink, behind) > contrast(best, behind) ? ink : best)));
   }
 
-  for (const quiet of [parts.vesicles, parts.enzyme]) {
-    quiet.setAttribute("fill", mix(palette.cell, palette.recede, anythingLit ? 0.3 : 0.18));
-    quiet.setAttribute("stroke", palette.edge);
-    quiet.setAttribute("stroke-width", 1.2);
+  // the vesicles and the enzyme are drawn and lit by nothing, and they still have to be plainly
+  // there: they sat at 1.33:1 against the terminal around them, which is under the point of being
+  // seen, so the contract's floor says how far they step away from it. the fill stays close to the
+  // host so they add no brightness, the outline does the work, and it is stepped towards the
+  // secondary text colour rather than the lit tone, which is the one colour that would read as a
+  // signal. how far it has to go is measured against whatever the host is wearing today
+  for (const part of SYNAPSE.silent) {
+    const drawn = silentTone(finding, part, palette);
+    parts[part].setAttribute("fill", drawn.fill);
+    parts[part].setAttribute("stroke", drawn.stroke);
+    parts[part].setAttribute("stroke-width", 1.4);
   }
 }
 

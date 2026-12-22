@@ -2279,9 +2279,28 @@ def test_the_organ_contract_the_heart_and_the_synapse_share():
     the synapse is the second, so the rule lives in organ-scene.js rather than in either of them."""
     out = json.loads(subprocess.run(["node", str(config.ROOT / "tests/organ_check.mjs")],
                                     capture_output=True, text=True, check=True).stdout)
-    # the signal is a hue, not a brightness. ACES bleaches anything bright towards white, so the lit
-    # structure is nudged and the contrast comes from pushing everything else down instead
-    assert out["litIsGentlerThanRecede"]
+    # the lit mix is per renderer and each number has its own reason. on the mesh it stays small
+    # because ACES bleaches anything bright towards white, so the contrast comes from pushing
+    # everything else down. in an SVG there is no tone mapper, none of that applies, and the number
+    # is free to be whatever the contrast needs. it was the mesh's number for a fortnight purely
+    # because structureTone was shared, which is why the drawn signal was a steel grey nobody found
+    assert out["litMixKeys"] == ["drawing", "mesh"]
+    assert out["meshLitIsGentlerThanRecede"] and out["drawingLitIsStronger"]
+    # a card with no finding steps back as far as a card where something else is lit, so the resting
+    # drawing is identical everywhere and the only difference between two cards is the light a
+    # finding adds. before this the no finding card was the brightest of three, because a whole
+    # drawing at full tone is more light than one small bright part on a receded body
+    assert out["restIsAsFarBackAsRecede"]
+    for theme, seen in out["measured"].items():
+        # 3:1 is the floor for telling two graphical things apart, and the whole point of these
+        # scenes is seeing which mechanism changes, so the signal sits well clear of it rather than
+        # on it. light is not a footnote here: on light the signal is the darkest thing on the card
+        assert seen["litAgainstReceded"] >= 4.2, (theme, seen)
+        assert seen["restingAgainstReceded"] == 1, (theme, seen)
+        # drawn and lit by nothing has to mean clearly drawn, or defineOrgan is protecting something
+        # nobody can see. the outline carries it and the fill stays quiet, so it is never a signal
+        assert seen["silentOutlineAgainstHost"] >= 2.2, (theme, seen)
+        assert seen["silentFillAgainstHost"] < 1.3, (theme, seen)
     # QT is repolarisation of the ventricular muscle, so the ventricles light and the wires do not.
     # getting this backwards is the one error a pharmacist spots instantly
     assert out["states"]["qtVentricle"] == "lit"
