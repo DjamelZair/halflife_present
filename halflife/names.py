@@ -63,6 +63,7 @@ US_TO_INN = {
     "benztropine": "benzatropine",
     "dicyclomine": "dicycloverine",
     "mesalamine": "mesalazine",
+    "debrisoquin": "debrisoquine",
 }
 
 # a European name can have two US spellings, the first one listed is the search term
@@ -91,7 +92,8 @@ def europeanise(text: str) -> str:
 SALT = re.compile(r"\s+(?:hydrochlorides?|hcl|hydrobromide|hydroiodide|sulfate|sulphate|phosphate|maleate"
                   r"|citrate|fumarate|succinate|tartrate|bitartrate|mesylate|mesilate|besylate|tosylate"
                   r"|acetate|decanoate|enanthate|pamoate|palmitate|lactate|gluconate|nitrate|bromide|chloride"
-                  r"|benzoate|malate|oxalate|edisylate"
+                  r"|benzoate|malate|oxalate|edisylate|adipate|aspartate|saccharate"
+                  r"|dimesylate|monosulfate|polistirex"
                   r"|dihydrate|monohydrate|hydrate|sodium|potassium|calcium|magnesium)$", re.I)
 
 

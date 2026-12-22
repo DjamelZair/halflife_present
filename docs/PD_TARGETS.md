@@ -69,6 +69,36 @@ Source: Witchel HJ. Drug-induced hERG block and long QT syndrome. Cardiovasc The
 Matched from ChEMBL as `CHEMBL240`, "Voltage-gated inwardly rectifying potassium channel KCNH2".
 
 
+## Raise the amount of dopamine in the synapse (brain)
+
+Group id `raises-synaptic-dopamine`.
+
+### Dopamine transporter
+
+Blocking the dopamine transporter stops dopamine being carried back into the neuron that released it, so more of it stays in the synapse. PET measures how much of the transporter an oral dose occupies in a living brain, so this blockade is watched in people rather than inferred from a plate. The group holds transporter blockade only: a drug that raises dopamine by releasing it from the neuron is not in it, and its absence here says nothing about it.
+
+A drug is in this group when the source files its action on this target as `inhibitor`. Seen and deliberately left out: `releasing agent`, `substrate`.
+
+Source: Spencer TJ, Biederman J, Ciccone PE, et al. PET study examining pharmacokinetics, detection and likeability, and dopamine transporter receptor occupancy of short- and long-acting oral methylphenidate. Am J Psychiatry 2006;163:387-95. PMID 16513858. [https://doi.org/10.1176/appi.ajp.163.3.387](https://doi.org/10.1176/appi.ajp.163.3.387)
+
+Matched from ChEMBL as `CHEMBL238`, "Sodium-dependent dopamine transporter".
+
+
+## Raise the amount of noradrenaline in the synapse (brain)
+
+Group id `raises-synaptic-noradrenaline`.
+
+### Noradrenaline transporter
+
+Blocking the noradrenaline transporter stops noradrenaline being carried back into the neuron that released it, so more of it stays in the synapse. PET has measured that occupancy in the brains of healthy people on an oral dose, which is where this rests rather than on a binding plate. Occupancy at an ordinary dose can be partial, so being in this group says which way a drug pushes and never how hard. The group holds transporter blockade only.
+
+A drug is in this group when the source files its action on this target as `inhibitor`. Seen and deliberately left out: `releasing agent`, `substrate`.
+
+Source: Nyberg S, Jucaite A, Takano A, et al. Norepinephrine transporter occupancy in the human brain after oral administration of quetiapine XR. Int J Neuropsychopharmacol 2013;16:2235-44. PMID 23809226. [https://doi.org/10.1017/S1461145713000680](https://doi.org/10.1017/S1461145713000680)
+
+Matched from ChEMBL as `CHEMBL222`, "Sodium-dependent noradrenaline transporter".
+
+
 ## Raise the amount of serotonin in the synapse (brain)
 
 Group id `raises-synaptic-serotonin`.

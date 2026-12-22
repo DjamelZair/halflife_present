@@ -148,20 +148,41 @@ The person building it (the repo owner) wants the **easiest version** first.
   * **The universe stops at the FDA tables plus the QT labels plus our PD targets.** Widening it is
     nearly free, because `pd_universe()` already derives from `data/target_aliases.csv`: adding the
     serotonin transporter and the D2 receptor on 22 December 2026 pulled in 51 approved drugs by
-    itself, citalopram among them, with no new code. But **methylphenidate is still not in it**, and
-    that was the point of the exercise. Its ChEMBL mechanisms are the dopamine and noradrenaline
-    transporters, CHEMBL238 and CHEMBL222, and neither has an effect row, so it falls outside the
-    universe. Having a target in `data/pd_targets.csv` is not the same as having an effect group: the
-    dopamine transporter is in that file for bupropion, modafinil and armodafinil and makes no finding
-    at all, because nothing in `data/target_effects.csv` says what it does. A monoamine reuptake row
-    for DAT and NET is the next one to propose, with its source, before it is written.
-  * **Releasing agents are absent because those drugs are outside the universe, not because the
-    vocabulary lacks them.** ChEMBL uses `RELEASING AGENT` and uses it on exactly these drugs: 10
-    mechanisms on the dopamine transporter, 18 on the noradrenaline transporter, 1 on the serotonin
-    transporter, amfetamine and dexamfetamine included. The EUDA lane is the precedent for drugs in no
-    FDA table. Lisdexamfetamine is the one case widening cannot fix: it is a prodrug with **zero**
-    mechanisms in ChEMBL, so it needs the prodrug route the FDA footnotes already use, and that is a
-    separate job that must not be folded into any of the above.
+    itself, citalopram among them, with no new code, and the dopamine and noradrenaline transporters
+    the same day pulled in 26 more, methylphenidate among them. Having a target in
+    `data/pd_targets.csv` is still not the same as having an effect group, and that is the part worth
+    remembering: the dopamine transporter sat in that file for bupropion, modafinil and armodafinil
+    for weeks and made no finding at all, because nothing in `data/target_effects.csv` said what it
+    does. The row is what turns a target into a claim.
+  * **Releasing agents are in the Lab and make no finding, and that is the designed answer.** ChEMBL
+    uses `RELEASING AGENT`, and after the monoamine reuptake rows landed on 22 December 2026 the
+    drugs it uses it on came into the universe: amfetamine, dexamfetamine, phentermine,
+    phenylpropanolamine, pseudoephedrine, benzphetamine and the rest. They are in the picker, marked
+    "no body effect claimed", and the Lab says in words that the silence is about the direction of
+    the action. `amfetamine + methylphenidate` is the pair to watch: a pharmacist expects those two
+    to meet on dopamine and they produce nothing, because our row claims blockade and amfetamine
+    releases. A releasing agent row would be a second claim about a different mechanism, and it needs
+    its own source showing what releasing does in a person, not what it does to a transporter.
+  * **Lisdexamfetamine turned out not to need the prodrug route to be reachable.** It was recorded
+    here as having zero ChEMBL mechanisms, and the 22 December rebuild found two: releasing agent on
+    both the noradrenaline and the dopamine transporter. So it is in the Lab, in `unclaimed`, saying
+    why it makes no claim, like the other releasing agents. The prodrug route is still the right job
+    for the cases the FDA footnotes cover, and it is still separate, but this drug is no longer the
+    argument for it.
+  * **Two drugs sit in `data/pd_targets.csv` and appear nowhere in the Lab**, found 22 December
+    2026: doxepin, whose only ChEMBL mechanism is the histamine H1 receptor, and vernakalant, whose
+    rows are potassium and sodium channels. Neither target has an alias row, so after `canonical`
+    they have no target at all, which means no group and no `unclaimed` reason either, and the
+    picker never offers them. No false claim and no regression, they were never there, but it is the
+    aripiprazole shape one notch down: silently absent rather than explained. Either give those
+    targets alias rows, or make `unclaimed` able to say "we hold rows for this drug and none of them
+    is on a target we have an effect for".
+  * **The heart's light theme loses the signal**, measured 22 December 2026 on the rendered pixels:
+    the lit sinus node is 3.24:1 against the tissue around it in dark and **1.22:1** in light. The
+    mesh's `TONE.litMix` cannot go up to fix it, because ACES bleaches anything bright, so the fix
+    has to come from the recede, the glow or a per theme lit hue. Light is a first class mode and he
+    may well open this on light, so **the heart does not go into the Lab until the cue reads in both
+    themes**.
   * **Debt: `web/heart.html` and `web/synapse.html` hold their own `--heart-*` and `--syn-*` colours**
     instead of `web/css/tokens.css`, which breaks the one rule about colours. Both pages are live and
     unlinked. They move into the tokens file once the look is signed off, not before, because they are

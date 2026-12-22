@@ -126,11 +126,16 @@ export function showPd(pd, a, b) {
   const found = a && b ? pdFindings(pd, a, b) : [];
   list.replaceChildren(...found.map(finding));
   const where = whereItLands(found);
-  byId("pd-lead").textContent = found.length === 1
-    ? `${title(a)} and ${b} both act on ${where}. Nothing about this changes how much of `
-      + `either drug is in the blood, which is why the model above has nothing to say about it.`
-    : `${title(a)} and ${b} act on ${where} in ${found.length} ways. None of this changes `
-      + `how much of either drug is in the blood.`;
+  // only written when there is something to lead. the section is hidden at zero anyway, but it used
+  // to say "in 0 ways" into the hidden element, and a false sentence sitting in the DOM waiting for
+  // someone to unhide it is still a false sentence
+  if (found.length) {
+    byId("pd-lead").textContent = found.length === 1
+      ? `${title(a)} and ${b} both act on ${where}. Nothing about this changes how much of `
+        + `either drug is in the blood, which is why the model above has nothing to say about it.`
+      : `${title(a)} and ${b} act on ${where} in ${found.length} ways. None of this changes `
+        + `how much of either drug is in the blood.`;
+  }
   section.hidden = found.length === 0;
   none.hidden = Boolean(found.length) || !a || !b;
   if (!none.hidden) none.textContent = nothingFound(pd, a, b);
