@@ -148,12 +148,27 @@ def table_json() -> dict:
         if groups:
             drugs[drug] = groups
             continue
-        # it acts on a target we do have a row for, just not in the direction that row claims. cabergoline
-        # is the case: a D2 agonist, and the D2 group holds blockade. it has to stay in the Lab and say so,
-        # because taking a false claim away must never take the drug away with it
-        why = [{"target": r.target, "name": r.target_name, "action": r.action, "url": r.url}
-               for r in acts_on(drug, rows).itertuples()
-               if r.target in covered and (r.target, r.action) not in joins]
+        # it acts on a target we do have a row for, but no claim comes out of it. two ways that happens.
+        # the direction is wrong: cabergoline is a D2 agonist and the D2 group holds blockade, so it has to
+        # stay in the Lab and say so, because taking a false claim away must never take the drug away with
+        # it. or the direction is right and the group needs more than a direction: the QT group is decided
+        # by the label, so a hERG blocker with no QT warning matched a row and still joins nothing. that
+        # second case fell between the two gates and vernakalant disappeared out of the Lab entirely,
+        # neither in a group nor able to explain itself
+        # which of the two it is travels with the row, because the javascript holds no pharmacology and
+        # must not guess: the sentence for a wrong direction and the sentence for a refused group are
+        # different sentences, and saying the source filed this as something else would be untrue of a
+        # hERG blocker that the source filed as exactly that
+        def pointless(row) -> str:
+            effect = joins.get((row.target, row.action))
+            if effect is None:
+                return "direction"
+            if effect == QT_GROUP and to_inn(drug).lower() not in gate:
+                return "clinical"
+            return ""
+        why = [{"target": r.target, "name": r.target_name, "action": r.action, "url": r.url,
+                "why": pointless(r)}
+               for r in acts_on(drug, rows).itertuples() if r.target in covered and pointless(r)]
         if why:
             unclaimed[drug] = why
     return {

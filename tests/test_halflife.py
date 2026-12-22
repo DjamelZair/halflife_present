@@ -2718,6 +2718,35 @@ def test_taking_a_false_claim_away_does_not_take_the_drug_out_of_the_lab():
     assert "pdUnclaimed" in body and "direction of the action rather than a gap" in body
 
 
+def test_no_drug_falls_between_the_direction_gate_and_the_clinical_gate():
+    """Reachability, the fifth time, and this one hid between two gates that are each correct.
+
+    The QT group is decided by the label and never by the channel, so a hERG blocker with no QT warning
+    joins no group. The unclaimed reason only covered a direction our row does not claim, and a hERG
+    blocker's direction is exactly the one the row claims, so it got no reason either. Vernakalant matched
+    on both counts and fell out of the Lab altogether: not in a group, not in the picker, nothing on
+    screen, no way to type its name. Every drug we hold a mapped row for is now on one side or the other,
+    and the row says which kind of silence it is so the app does not have to guess the pharmacology."""
+    from halflife.interactions import pd as pd_side
+    table = _site_builder().pd_json()
+    rows = pd_side.canonical(pd_side.load_targets(), pd_side.load_aliases())
+    placed = set(table["drugs"]) | set(table["unclaimed"])
+    for drug in sorted(set(rows["drug"])):
+        if not pd_side.acts_on(drug, rows).empty:
+            assert drug in placed, (f"{drug} has a mapped target and reaches neither a group nor a "
+                                    "reason, so nothing in the app can mention it")
+    assert "vernakalant" in table["unclaimed"]
+    kinds = {row["why"] for why in table["unclaimed"].values() for row in why}
+    assert kinds <= {"direction", "clinical"} and "clinical" in kinds
+    assert all(row["why"] == "clinical" for row in table["unclaimed"]["vernakalant"])
+
+    # and the two silences need different words, because the source filed vernakalant as exactly the
+    # direction our row claims, so "the source files this action as something else" would be untrue
+    body = (config.ROOT / "web/js/lab-pd.js").read_text()
+    assert 'row.why === "clinical"' in body
+    assert "prolonging QT in a person are different claims" in body
+
+
 def test_every_alias_points_at_a_target_we_have_an_effect_for():
     """An alias row with no effect row would be a target the app can never do anything with."""
     import pandas

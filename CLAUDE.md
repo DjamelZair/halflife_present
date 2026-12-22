@@ -169,14 +169,25 @@ The person building it (the repo owner) wants the **easiest version** first.
     why it makes no claim, like the other releasing agents. The prodrug route is still the right job
     for the cases the FDA footnotes cover, and it is still separate, but this drug is no longer the
     argument for it.
-  * **Two drugs sit in `data/pd_targets.csv` and appear nowhere in the Lab**, found 22 December
-    2026: doxepin, whose only ChEMBL mechanism is the histamine H1 receptor, and vernakalant, whose
-    rows are potassium and sodium channels. Neither target has an alias row, so after `canonical`
-    they have no target at all, which means no group and no `unclaimed` reason either, and the
-    picker never offers them. No false claim and no regression, they were never there, but it is the
-    aripiprazole shape one notch down: silently absent rather than explained. Either give those
-    targets alias rows, or make `unclaimed` able to say "we hold rows for this drug and none of them
-    is on a target we have an effect for".
+  * **Vernakalant fell between the direction gate and the clinical gate**, found and fixed 22
+    December 2026. It blocks hERG, hERG is aliased, and `blocker` is exactly the direction the hERG
+    row claims, so it matched. But the QT group is decided by the label, so `groups_for` refused it,
+    and the `unclaimed` reason only fired when the direction did *not* match, so it got no reason
+    either: not in a group, not in the picker, nothing on screen. `table_json` now tags each
+    unclaimed row `direction` or `clinical` and the Lab has separate words for the two, because
+    "the source files this action as something else" is untrue of a hERG blocker.
+    `test_no_drug_falls_between_the_direction_gate_and_the_clinical_gate` walks every mapped drug.
+  * **Doxepin is still absent and is a different shape**, open on 22 December 2026. Its only ChEMBL
+    mechanism is the histamine H1 receptor, which has no alias row, so after `canonical` it has no
+    target at all. An alias row alone does not fix it: the reason list needs the target to be in
+    `data/target_effects.csv` and H1 never will be. Nor does loosening that, because 175 other
+    drugs are in the same position (atorvastatin, warfarin, rifampicin) and reach the Lab through
+    the FDA table instead, so giving them all an `unclaimed` reason would make the picker's label
+    "No FDA row, and no body effect claimed" a lie about most of them. The fix is a fourth term in
+    the Lab's drug list, a `known` set in pd.json of drugs we hold source rows for, joined against
+    the FDA table in `web/js/lab.js`, which is where the two tables already meet. An alias row for
+    H1 would also widen the universe by every approved antihistamine, all of them unclaimed, so
+    measure that before adding one.
   * **The heart's light theme loses the signal**, measured 22 December 2026 on the rendered pixels:
     the lit sinus node is 3.24:1 against the tissue around it in dark and **1.22:1** in light. The
     mesh's `TONE.litMix` cannot go up to fix it, because ACES bleaches anything bright, so the fix

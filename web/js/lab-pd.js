@@ -102,13 +102,24 @@ function nothingFound(pd, a, b) {
     return `Our body effects table has no rows at all for ${missing.join(" or ")}, so there is nothing here `
       + "to compare. That is a gap in our table, not a finding about the pair.";
   }
-  // the third kind of silence: we do cover the target, and the drug acts on it the other way round.
-  // cabergoline is a D2 agonist and the D2 group holds blockade, so it is out of that group on purpose
+  // the third kind of silence: we do cover the target and still nothing comes out of it. two shapes,
+  // and they need different words. the drug acts on it the other way round, which is cabergoline, a D2
+  // agonist where the group holds blockade. or the direction is right and the group asks for more than a
+  // direction, which is vernakalant: it blocks hERG, and our QT group waits for the label to say so
   const sideways = [a, b].flatMap((drug) => pdUnclaimed(pd, drug).map((row) => ({ drug, ...row })));
   if (sideways.length) {
     const said = sideways
       .map((row) => `${title(row.drug)} acts on the ${row.target} as ${aOrAn(row.action)}.`)
       .join(" ");
+    if (sideways.every((row) => row.why === "clinical")) {
+      const who = [...new Set(sideways.map((row) => title(row.drug)))];
+      const label = who.length === 1 ? `${who[0]} carries no such warning on its own label`
+        : `${who.join(" and ")} carry no such warning on their own labels`;
+      return `${said} Our table does hold an effect for that target, and the direction matches. But this `
+        + "one group is decided by the drug's own FDA label rather than by the channel, because blocking a "
+        + `channel in a dish and prolonging QT in a person are different claims. ${label}, so there is no `
+        + "finding, and that is our evidence rule rather than a gap in the table.";
+    }
     return `${said} Our table does cover that target, but the effect it claims is for blocking it, and the `
       + "source files this action as something else. So there is no finding here, and that is about the "
       + "direction of the action rather than a gap in the table.";
