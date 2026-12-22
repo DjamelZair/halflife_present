@@ -2300,7 +2300,13 @@ def test_the_organ_contract_the_heart_and_the_synapse_share():
         # drawn and lit by nothing has to mean clearly drawn, or defineOrgan is protecting something
         # nobody can see. the outline carries it and the fill stays quiet, so it is never a signal
         assert seen["silentOutlineAgainstHost"] >= 2.2, (theme, seen)
-        assert seen["silentFillAgainstHost"] < 1.3, (theme, seen)
+        # a silent structure has to be plainly drawn and must never read as the signal. the ceiling
+        # used to be a flat 1.3 on its fill, which also banned the vesicles carrying any of the
+        # transmitter's warmth, and a vesicle is a bag of transmitter. what the rule was really
+        # after is that the lit structure stays unmistakably the loudest thing on the card, so that
+        # is what is measured now, with a backstop so the fill can never get bright on its own
+        assert seen["silentFillAgainstHost"] < 2.0, (theme, seen)
+        assert seen["litAgainstReceded"] >= seen["silentFillAgainstHost"] * 2.5, (theme, seen)
     # QT is repolarisation of the ventricular muscle, so the ventricles light and the wires do not.
     # getting this backwards is the one error a pharmacist spots instantly
     assert out["states"]["qtVentricle"] == "lit"

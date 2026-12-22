@@ -78,17 +78,31 @@
     max-width: 1180px; margin: 0 auto;
     display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 26px;
   }
-  .shell { background: var(--tray); border: 1px solid var(--line); border-radius: 26px; padding: 7px; }
+  /* equal height rows. the three cards carry different amounts of text and the shortest one left a
+     hole in the grid, which read as a layout bug rather than as a card with less to say */
+  .shell {
+    background: var(--tray); border: 1px solid var(--line); border-radius: 26px; padding: 7px;
+    display: flex;
+  }
   .plate {
     background: var(--panel); border-radius: 19px; overflow: hidden; position: relative;
     box-shadow: inset 0 1px 1px rgba(255,255,255,.07);
+    flex: 1; display: flex; flex-direction: column;
   }
+  .meta { flex: 1; }
+  .stage { position: relative; }
   svg.synapse { display: block; width: 100%; aspect-ratio: 440 / 340; }
-  /* no fill here on purpose. a label sits on the panel, on a receded structure or on one at full
+  /* the labels live out here rather than inside the viewBox. in there they scaled with the drawing
+     and came out at about nine effective pixels on a phone, which is the kind of fix that looks done
+     and is not. out here 11 px is 11 px at every card width.
+
+     no colour here on purpose. a label sits on the panel, on a receded structure or on one at full
      resting tone, and those are three very different backgrounds, so synapse-scene.js picks the ink
      from whatever is actually behind each one */
-  .syn-labels text {
-    font: 12px Inter, system-ui, sans-serif; letter-spacing: .05em; text-transform: uppercase;
+  .syn-labels { position: absolute; inset: 0; pointer-events: none; }
+  .syn-labels span {
+    position: absolute; white-space: pre-line; width: max-content;
+    font-size: 11px; line-height: 1.35; letter-spacing: .07em; text-transform: uppercase;
   }
   .drawn {
     padding: 11px 15px; border-top: 1px solid var(--line); background: var(--tray);
@@ -140,8 +154,8 @@
 </footer>
 
 <script type="module">
-import { buildSynapse, paintSynapse, legendFor, CYCLE, STILL_AT, FINDINGS }
-  from "./js/synapse-scene.js";
+import { buildSynapse, paintSynapse, paintLeaders, labelInk, legendFor, CYCLE, LABELS, LABEL_BOX,
+  STILL_AT, FINDINGS } from "./js/synapse-scene.js";
 
 const CARDS = [
   { finding: "reuptake", pair: "Sertraline + fluoxetine", kind: "Raises synaptic serotonin",
@@ -171,7 +185,10 @@ for (const card of CARDS) {
   shell.className = "shell";
   shell.innerHTML = `
     <div class="plate">
-      <svg class="synapse"></svg>
+      <div class="stage">
+        <svg class="synapse"></svg>
+        <div class="syn-labels"></div>
+      </div>
       <p class="drawn">Drawn, not imaged. ${still ? "One frame, because you asked for less motion."
                                                    : "It loops."} Shape only, never an amount.</p>
       <div class="meta">
@@ -187,7 +204,19 @@ for (const card of CARDS) {
   grid.append(shell);
   const svg = shell.querySelector("svg");
   svg.setAttribute("aria-label", `${card.kind}. ${card.note}`);
-  scenes.push({ parts: buildSynapse(svg), finding: FINDINGS[card.finding] });
+  // placed by the same viewBox numbers the drawing uses, so a label still points at its own part
+  const layer = shell.querySelector(".syn-labels");
+  const marks = LABELS.map((label) => {
+    const span = document.createElement("span");
+    span.textContent = label.text;
+    span.style.left = `${(label.x / LABEL_BOX.w) * 100}%`;
+    span.style.top = `${(label.y / LABEL_BOX.h) * 100}%`;
+    span.style.transform = label.anchor === "middle" ? "translate(-50%, -50%)"
+      : label.anchor === "end" ? "translate(-100%, -50%)" : "translateY(-50%)";
+    layer.append(span);
+    return { span, over: label.over };
+  });
+  scenes.push({ parts: buildSynapse(svg), finding: FINDINGS[card.finding], marks });
 }
 
 const palette = () => {
@@ -206,7 +235,13 @@ const palette = () => {
 
 function paintAll(seconds) {
   const colours = palette();
-  for (const scene of scenes) paintSynapse(scene.parts, scene.finding, colours, seconds);
+  for (const scene of scenes) {
+    paintSynapse(scene.parts, scene.finding, colours, seconds);
+    paintLeaders(scene.parts, scene.finding, colours);
+    for (const mark of scene.marks) {
+      mark.span.style.color = labelInk(scene.finding, mark.over, colours);
+    }
+  }
 }
 
 if (still) {
