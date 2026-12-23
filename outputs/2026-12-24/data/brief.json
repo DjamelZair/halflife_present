@@ -1,0 +1,136 @@
+{
+  "date": "2026-12-24",
+  "mode": "mistral",
+  "demo": false,
+  "status": {
+    "demo": false,
+    "counts": {
+      "clinic/PubMed": 44,
+      "clinic/bioRxiv": 7,
+      "clinic/medRxiv": 2,
+      "clinic/ClinicalTrials.gov": 20,
+      "clinic/Lareb": 4,
+      "discovery/EMA": 8,
+      "discovery/FDA": 6,
+      "discovery/PubMed": 14,
+      "discovery/ClinicalTrials.gov": 50
+    },
+    "errors": {},
+    "sources": {
+      "PubMed": 44,
+      "Preprints": 9,
+      "ClinicalTrials.gov": 20,
+      "Lareb": 4,
+      "EMA": 8,
+      "FDA": 6,
+      "PubMed discovery": 15,
+      "Phase 3 results": 50,
+      "EUDA": 0
+    },
+    "zero_streaks": {
+      "ClinicalTrials.gov": 0,
+      "EMA": 0,
+      "EUDA": 49,
+      "FDA": 0,
+      "Lareb": 0,
+      "Phase 3 results": 0,
+      "Preprints": 0,
+      "PubMed": 0,
+      "PubMed discovery": 0
+    }
+  },
+  "cards": [
+    {
+      "title": "Food-drug interactions in oncology: mechanistic, clinical, and regulatory perspectives.",
+      "what": "Food can alter the absorption, metabolism and disposition of oral anticancer drugs, many of which have narrow tolerability margins and clinically important exposure-response relationships. Yet food-effect evidence derives largely from single-dose studies in healthy volunteers that poorly reflect the physiology and dietary behavior of patients with cancer.",
+      "why": "Food can alter the absorption, metabolism, and disposition of oral anticancer drugs, with potential impact on exposure and safety.",
+      "pkpd_hook": "Changes in exposure are often reported, but may not reflect clinical relevance. Standardized studies should be complemented by pragmatic meals and exposure-response analysis.",
+      "source": "PubMed, Expert opinion on drug metabolism & toxicology",
+      "url": "https://doi.org/10.1080/17425255.2026.2784247",
+      "peer_reviewed": true,
+      "original_title": "Food-drug interactions in oncology: mechanistic, clinical, and regulatory perspectives.",
+      "drugs": [],
+      "lane": "clinic",
+      "topic": "Interaction",
+      "headline": "Food-drug interactions in oncology: mechanisms, clinical implications, and regulations"
+    },
+    {
+      "title": "Buikgriep en braken in bijsluiter rotavirusvaccin Rotarix",
+      "what": "Bijwerkingencentrum Lareb ontving meldingen van buikgriep en braken bij baby’s na toediening van het rotavirusvaccin Rotarix. Deze klachten werden nog niet vermeld in de bijsluiter...",
+      "why": "Reports of stomach pain and vomiting not mentioned in Rotarix's package insert",
+      "pkpd_hook": "",
+      "source": "Lareb, Pharmacovigilance signal (Dutch)",
+      "url": "https://www.lareb.nl/news/buikgriep-en-braken-in-bijsluiter-rotavirusvaccin-rotarix/",
+      "peer_reviewed": true,
+      "original_title": "Buikgriep en braken in bijsluiter rotavirusvaccin Rotarix",
+      "drugs": [],
+      "lane": "clinic",
+      "topic": "Signal",
+      "headline": "Stomach pain and vomiting reported with Rotarix rotavirus vaccine"
+    },
+    {
+      "title": "Study to Evaluate the Efficacy and Safety of Venglustat in Adult and Pediatric Patients With Gaucher Disease Type 3",
+      "what": "This is a parallel arm, Phase 3, double-blind, double-dummy, active-comparator, 2 arm study to evaluate the efficacy and safety of daily oral venglustat versus intravenous Cerezyme infusions every two weeks for improvement or stabilization of the neurological manifestations and maintenance of systemic disease stability in participants aged ≥12 and \\<18 years and adult patients with Gaucher disease Type 3 (GD3) who have been treated with Enzyme Replacement Therapy (ERT) for at least 3 years.",
+      "why": "",
+      "pkpd_hook": "The study aims to assess neurological improvement and systemic disease stability with different dosing schedules.",
+      "source": "ClinicalTrials.gov, Phase 3 results",
+      "url": "https://clinicaltrials.gov/study/NCT05222906?tab=results",
+      "peer_reviewed": true,
+      "original_title": "Study to Evaluate the Efficacy and Safety of Venglustat in Adult and Pediatric Patients With Gaucher Disease Type 3",
+      "drugs": [
+        "venglustat",
+        "imiglucerase"
+      ],
+      "lane": "discovery",
+      "topic": "",
+      "headline": "Study to Evaluate the Efficacy and Safety of Venglustat in Adult and Pediatric Patients"
+    }
+  ],
+  "molecule": {
+    "name": "venglustat",
+    "smiles": "CC(C)(C1=CSC(=N1)C2=CC=C(C=C2)F)NC(=O)O[C@@H]3CN4CCC3CC4",
+    "source": "PubChem",
+    "url": "https://pubchem.ncbi.nlm.nih.gov/compound/60199242",
+    "Formula": "C20H24FN3O2S",
+    "Molecular weight": 389.5,
+    "logP": 4.0,
+    "H bond donors": 1,
+    "H bond acceptors": 5,
+    "TPSA": 54.5,
+    "Rotatable bonds": 4,
+    "Rings": 5,
+    "Rule of five violations": 0,
+    "reason": {
+      "kind": "discovery",
+      "text": "From today's Discovery card",
+      "url": "https://clinicaltrials.gov/study/NCT05222906?tab=results"
+    },
+    "atc": [],
+    "atc_status": "none",
+    "atc_source": null,
+    "used_for": {
+      "text": "To treat the neurological symptoms of Type 3 Gaucher disease",
+      "source": "FDA Novel Drug Approvals",
+      "url": "https://www.fda.gov/drugs/novel-drug-approvals-fda/novel-drug-approvals-2026"
+    },
+    "mechanisms": [
+      {
+        "text": "Ceramide glucosyltransferase inhibitor",
+        "source": "ChEMBL",
+        "url": "https://www.ebi.ac.uk/chembl/explore/compound/CHEMBL4297611"
+      }
+    ]
+  },
+  "pair": {
+    "a": "bosentan",
+    "b": "teriflunomide",
+    "sentences": [
+      "teriflunomide is an inhibitor of OATP1B1 and bosentan is a substrate of OATP1B1, so bosentan exposure can be higher."
+    ],
+    "fm": null,
+    "i_over_ki": null,
+    "induction_fold": null,
+    "illustrative_auc_ratio": null,
+    "category": null
+  }
+}
