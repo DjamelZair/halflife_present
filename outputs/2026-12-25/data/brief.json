@@ -1,0 +1,166 @@
+{
+  "date": "2026-12-25",
+  "mode": "mistral",
+  "demo": false,
+  "status": {
+    "demo": false,
+    "counts": {
+      "clinic/PubMed": 55,
+      "clinic/bioRxiv": 5,
+      "clinic/medRxiv": 1,
+      "clinic/ClinicalTrials.gov": 20,
+      "clinic/Lareb": 4,
+      "discovery/EMA": 8,
+      "discovery/FDA": 5,
+      "discovery/PubMed": 18,
+      "discovery/ClinicalTrials.gov": 50
+    },
+    "errors": {},
+    "sources": {
+      "PubMed": 55,
+      "Preprints": 6,
+      "ClinicalTrials.gov": 20,
+      "Lareb": 4,
+      "EMA": 8,
+      "FDA": 5,
+      "PubMed discovery": 19,
+      "Phase 3 results": 50,
+      "EUDA": 0
+    },
+    "zero_streaks": {
+      "ClinicalTrials.gov": 0,
+      "EMA": 0,
+      "EUDA": 50,
+      "FDA": 0,
+      "Lareb": 0,
+      "Phase 3 results": 0,
+      "Preprints": 0,
+      "PubMed": 0,
+      "PubMed discovery": 0
+    }
+  },
+  "cards": [
+    {
+      "title": "Clinical pharmacokinetics of atorvastatin: a systematic review.",
+      "what": "Atorvastatin is afirst-line antihyperlipidemic agent, indicated for the lowering of cholesterollevels and prevention of cardiovascular disease, clogged arteries and stroke.This systematic review aims to evaluate all the pharmacokinetic (PK) parameters of atorvastatin in healthy and cardiovascular disease patients.A literature search was conducted using online databases to retrieve articles associated with PK of atorvastatin. Among the retrieved literature, 71 studies met the predefined eligibility criteria and were included in the review.The PK evaluation depicted a dose-dependent increase in maximum plasma concentration (Cmax) and area under the curve (AUC0-∞).",
+      "why": "Dose-dependent increase in maximum plasma concentration (Cmax) and area under the curve (AUC0-∞) found, with higher exposure in SLE patients and those co-administered with itraconazole.",
+      "pkpd_hook": "Age, disease state, genetic polymorphism, and drug interactions affect atorvastatin's Cmax, AUC0-∞, and oral clearance (CL/F).",
+      "source": "PubMed, Drug metabolism reviews",
+      "url": "https://doi.org/10.1080/03602532.2026.2782500",
+      "peer_reviewed": true,
+      "original_title": "Clinical pharmacokinetics of atorvastatin: a systematic review.",
+      "drugs": [
+        "atorvastatin",
+        "itraconazole"
+      ],
+      "lane": "clinic",
+      "topic": "PK",
+      "headline": "Pharmacokinetics of atorvastatin: systematic review"
+    },
+    {
+      "title": "The pharmacokinetic considerations for tyrosine kinase inhibitors in renal cell carcinoma: an update of the literature.",
+      "what": "Vascular endothelial growth factor receptor tyrosine kinase inhibitors (VEGFR-TKIs) remain central to the management of advanced renal cell carcinoma (RCC), both as monotherapy and in combination regimens. Despite fixed oral dosing, systemic exposure varies substantially among patients, with potential consequences for efficacy, toxicity, and treatment persistence.",
+      "why": "Systemic exposure of VEGFR-TKIs varies among patients, potentially affecting efficacy, toxicity, and treatment persistence.",
+      "pkpd_hook": "Selective therapeutic drug monitoring may help clarify underexposure or unexpected toxicity.",
+      "source": "PubMed, Expert opinion on drug metabolism & toxicology",
+      "url": "https://doi.org/10.1080/17425255.2026.2785025",
+      "peer_reviewed": true,
+      "original_title": "The pharmacokinetic considerations for tyrosine kinase inhibitors in renal cell carcinoma: an update of the literature.",
+      "drugs": [],
+      "lane": "clinic",
+      "topic": "PK",
+      "headline": "Pharmacokinetic considerations for VEGFR-TKIs in renal cell carcinoma: an update"
+    },
+    {
+      "title": "A Phase 3 Study of Obexelimab in Patients With IgG4-Related Disease",
+      "what": "This study aims to examine the efficacy and safety of obexelimab for the prevention of flare of IgG4-related disease (IgG4-RD)",
+      "why": "This study investigates the efficacy and safety of obexelimab in preventing flare-ups of IgG4-related disease.",
+      "pkpd_hook": "The trial does not provide information on pharmacokinetics or pharmacodynamics.",
+      "source": "ClinicalTrials.gov, Phase 3 results",
+      "url": "https://clinicaltrials.gov/study/NCT05662241?tab=results",
+      "peer_reviewed": true,
+      "original_title": "A Phase 3 Study of Obexelimab in Patients With IgG4-Related Disease",
+      "drugs": [
+        "obexelimab"
+      ],
+      "lane": "discovery",
+      "topic": "",
+      "headline": "Phase 3 trial evaluates Obexelimab for IgG4-Related Disease prevention"
+    }
+  ],
+  "molecule": {
+    "name": "itraconazole",
+    "smiles": "CCC(C)N1C(=O)N(C=N1)C2=CC=C(C=C2)N3CCN(CC3)C4=CC=C(C=C4)OC[C@H]5CO[C@](O5)(CN6C=NC=N6)C7=C(C=C(C=C7)Cl)Cl",
+    "source": "PubChem",
+    "url": "https://pubchem.ncbi.nlm.nih.gov/compound/55283",
+    "Formula": "C35H38Cl2N8O4",
+    "Molecular weight": 705.6,
+    "logP": 5.58,
+    "H bond donors": 0,
+    "H bond acceptors": 9,
+    "TPSA": 104.7,
+    "Rotatable bonds": 11,
+    "Rings": 7,
+    "Rule of five violations": 2,
+    "reason": {
+      "kind": "interaction",
+      "text": "In today's interaction: atorvastatin and itraconazole",
+      "url": "#lab?a=atorvastatin&b=itraconazole"
+    },
+    "atc": [
+      {
+        "code": "J02AC02",
+        "levels": [
+          {
+            "level": 1,
+            "code": "J",
+            "name": "Antiinfectives for systemic use"
+          },
+          {
+            "level": 2,
+            "code": "J02",
+            "name": "Antimycotics for systemic use"
+          },
+          {
+            "level": 3,
+            "code": "J02A",
+            "name": "Antimycotics for systemic use"
+          },
+          {
+            "level": 4,
+            "code": "J02AC",
+            "name": "Triazole and tetrazole derivatives"
+          }
+        ],
+        "substance": "itraconazole"
+      }
+    ],
+    "atc_status": "assigned",
+    "atc_source": "ChEMBL",
+    "used_for": {
+      "text": "Itraconazole capsules are indicated for the treatment of the following fungal infections in immunocompromised and non-immunocompromised patients: Blastomycosis, pulmonary and extrapulmonary Histoplasmosis, including chronic cavitary pulmonary disease and disseminated, non-meningeal histoplasmosis, and Aspergillosis, pulmonary and extrapulmonary, in patients who are intolerant of or who are refractory to amphotericin B therapy. Specimens for fungal cultures and other relevant laboratory studies (wet mount, histopathology, serology) should be obtained before therapy to isolate and identify causative organisms. Therapy may be instituted before the results of the cultures and other laboratory studies are known; however, once these results become available, antiinfective therapy should be adjusted accordingly.",
+      "source": "FDA label",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2ab38a8a-3708-4b97-9f7f-8e554a15348d"
+    },
+    "mechanisms": [
+      {
+        "text": "Cytochrome P450 51 inhibitor",
+        "source": "ChEMBL",
+        "url": "https://www.ebi.ac.uk/chembl/explore/compound/CHEMBL64391"
+      }
+    ]
+  },
+  "pair": {
+    "a": "atorvastatin",
+    "b": "itraconazole",
+    "kind": "clearance",
+    "sentences": [
+      "itraconazole is a strong inhibitor of CYP3A and atorvastatin is a moderate sensitive substrate of CYP3A, so atorvastatin exposure can be higher."
+    ],
+    "fm": 0.7,
+    "i_over_ki": 50.0,
+    "induction_fold": 1.0,
+    "illustrative_auc_ratio": 3.19,
+    "category": "moderate increase"
+  }
+}
