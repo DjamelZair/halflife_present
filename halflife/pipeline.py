@@ -10,6 +10,8 @@ import pandas as pd
 
 from halflife import config, history, schedule, source_log, topics
 from halflife.interactions import cyp, figures as ifig, model
+# pd_side because pandas already owns the name pd in this module
+from halflife.interactions import pd as pd_side
 from halflife.molecules import drug_info, figures as mfig, properties, pubchem, structure, web_search
 from halflife.notify import ntfy
 from halflife.report import overview, poster
@@ -30,15 +32,36 @@ DISCOVERY_WINS = 2  # a Discovery drug with this many is the molecule, whatever 
 FDA_TABLE_TRIES = 5
 
 
-def pick_pair(cards, day: date) -> tuple[str, str]:
-    """A pair from the news when there is one, otherwise the pair of the day from the FDA table."""
+def pick_pair(cards, day: date) -> tuple[str, str, str]:
+    """The pair of the day and which kind it is, "clearance" or "body".
+
+    A pair out of today's news still wins, because a pair he has just read about is worth more than
+    any pair we pick ourselves, and it is a clearance pair by construction: cyp.interacts is what
+    found it.
+
+    Otherwise the two kinds alternate by day. This is not variety for its own sake. The body side has
+    existed since 20 December and the one route that arrives by itself every morning could never
+    reach it: the pair of the day came from cyp.all_pairs, which is built out of the FDA table, and
+    106 of the 147 drugs with a body finding have no FDA row at all. So every morning led to a
+    clearance pair, and a whole half of the app was only ever reachable by going looking for it. Odd
+    ordinals draw from the body pairs, even ones from the kinetic pairs, so neither kind can go a day
+    without a morning.
+
+    A body pair falls back to a clearance one rather than skipping a day, because the body tables are
+    hand written and small and could in principle be empty, and a morning with no interaction at all
+    would look like a broken brief."""
     for c in cards:
         drugs = c.drugs
         for i in range(len(drugs)):
             for j in range(i + 1, len(drugs)):
                 if cyp.interacts(drugs[i], drugs[j]):
-                    return drugs[i], drugs[j]
-    return cyp.daily_pair(day)
+                    return drugs[i], drugs[j], "clearance"
+    if day.toordinal() % 2:
+        body = pd_side.daily_pair(day)
+        if body:
+            return body[0], body[1], "body"
+    a, b = cyp.daily_pair(day)
+    return a, b, "clearance"
 
 
 def lead_with_interaction(cards, molecule_name: str | None) -> list:
@@ -217,7 +240,7 @@ def run(demo: bool = False, push: bool = True, day: date | None = None) -> dict:
 
     # 2. molecule of the day
     figures, molecule = {}, None
-    a, b = pick_pair(cards, day)
+    a, b, pair_kind = pick_pair(cards, day)
     comp, why_kind, info = pick_molecule(cards, (a, b), demo)
     if comp:
         figures["molecule"] = figs_dir / "molecule.png"
@@ -238,7 +261,13 @@ def run(demo: bool = False, push: bool = True, day: date | None = None) -> dict:
     transporter_findings = cyp.check_transporters(a, b)
     figures["network"] = figs_dir / "interaction_network.png"
     ifig.network_figure(a, b, figures["network"])
-    pair = {"a": a, "b": b, "sentences": [f.sentence() for f in [*findings, *transporter_findings]],
+    # on a body morning the sentences come from the effect groups, because the kinetic tables have
+    # nothing to say about most of these pairs and an interaction box with no sentence in it is the
+    # same silence the body side was built to break
+    body_findings = pd_side.findings(a, b) if pair_kind == "body" else []
+    sentences = [f.sentence() for f in [*findings, *transporter_findings]]
+    sentences += [f"Both {f['says']}." for f in body_findings]
+    pair = {"a": a, "b": b, "kind": pair_kind, "sentences": sentences,
             "fm": None, "i_over_ki": None, "induction_fold": None, "illustrative_auc_ratio": None, "category": None}
     # the static model is about enzymes. a pair linked only by a transporter gets no number, a made up one is worse
     if findings:

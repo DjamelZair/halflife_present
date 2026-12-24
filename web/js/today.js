@@ -97,23 +97,41 @@ function renderCards(brief) {
 
 function renderPair(pair, cyp) {
   if (!pair) return;
+  const body = pair.kind === "body";
   byId("interaction").hidden = false;
   byId("pair-name").textContent = `${capitalise(pair.a)} and ${pair.b}`;
 
-  // the enzyme or transporter in the first sentence, the roles come from the FDA table only
-  const enzyme = pair.sentences?.[0]?.match(/ of ([\w-]+)[, ]/)?.[1];
-  const chips = [pair.a, pair.b].flatMap((drug) => {
+  /* The box says which kind of interaction this is, because from today it can be either.
+     The two are different claims and the app has said so everywhere else since the body side
+     existed. Here it was the one place that did not, because here it could only ever be one of
+     them. A body morning that looks like a clearance morning teaches the opposite of the
+     distinction the rest of the app is built on. */
+  byId("pair-kind").textContent = body ? "Interaction of the day, what they do to the body"
+    : "Interaction of the day, how they are cleared";
+  byId("pair-says").textContent = body ? (pair.sentences?.[0] ?? "") : "";
+  byId("pair-says").hidden = !body || !pair.sentences?.length;
+
+  // the enzyme or transporter in the first sentence, the roles come from the FDA table only. on a
+  // body morning there is no enzyme to find and the sentence is about an organ, so no chips rather
+  // than chips scraped out of a sentence that is not about a role
+  const enzyme = body ? null : pair.sentences?.[0]?.match(/ of ([\w-]+)[, ]/)?.[1];
+  const chips = enzyme ? [pair.a, pair.b].flatMap((drug) => {
     const role = rolesOf(cyp, drug).find((r) => r.enzyme === enzyme);
     return role ? [chip(`${capitalise(role.role)} of ${role.enzyme}`, drug)] : [];
-  });
+  }) : [];
   byId("pair-chips").replaceChildren(...chips);
   byId("pair-chips").hidden = !chips.length;
 
-  if (cyp) {
-    const link = document.createElement("a");
+  const link = document.createElement("a");
+  link.target = "_blank";
+  link.rel = "noopener";
+  if (body) {
+    // our own table, not FDA's. naming the wrong source is worse than naming none
+    link.href = "https://github.com/DjamelZair/halflife_present/blob/main/docs/PD_TARGETS.md";
+    link.textContent = "Our target to effect table, with its sources";
+    byId("pair-source").replaceChildren(link);
+  } else if (cyp) {
     link.href = cyp.url;
-    link.target = "_blank";
-    link.rel = "noopener";
     link.textContent = "FDA table of enzyme and transporter interactions";
     byId("pair-source").replaceChildren(link);
   }

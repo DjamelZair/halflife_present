@@ -971,3 +971,12 @@ h2 {
 /* the Lab's way back to the molecule of the day. quiet: it is an exit, not the point of the screen */
 .lab-back { margin: 0 0 var(--space-lg); font-size: var(--text-xs); }
 .lab-back a { min-height: var(--touch); display: inline-flex; align-items: center; }
+
+/* the body morning's sentence, in the interaction box. the clearance morning has role chips there
+   instead, because a role is a fact about a table and an effect is a sentence about an organ */
+.pair-says {
+  margin: var(--space-sm) 0 0;
+  color: var(--interaction-secondary);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}

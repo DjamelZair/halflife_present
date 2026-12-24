@@ -26,6 +26,9 @@ QT_GROUP and qt_evidence below.
 
 from __future__ import annotations
 
+import hashlib
+from datetime import date
+
 import pandas as pd
 
 from halflife import config
@@ -199,3 +202,33 @@ def findings(a: str, b: str) -> list[dict]:
         out.append({"effect": effect, "says": words[effect].says, "organ": words[effect].organ,
                     "a": first[effect], "b": second[effect]})
     return out
+
+
+def all_pairs() -> list[tuple[str, str]]:
+    """Every pair of drugs that share an effect group.
+
+    The body side's answer to cyp.all_pairs, and it has to be its own function rather than a filter
+    over that one: most of these drugs have no FDA row at all, so they are not in the kinetic list to
+    be filtered. That is the whole reason the interaction of the day could never land on one.
+
+    Shuffled by a hash the same way, so neighbouring days get different drugs and different organs,
+    and hashlib rather than hash() because that one changes every time python starts."""
+    rows = canonical(load_targets(), load_aliases())
+    effects, gate = load_effects(), set(load_qt()["drug"])
+    groups: dict[str, set[str]] = {}
+    for drug in sorted(set(rows["drug"]) | gate):
+        for effect in groups_for(drug, rows, effects, gate):
+            groups.setdefault(effect, set()).add(drug)
+    pairs: set[tuple[str, str]] = set()
+    for members in groups.values():
+        ordered = sorted(members)
+        for i, a in enumerate(ordered):
+            for b in ordered[i + 1:]:
+                pairs.add((a, b))
+    return sorted(pairs, key=lambda ab: hashlib.sha256("|".join(ab).encode()).hexdigest())
+
+
+def daily_pair(day: date) -> tuple[str, str] | None:
+    """Same pair all day, a different one tomorrow, every pair once before any repeats."""
+    pairs = all_pairs()
+    return pairs[day.toordinal() % len(pairs)] if pairs else None

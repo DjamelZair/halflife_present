@@ -70,8 +70,22 @@ def test_news_pair_wins_over_the_daily_pair():
     from halflife.summarise.brief import Card
     card = Card("t", "", "", "", "PubMed", "https://example.org", True, "t",
                 drugs=["clarithromycin", "midazolam"])
-    assert set(pick_pair([card], date(2026, 12, 25))) == {"clarithromycin", "midazolam"}
-    assert pick_pair([], date(2026, 12, 25)) == cyp.daily_pair(date(2026, 12, 25))
+    a, b, kind = pick_pair([card], date(2026, 12, 25))
+    assert {a, b} == {"clarithromycin", "midazolam"}
+    # a pair out of the news is a clearance pair by construction: cyp.interacts is what found it
+    assert kind == "clearance"
+    # and with no news pair the two kinds alternate, so neither goes a day without a morning. this
+    # is the fix for the body side having no route that arrives by itself: the pair of the day came
+    # from the FDA table, and most drugs with a body finding have no row in it
+    from halflife.interactions import pd as pd_side
+    odd, even = date(2026, 12, 25), date(2026, 12, 26)
+    assert odd.toordinal() % 2 and not even.toordinal() % 2
+    a, b, kind = pick_pair([], odd)
+    assert kind == "body" and (a, b) == pd_side.daily_pair(odd)
+    a, b, kind = pick_pair([], even)
+    assert kind == "clearance" and (a, b) == cyp.daily_pair(even)
+    # the body pair really is one our kinetic list could never have offered
+    assert pd_side.findings(*pd_side.daily_pair(odd)), "a body morning with no body finding"
 
 
 def test_find_drugs_in_text():
@@ -1013,7 +1027,7 @@ def test_daily_pairs_now_include_transporters_but_no_combinations():
 def test_a_transporter_pair_gets_no_made_up_ratio(tmp_path, monkeypatch):
     from halflife import pipeline
     monkeypatch.setattr(config, "OUTPUT_ROOT", tmp_path)
-    monkeypatch.setattr(pipeline, "pick_pair", lambda cards, day: ("digoxin", "verapamil"))
+    monkeypatch.setattr(pipeline, "pick_pair", lambda cards, day: ("digoxin", "verapamil", "clearance"))
     pair = pipeline.run(demo=True, push=False)["pair"]
     assert "digoxin" in pair["sentences"][0] and "P-gp" in pair["sentences"][0]
     assert pair["illustrative_auc_ratio"] is None and pair["category"] is None
@@ -2982,6 +2996,28 @@ def test_the_browser_finds_the_pairs_that_act_on_the_same_part_of_the_heart(tmp_
     assert "ChEMBL" in finding["restsOn"] and "target table" in finding["restsOn"]
     # a pair with nothing in common in the body gets nothing, not a vague maybe
     assert out["verapamil,midazolam"]["count"] == 0
+
+
+def test_the_interaction_box_says_which_kind_of_interaction_it_is():
+    """From today the pair of the day can be either kind, so the box has to name which.
+
+    The two are different claims and the app says so everywhere else. Here it was the one place
+    that did not, because here it could only ever be one of them. A body morning that looks like a
+    clearance morning teaches the opposite of the distinction the rest of the app rests on.
+
+    And the source has to follow the kind. The FDA table says nothing about a body pair, so naming
+    it under one would be citing a source that does not hold the claim, which is worse than citing
+    none."""
+    today = (config.ROOT / "web/js/today.js").read_text(encoding="utf-8")
+    assert 'pair.kind === "body"' in today, "the box has to know which kind it is looking at"
+    assert "what they do to the body" in today and "how they are cleared" in today
+    # the FDA link is no longer unconditional
+    fda = today.index("FDA table of enzyme and transporter")
+    assert "} else if (cyp) {" in today[:fda], "the FDA table is still named on a body morning"
+    assert "PD_TARGETS.md" in today, "a body morning names our own target table instead"
+
+    markup = (config.ROOT / "web/index.html").read_text(encoding="utf-8")
+    assert 'id="pair-kind"' in markup and 'id="pair-says"' in markup
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="needs node")
