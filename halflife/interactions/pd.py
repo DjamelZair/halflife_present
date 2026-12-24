@@ -85,6 +85,72 @@ def load_conduction() -> pd.DataFrame:
     return pd.read_csv(config.CONDUCTION_LABEL_TABLE, keep_default_na=False)
 
 
+def load_tissue() -> pd.DataFrame:
+    """Drugs a row's own evidence would never have covered, with the source saying so.
+
+    The hand curated part of the tissue gate, and it is small on purpose. See TISSUE_GATE below for
+    what question a row in here has to answer."""
+    if not config.TISSUE_ACCESS_TABLE.exists():
+        return pd.DataFrame(columns=["drug", "gate", "verdict", "claim", "source", "source_url"])
+    return pd.read_csv(config.TISSUE_ACCESS_TABLE, keep_default_na=False)
+
+
+def load_atc() -> dict[str, list[str]]:
+    """Every ATC code we hold, by drug. WHO's own classification, used as a gate and never as words."""
+    if not config.ATC_TABLE.exists():
+        return {}
+    table = pd.read_csv(config.ATC_TABLE, keep_default_na=False)
+    return table.groupby("drug")["atc"].apply(list).to_dict()
+
+
+# The third gate, and the one that took longest to see.
+#
+# TISSUE_GATE. Direction says which way a drug pushes. Tissue says where. A drug can be on the right
+# target, pushing the right way, and not act on the tissue the row is about, because the same target
+# sits in more than one place and the drug is selective for the other one, or because the drug never
+# reaches the compartment at all.
+#
+# The test is not a curator's judgement, it is a question anybody can check:
+#
+#     would this drug have shown up in the study the row's claim rests on?
+#
+# The evidence a row rests on defines that row's own boundary. If the answer is no, the drug does not
+# belong in the group the claim creates. Two worked examples, which are the two shapes it comes in:
+#
+#  * The L-type calcium row rests on a paper about calcium current in the sinus and AV node.
+#    Amlodipine is a dihydropyridine, selective for vascular smooth muscle, and would not have been in
+#    it. WHO already made this exact distinction, so we do not have to: C08D is the calcium blockers
+#    with direct cardiac effects (verapamil C08DA, diltiazem C08DB) and C08C the ones with mainly
+#    vascular effects (amlodipine C08CA). The gate is the code, not our opinion, and it catches
+#    cinnarizine too, which is not a cardiovascular drug at all.
+#  * All four brain rows rest on PET occupancy measured in a living human brain. Domperidone is the
+#    drug that measurement would fail, which is the whole reason it is usable as a prokinetic. There
+#    is no machine readable register of what crosses the blood brain barrier, and ATC cannot do it
+#    (domperidone A03FA03 and metoclopramide A03FA01 are the same ATC group and opposite answers), so
+#    this half is a sourced exclusion in data/tissue_access.csv. Weaker, and the group says so.
+#
+# Conservative where the data is: no ATC code means no claim, not a free pass, because being let in
+# by default is how amlodipine got here. Not conservative on the brain rows, because the default
+# there would empty them, and that is stated rather than hidden.
+TISSUE_GATE = "tissue"
+
+
+def tissue_verdict(drug: str, gate: str, atc: dict[str, list[str]], tissue: pd.DataFrame) -> str:
+    """Empty when the drug passes this row's gate, otherwise which silence it has earned."""
+    if not gate:
+        return ""
+    if gate.startswith("atc:"):
+        want = gate.split(":", 1)[1]
+        codes = atc.get(drug) or atc.get(to_inn(drug).lower()) or []
+        if not codes:
+            return "tissue-unknown"
+        return "" if any(c.startswith(want) for c in codes) else "tissue-elsewhere"
+    hit = tissue[(tissue["drug"] == drug) & (tissue["gate"] == gate)]
+    if not len(hit):
+        return ""
+    return f"tissue-{hit.iloc[0]['verdict']}"
+
+
 def canonical(targets: pd.DataFrame, aliases: pd.DataFrame) -> pd.DataFrame:
     """Adds our canonical target name. A target nobody has mapped keeps an empty one and makes no finding."""
     key = {(r.source_name, str(r.source_target_id)): r.target for r in aliases.itertuples()}
@@ -168,7 +234,8 @@ def contradictions(rows: pd.DataFrame, effects: pd.DataFrame) -> dict[tuple[str,
 
 
 def groups_for(drug: str, rows: pd.DataFrame, effects: pd.DataFrame, qt: set[str],
-               conduction: set[str] = frozenset()) -> dict[str, list[dict]]:
+               conduction: set[str] = frozenset(), atc: dict[str, list[str]] | None = None,
+               tissue: pd.DataFrame | None = None) -> dict[str, list[dict]]:
     """The effect groups this drug belongs to, and which of its targets put it there.
 
     Every group but one works the same way: the drug acts on a target in a direction our table claims an
@@ -178,6 +245,12 @@ def groups_for(drug: str, rows: pd.DataFrame, effects: pd.DataFrame, qt: set[str
     carries the claim on its own, which is why verapamil is not a QT drug here, and a drug whose label caps
     the dose precisely because of QT is not thrown out just because nobody annotated a channel for it."""
     joins = joining_actions(effects)
+    gates = {r.target: getattr(r, "gate", "") for r in effects.itertuples()}
+    # loaded rather than defaulted to empty. an empty ATC table makes every gated row read as
+    # "no code, so no claim", which is the conservative answer for one drug and a silent wipe of the
+    # whole group when it is the default. findings() hit exactly that and lost verapamil and diltiazem
+    atc = load_atc() if atc is None else atc
+    tissue = load_tissue() if tissue is None else tissue
     mine = acts_on(drug, rows)
     part = lambda row: {"target": row.target, "name": row.target_name, "action": row.action,
                         "source": row.source_name, "url": row.url}
@@ -186,6 +259,8 @@ def groups_for(drug: str, rows: pd.DataFrame, effects: pd.DataFrame, qt: set[str
         effect = joins.get((row.target, row.action))
         if not effect or effect == QT_GROUP:
             continue  # a QT target alone never puts a drug in the group, only the label does
+        if tissue_verdict(drug, gates.get(row.target, ""), atc, tissue):
+            continue  # right target, right direction, wrong tissue. why travels with the row in table_json
         found.setdefault(effect, []).append(part(row))
     if to_inn(drug).lower() in qt:
         # the supporting hERG annotation, when there is one, and only where it points the same way as
@@ -216,12 +291,13 @@ def table_json() -> dict:
     # and ChEMBL knows it only as a serotonin transporter inhibitor
     joins = joining_actions(effects)
     covered = set(effects["target"])
+    atc, tissue = load_atc(), load_tissue()
+    gates = {r.target: getattr(r, "gate", "") for r in effects.itertuples()}
     drugs, unclaimed = {}, {}
     for drug in sorted(set(rows["drug"]) | gate | slows):
-        groups = groups_for(drug, rows, effects, gate, slows)
+        groups = groups_for(drug, rows, effects, gate, slows, atc, tissue)
         if groups:
             drugs[drug] = groups
-            continue
         # it acts on a target we do have a row for, but no claim comes out of it. two ways that happens.
         # the direction is wrong: cabergoline is a D2 agonist and the D2 group holds blockade, so it has to
         # stay in the Lab and say so, because taking a false claim away must never take the drug away with
@@ -239,10 +315,32 @@ def table_json() -> dict:
                 return "direction"
             if effect == QT_GROUP and to_inn(drug).lower() not in gate:
                 return "clinical"
-            return ""
+            return tissue_verdict(drug, gates.get(row.target, ""), atc, tissue)
+        # computed for every drug now, not only for drugs that joined nothing at all. That one word,
+        # "continue", was the per pair version of these silences: a drug that joined one group and was
+        # refused another had no way to say why it was refused, because the loop had already moved on.
+        # Three things wanted the per drug version and it is one change: this gate, where dronedarone
+        # keeps its HCN claim and loses its calcium one and has to say so; a group page, which is the
+        # question "who is not in this group and why" asked of everybody; and a third drug on the Lab,
+        # where the common case is that two of the three share a group and the third does not.
+        # each reason carries the effect it was refused from, because "not in this group" is the thing
+        # being explained and a reason with no group attached cannot be shown next to one
+        # the ATC half carries the code with it, because "WHO files it somewhere else" is a claim the
+        # reader should be able to check in one glance, and the code is the whole reason
+        def codes_for(row) -> dict:
+            gate = gates.get(row.target, "")
+            if not gate.startswith("atc:"):
+                return {}
+            return {"wanted": gate.split(":", 1)[1],
+                    "codes": [c for c in (atc.get(drug) or []) ]}
         why = [{"target": r.target, "name": r.target_name, "action": r.action, "url": r.url,
-                "why": pointless(r)}
+                "effect": joins.get((r.target, r.action)) or "", "why": pointless(r), **codes_for(r)}
                for r in acts_on(drug, rows).itertuples() if r.target in covered and pointless(r)]
+        # a refused row for a group the drug is in anyway is not a silence, it is a route that did not
+        # happen to be the one. Dronedarone is in slows-conduction through the funny current and is
+        # refused the calcium route, and printing "not in this group" beside its own finding would be
+        # both confusing and untrue. The claim is what the drug is in, not how many ways it got there
+        why = [w for w in why if w["effect"] not in groups]
         if why:
             unclaimed[drug] = why
     return {
@@ -273,6 +371,11 @@ def table_json() -> dict:
         "conduction": {r.drug: {"quote": r.quote, "label": r.label, "url": r.url}
                        for r in slowing.itertuples()},
         "conductionEffect": CONDUCTION_GROUP,
+        # the sourced half of the tissue gate, so a screen can quote why a drug was left out rather
+        # than asserting it. the ATC half needs no table here: the reason is WHO's own code
+        "tissue": {r.drug: {"gate": r.gate, "verdict": r.verdict, "claim": r.claim,
+                            "source": r.source, "url": r.source_url}
+                   for r in tissue.itertuples()},
     }
 
 
@@ -283,8 +386,9 @@ def findings(a: str, b: str) -> list[dict]:
     rows = canonical(load_targets(), load_aliases())
     effects = load_effects()
     qt, slows = set(load_qt()["drug"]), set(load_conduction()["drug"])
-    first = groups_for(a, rows, effects, qt, slows)
-    second = groups_for(b, rows, effects, qt, slows)
+    atc, tissue = load_atc(), load_tissue()
+    first = groups_for(a, rows, effects, qt, slows, atc, tissue)
+    second = groups_for(b, rows, effects, qt, slows, atc, tissue)
     words = {r.effect: r for r in effects.drop_duplicates("effect").itertuples()}
     out = []
     for effect in sorted(set(first) & set(second)):

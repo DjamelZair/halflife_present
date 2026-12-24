@@ -161,6 +161,59 @@ The person building it (the repo owner) wants the **easiest version** first.
   keep apart. **Known exclusion: quinidine.** It genuinely is a conduction drug, and its label conditions
   the claim on sick sinus syndrome, so it is a statement about a subpopulation where the other three are
   statements about the drug. One conditional claim in a set of unconditional ones is how a rule rots.
+* **The third gate is tissue, and the rule is the evidence's own boundary** (decided 24 December 2026,
+  `pd.tissue_verdict`, `gate` column in `data/target_effects.csv`, `data/tissue_access.csv`). Direction
+  says which way a drug pushes. **Tissue says where.** A drug can be on the right target, pushing the
+  right way, and not act on the tissue the row is about, because the same target sits in more than one
+  place or because the drug never reaches the compartment. The test is not a curator's judgement, it is
+  a question anyone can check and I can be held to: **would this drug have shown up in the study the
+  row's claim rests on?** The evidence a row rests on defines that row's own boundary, and a drug that
+  would not have appeared in it does not belong in the group the claim creates. It generalises to rows
+  not yet written, which a hand kept exclusion list does not.
+  It was found by the conduction route check, and it was live: the site told a pharmacist that
+  **amlodipine and bisoprolol both slow conduction in the sinus and AV node**, which is false and is a
+  combination people are given every day. 423 pair findings were wrong, 13% of the body side.
+  Two shapes, and they need different evidence, which is a real asymmetry rather than an untidy one:
+  * **ATC, for the calcium row.** It rests on a paper about current in the sinus and AV node, and WHO
+    has already drawn the line: **C08D** is the calcium blockers with direct cardiac effects (verapamil
+    C08DA, diltiazem C08DB), **C08C** the ones with mainly vascular effects (amlodipine C08CA). The gate
+    is the code, never our opinion, and it catches cinnarizine for free, which is N07CA and not a
+    cardiovascular drug at all. **Conservative: no code, no claim**, because being let in by default is
+    how amlodipine got here.
+  * **A sourced exclusion, for the four brain rows.** They rest on PET occupancy in a living human
+    brain, and domperidone is the drug that measurement would fail, which is the whole reason it works
+    as a prokinetic. No machine readable register of what crosses the barrier exists, and **ATC cannot
+    do it**: domperidone A03FA03 and metoclopramide A03FA01 are the same ATC group and opposite answers.
+    So it is `data/tissue_access.csv`, one row per drug with its own paper, default in, and the group
+    says in words that it is bounded by what has been checked. Weaker, and said to be weaker.
+  `verdict` is `absent` or `opposite`, and they are different silences on purpose: "does not act on
+  that tissue" understates **debrisoquine**, an adrenergic neurone blocker whose net effect in a person
+  is the reverse of what the group claims, and a pharmacist reading the tissue sentence about it would
+  think we had missed the point.
+  `test_a_drug_only_joins_a_group_whose_evidence_would_have_covered_it`,
+  `test_no_gated_row_lets_a_drug_in_because_we_failed_to_look`.
+* **The silences are per drug, not per pair** (24 December 2026). They used to be computed only for a
+  drug that joined nothing at all, because the loop in `table_json` hit `continue` the moment a drug
+  had one group. Dronedarone is the case that shows why that was wrong: it is in `slows-conduction`
+  through the funny current and is refused the calcium route, and under the old shape it had no way to
+  say so. Three things wanted the same change and it was done once: the tissue gate, a group page,
+  which is "who is not in this group and why" asked of everybody, and a third drug on the Lab, where
+  the common case is that two of three share a group and the third does not. Each reason carries the
+  `effect` it was refused from, and a refusal for a group the drug is in anyway is dropped, because
+  that is a route that did not happen rather than a silence.
+* **`data/atc_reference.csv` covers the FDA tables plus the whole pharmacodynamic universe** (widened 24
+  December 2026). It walked `cyp.all_drugs()` only, so the Lab's picker outgrew it without anything
+  noticing: 136 of 354 drugs had no code, and **every** L-type calcium drug with one was in the FDA
+  table while every one without was not. That was invisible until a rule depended on the code, and then
+  it nearly shipped as a correct answer for the wrong reason: amlodipine would have been kept out by
+  the hole rather than by WHO, which breaks silently the day the hole is filled. Run
+  `scripts/update_atc.py --gaps-only` after an FDA rebuild **and after the PD universe widens**.
+* **A measurement that cannot tell absence from not-looking will mislead, and mine did.**
+  `update_conduction_labels.py` recorded its matches and nothing else, so a drug whose label was asked
+  and said nothing looked exactly like a drug with no readable label. The route check read 100%
+  agreement off that and I reported it. With the denominator recorded the real figure is **10%**, and
+  the 90% is where the dihydropyridines were hiding. Whenever a check reports agreement, make it record
+  who was asked, or it is reporting on its own blind spot.
 * **Two curated sources contradicting each other stop the update** (`pd.contradictions`, 24 December
   2026), the way an unknown action already does. Dexamfetamine is why: ChEMBL files it a releasing agent
   on NET and DAT, GtoPdb an inhibitor of both, human and primary. Unioning takes the more generous answer

@@ -165,6 +165,39 @@ function nothingFound(pd, a, b) {
     const said = sideways
       .map((row) => `${title(row.drug)} acts on the ${row.target} as ${aOrAn(row.action)}.`)
       .join(" ");
+    /* The fifth and sixth silences, and the gate they belong to is about where rather than which way.
+       Every row in our table is a claim backed by one study, and that study is also the claim's own
+       boundary: a drug that would never have appeared in it does not belong in the group it creates.
+       The L-type calcium row rests on a paper about the sinus and AV node, so a dihydropyridine that
+       works on vessels is out, and WHO already drew that line for us with C08C and C08D. The four
+       brain rows rest on PET occupancy measured in a living brain, so domperidone is out, because
+       hardly any of it ever gets there.
+       Separately worded because "does not act on that tissue" understates debrisoquine, whose net
+       effect in a person is the reverse of what the group claims. A pharmacist reading the tissue
+       sentence about an adrenergic neurone blocker would think we had missed the point. */
+    const tissue = sideways.filter((row) => row.why?.startsWith("tissue-"));
+    if (tissue.length === sideways.length) {
+      const opposite = tissue.filter((row) => row.why === "tissue-opposite");
+      const elsewhere = tissue.filter((row) => row.why !== "tissue-opposite");
+      const parts = [];
+      for (const row of elsewhere) {
+        const note = pd.tissue?.[row.drug];
+        parts.push(`${title(row.drug)} does act on the ${row.target}, and in the direction our row `
+          + `claims, but not in the tissue the claim is about. `
+          + (note ? note.claim
+             : `WHO files it as ${row.codes?.join(" and ") || "another class"}, not ${row.wanted}, `
+               + "which is WHO's own class for the ones that act there, so our row's evidence would "
+               + "never have covered it."));
+      }
+      for (const row of opposite) {
+        const note = pd.tissue?.[row.drug];
+        parts.push(`${title(row.drug)} is filed as acting on the ${row.target} in the direction our row `
+          + `claims, but what it does in a person is the other way round. `
+          + (note ? note.claim : ""));
+      }
+      return parts.join(" ") + " So there is no finding, and that is the boundary of the study this "
+        + "claim rests on rather than a gap in the table.";
+    }
     if (sideways.every((row) => row.why === "clinical")) {
       const who = [...new Set(sideways.map((row) => title(row.drug)))];
       const label = who.length === 1 ? `${who[0]} carries no such warning on its own label`

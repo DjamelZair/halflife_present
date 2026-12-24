@@ -1,572 +1,692 @@
 {
-  "celecoxib": {
-    "checked": "2026-11-07",
-    "entries": [
-      {
-        "code": "L01XX33",
-        "levels": [
-          {
-            "level": 1,
-            "code": "L",
-            "name": "ANTINEOPLASTIC AND IMMUNOMODULATING AGENTS"
-          },
-          {
-            "level": 2,
-            "code": "L01",
-            "name": "ANTINEOPLASTIC AGENTS"
-          },
-          {
-            "level": 3,
-            "code": "L01X",
-            "name": "OTHER ANTINEOPLASTIC AGENTS"
-          },
-          {
-            "level": 4,
-            "code": "L01XX",
-            "name": "Other antineoplastic agents"
-          }
-        ],
-        "substance": "celecoxib",
-        "url": "https://atcddd.fhi.no/atc_ddd_index/?code=L01XX33"
-      },
-      {
-        "code": "M01AH01",
-        "levels": [
-          {
-            "level": 1,
-            "code": "M",
-            "name": "MUSCULO-SKELETAL SYSTEM"
-          },
-          {
-            "level": 2,
-            "code": "M01",
-            "name": "ANTIINFLAMMATORY AND ANTIRHEUMATIC PRODUCTS"
-          },
-          {
-            "level": 3,
-            "code": "M01A",
-            "name": "ANTIINFLAMMATORY AND ANTIRHEUMATIC PRODUCTS, NON-STEROIDS"
-          },
-          {
-            "level": 4,
-            "code": "M01AH",
-            "name": "Coxibs"
-          }
-        ],
-        "substance": "celecoxib",
-        "url": "https://atcddd.fhi.no/atc_ddd_index/?code=M01AH01"
-      }
-    ]
-  },
-  "miconazole": {
-    "checked": "2026-11-07",
-    "entries": [
-      {
-        "code": "A01AB09",
-        "levels": [
-          {
-            "level": 1,
-            "code": "A",
-            "name": "ALIMENTARY TRACT AND METABOLISM"
-          },
-          {
-            "level": 2,
-            "code": "A01",
-            "name": "STOMATOLOGICAL PREPARATIONS"
-          },
-          {
-            "level": 3,
-            "code": "A01A",
-            "name": "STOMATOLOGICAL PREPARATIONS"
-          },
-          {
-            "level": 4,
-            "code": "A01AB",
-            "name": "Antiinfectives and antiseptics for local oral treatment"
-          }
-        ],
-        "substance": "miconazole",
-        "url": "https://atcddd.fhi.no/atc_ddd_index/?code=A01AB09"
-      },
-      {
-        "code": "A07AC01",
-        "levels": [
-          {
-            "level": 1,
-            "code": "A",
-            "name": "ALIMENTARY TRACT AND METABOLISM"
-          },
-          {
-            "level": 2,
-            "code": "A07",
-            "name": "ANTIDIARRHEALS, INTESTINAL ANTIINFLAMMATORY/ANTIINFECTIVE AGENTS"
-          },
-          {
-            "level": 3,
-            "code": "A07A",
-            "name": "INTESTINAL ANTIINFECTIVES"
-          },
-          {
-            "level": 4,
-            "code": "A07AC",
-            "name": "Imidazole derivatives"
-          }
-        ],
-        "substance": "miconazole",
-        "url": "https://atcddd.fhi.no/atc_ddd_index/?code=A07AC01"
-      },
-      {
-        "code": "D01AC02",
-        "levels": [
-          {
-            "level": 1,
-            "code": "D",
-            "name": "DERMATOLOGICALS"
-          },
-          {
-            "level": 2,
-            "code": "D01",
-            "name": "ANTIFUNGALS FOR DERMATOLOGICAL USE"
-          },
-          {
-            "level": 3,
-            "code": "D01A",
-            "name": "ANTIFUNGALS FOR TOPICAL USE"
-          },
-          {
-            "level": 4,
-            "code": "D01AC",
-            "name": "Imidazole and triazole derivatives"
-          }
-        ],
-        "substance": "miconazole",
-        "url": "https://atcddd.fhi.no/atc_ddd_index/?code=D01AC02"
-      },
-      {
-        "code": "G01AF04",
-        "levels": [
-          {
-            "level": 1,
-            "code": "G",
-            "name": "GENITO URINARY SYSTEM AND SEX HORMONES"
-          },
-          {
-            "level": 2,
-            "code": "G01",
-            "name": "GYNECOLOGICAL ANTIINFECTIVES AND ANTISEPTICS"
-          },
-          {
-            "level": 3,
-            "code": "G01A",
-            "name": "ANTIINFECTIVES AND ANTISEPTICS, EXCL. COMBINATIONS WITH CORTICOSTEROIDS"
-          },
-          {
-            "level": 4,
-            "code": "G01AF",
-            "name": "Imidazole derivatives"
-          }
-        ],
-        "substance": "miconazole",
-        "url": "https://atcddd.fhi.no/atc_ddd_index/?code=G01AF04"
-      },
-      {
-        "code": "J02AB01",
-        "levels": [
-          {
-            "level": 1,
-            "code": "J",
-            "name": "ANTIINFECTIVES FOR SYSTEMIC USE"
-          },
-          {
-            "level": 2,
-            "code": "J02",
-            "name": "ANTIMYCOTICS FOR SYSTEMIC USE"
-          },
-          {
-            "level": 3,
-            "code": "J02A",
-            "name": "ANTIMYCOTICS FOR SYSTEMIC USE"
-          },
-          {
-            "level": 4,
-            "code": "J02AB",
-            "name": "Imidazole derivatives"
-          }
-        ],
-        "substance": "miconazole",
-        "url": "https://atcddd.fhi.no/atc_ddd_index/?code=J02AB01"
-      },
-      {
-        "code": "S02AA13",
-        "levels": [
-          {
-            "level": 1,
-            "code": "S",
-            "name": "SENSORY ORGANS"
-          },
-          {
-            "level": 2,
-            "code": "S02",
-            "name": "OTOLOGICALS"
-          },
-          {
-            "level": 3,
-            "code": "S02A",
-            "name": "ANTIINFECTIVES"
-          },
-          {
-            "level": 4,
-            "code": "S02AA",
-            "name": "Antiinfectives"
-          }
-        ],
-        "substance": "miconazole",
-        "url": "https://atcddd.fhi.no/atc_ddd_index/?code=S02AA13"
-      }
-    ]
-  },
-  "abiraterone acetate": {
-    "checked": "2026-11-10",
-    "entries": []
-  },
-  "bictegravir": {
-    "checked": "2026-11-10",
-    "entries": []
-  },
-  "finerenone": {
-    "checked": "2026-11-12",
-    "entries": [
-      {
-        "code": "C03DA05",
-        "levels": [
-          {
-            "level": 1,
-            "code": "C",
-            "name": "CARDIOVASCULAR SYSTEM"
-          },
-          {
-            "level": 2,
-            "code": "C03",
-            "name": "DIURETICS"
-          },
-          {
-            "level": 3,
-            "code": "C03D",
-            "name": "ALDOSTERONE ANTAGONISTS AND OTHER POTASSIUM-SPARING AGENTS"
-          },
-          {
-            "level": 4,
-            "code": "C03DA",
-            "name": "Aldosterone antagonists"
-          }
-        ],
-        "substance": "finerenone",
-        "url": "https://atcddd.fhi.no/atc_ddd_index/?code=C03DA05"
-      }
-    ]
-  },
-  "baxdrostat": {
-    "checked": "2026-11-13",
-    "entries": [
-      {
-        "code": "C02KN02",
-        "levels": [
-          {
-            "level": 1,
-            "code": "C",
-            "name": "CARDIOVASCULAR SYSTEM"
-          },
-          {
-            "level": 2,
-            "code": "C02",
-            "name": "ANTIHYPERTENSIVES"
-          },
-          {
-            "level": 3,
-            "code": "C02K",
-            "name": "OTHER ANTIHYPERTENSIVES"
-          },
-          {
-            "level": 4,
-            "code": "C02KN",
-            "name": "Other antihypertensives"
-          }
-        ],
-        "substance": "baxdrostat",
-        "url": "https://atcddd.fhi.no/atc_ddd_index/?code=C02KN02"
-      }
-    ]
-  },
-  "povorcitinib": {
-    "checked": "2026-11-17",
-    "entries": []
-  },
-  "conivaptan": {
-    "checked": "2026-11-26",
-    "entries": [
-      {
-        "code": "C03XA02",
-        "levels": [
-          {
-            "level": 1,
-            "code": "C",
-            "name": "CARDIOVASCULAR SYSTEM"
-          },
-          {
-            "level": 2,
-            "code": "C03",
-            "name": "DIURETICS"
-          },
-          {
-            "level": 3,
-            "code": "C03X",
-            "name": "OTHER DIURETICS"
-          },
-          {
-            "level": 4,
-            "code": "C03XA",
-            "name": "Vasopressin antagonists"
-          }
-        ],
-        "substance": "conivaptan",
-        "url": "https://atcddd.fhi.no/atc_ddd_index/?code=C03XA02"
-      }
-    ]
-  },
-  "isosulfan blue": {
-    "checked": "2026-11-28",
-    "entries": []
-  },
-  "bezuclastinib": {
-    "checked": "2026-12-01",
-    "entries": []
-  },
-  "eplerenone": {
-    "checked": "2026-12-03",
-    "entries": [
-      {
-        "code": "C03DA04",
-        "levels": [
-          {
-            "level": 1,
-            "code": "C",
-            "name": "CARDIOVASCULAR SYSTEM"
-          },
-          {
-            "level": 2,
-            "code": "C03",
-            "name": "DIURETICS"
-          },
-          {
-            "level": 3,
-            "code": "C03D",
-            "name": "ALDOSTERONE ANTAGONISTS AND OTHER POTASSIUM-SPARING AGENTS"
-          },
-          {
-            "level": 4,
-            "code": "C03DA",
-            "name": "Aldosterone antagonists"
-          }
-        ],
-        "substance": "eplerenone",
-        "url": "https://atcddd.fhi.no/atc_ddd_index/?code=C03DA04"
-      }
-    ]
-  },
-  "diphenhydramine hydrochloride": {
-    "checked": "2026-12-06",
-    "entries": []
-  },
-  "venglustat malate": {
-    "checked": "2026-12-09",
-    "entries": []
-  },
-  "norucholic acid": {
-    "checked": "2026-12-13",
-    "entries": [
-      {
-        "code": "A05AA06",
-        "levels": [
-          {
-            "level": 1,
-            "code": "A",
-            "name": "ALIMENTARY TRACT AND METABOLISM"
-          },
-          {
-            "level": 2,
-            "code": "A05",
-            "name": "BILE AND LIVER THERAPY"
-          },
-          {
-            "level": 3,
-            "code": "A05A",
-            "name": "BILE THERAPY"
-          },
-          {
-            "level": 4,
-            "code": "A05AA",
-            "name": "Bile acids and derivatives"
-          }
-        ],
-        "substance": "norucholic acid",
-        "url": "https://atcddd.fhi.no/atc_ddd_index/?code=A05AA06"
-      }
-    ]
-  },
-  "sonrotoclax": {
-    "checked": "2026-12-14",
-    "entries": []
-  },
-  "adefovir": {
-    "checked": "2026-12-19",
-    "entries": []
-  },
-  "curcumin": {
-    "checked": "2026-12-19",
-    "entries": []
-  },
-  "oseltamivir carboxylate": {
-    "checked": "2026-12-19",
-    "entries": []
-  },
-  "piperine": {
-    "checked": "2026-12-19",
-    "entries": []
-  },
-  "r-venlafaxine": {
-    "checked": "2026-12-19",
-    "entries": []
-  },
-  "s-mephenytoin": {
-    "checked": "2026-12-19",
-    "entries": []
-  },
-  "s-venlafaxine": {
-    "checked": "2026-12-19",
-    "entries": []
-  },
-  "sevabertinib": {
-    "checked": "2026-12-19",
-    "entries": [
-      {
-        "code": "L01EH06",
-        "levels": [
-          {
-            "level": 1,
-            "code": "L",
-            "name": "ANTINEOPLASTIC AND IMMUNOMODULATING AGENTS"
-          },
-          {
-            "level": 2,
-            "code": "L01",
-            "name": "ANTINEOPLASTIC AGENTS"
-          },
-          {
-            "level": 3,
-            "code": "L01E",
-            "name": "PROTEIN KINASE INHIBITORS"
-          },
-          {
-            "level": 4,
-            "code": "L01EH",
-            "name": "Human epidermal growth factor receptor 2 (HER2) tyrosine kinase inhibitors"
-          }
-        ],
-        "substance": "sevabertinib",
-        "url": "https://atcddd.fhi.no/atc_ddd_index/?code=L01EH06"
-      }
-    ]
-  },
-  "taletrectinib": {
-    "checked": "2026-12-19",
-    "entries": []
-  },
-  "tenofovir": {
-    "checked": "2026-12-19",
-    "entries": []
-  },
-  "zileuton": {
-    "checked": "2026-12-19",
-    "entries": []
-  },
-  "zongertinib": {
-    "checked": "2026-12-19",
-    "entries": [
-      {
-        "code": "L01EH04",
-        "levels": [
-          {
-            "level": 1,
-            "code": "L",
-            "name": "ANTINEOPLASTIC AND IMMUNOMODULATING AGENTS"
-          },
-          {
-            "level": 2,
-            "code": "L01",
-            "name": "ANTINEOPLASTIC AGENTS"
-          },
-          {
-            "level": 3,
-            "code": "L01E",
-            "name": "PROTEIN KINASE INHIBITORS"
-          },
-          {
-            "level": 4,
-            "code": "L01EH",
-            "name": "Human epidermal growth factor receptor 2 (HER2) tyrosine kinase inhibitors"
-          }
-        ],
-        "substance": "zongertinib",
-        "url": "https://atcddd.fhi.no/atc_ddd_index/?code=L01EH04"
-      }
-    ]
-  },
-  "peginterferon alpha-2a": {
-    "checked": "2026-12-19",
-    "entries": [
-      {
-        "code": "L03AB11",
-        "levels": [
-          {
-            "level": 1,
-            "code": "L",
-            "name": "ANTINEOPLASTIC AND IMMUNOMODULATING AGENTS"
-          },
-          {
-            "level": 2,
-            "code": "L03",
-            "name": "IMMUNOSTIMULANTS"
-          },
-          {
-            "level": 3,
-            "code": "L03A",
-            "name": "IMMUNOSTIMULANTS"
-          },
-          {
-            "level": 4,
-            "code": "L03AB",
-            "name": "Interferons"
-          }
-        ],
-        "substance": "peginterferon alfa-2a",
-        "url": "https://atcddd.fhi.no/atc_ddd_index/?code=L03AB11"
-      }
-    ]
-  },
-  "taletrectinib adipate": {
-    "checked": "2026-12-19",
-    "entries": []
-  },
-  "ampreloxetine": {
-    "checked": "2026-12-22",
-    "entries": []
-  },
-  "venglustat": {
-    "checked": "2026-12-23",
-    "entries": []
-  },
-  "ceralasertib": {
-    "checked": "2026-12-25",
-    "entries": []
-  }
+ "abiraterone acetate": {
+  "checked": "2026-11-10",
+  "entries": []
+ },
+ "adefovir": {
+  "checked": "2026-12-19",
+  "entries": []
+ },
+ "ampreloxetine": {
+  "checked": "2026-12-22",
+  "entries": []
+ },
+ "aripiprazole lauroxil": {
+  "checked": "2026-12-24",
+  "entries": []
+ },
+ "baxdrostat": {
+  "checked": "2026-11-13",
+  "entries": [
+   {
+    "code": "C02KN02",
+    "levels": [
+     {
+      "code": "C",
+      "level": 1,
+      "name": "CARDIOVASCULAR SYSTEM"
+     },
+     {
+      "code": "C02",
+      "level": 2,
+      "name": "ANTIHYPERTENSIVES"
+     },
+     {
+      "code": "C02K",
+      "level": 3,
+      "name": "OTHER ANTIHYPERTENSIVES"
+     },
+     {
+      "code": "C02KN",
+      "level": 4,
+      "name": "Other antihypertensives"
+     }
+    ],
+    "substance": "baxdrostat",
+    "url": "https://atcddd.fhi.no/atc_ddd_index/?code=C02KN02"
+   }
+  ]
+ },
+ "benzphetamine": {
+  "checked": "2026-12-24",
+  "entries": []
+ },
+ "benzquinamide": {
+  "checked": "2026-12-24",
+  "entries": []
+ },
+ "bezuclastinib": {
+  "checked": "2026-12-01",
+  "entries": []
+ },
+ "bictegravir": {
+  "checked": "2026-11-10",
+  "entries": []
+ },
+ "blonanserin": {
+  "checked": "2026-12-24",
+  "entries": []
+ },
+ "bretylium": {
+  "checked": "2026-12-24",
+  "entries": []
+ },
+ "carphenazine": {
+  "checked": "2026-12-24",
+  "entries": []
+ },
+ "celecoxib": {
+  "checked": "2026-11-07",
+  "entries": [
+   {
+    "code": "L01XX33",
+    "levels": [
+     {
+      "code": "L",
+      "level": 1,
+      "name": "ANTINEOPLASTIC AND IMMUNOMODULATING AGENTS"
+     },
+     {
+      "code": "L01",
+      "level": 2,
+      "name": "ANTINEOPLASTIC AGENTS"
+     },
+     {
+      "code": "L01X",
+      "level": 3,
+      "name": "OTHER ANTINEOPLASTIC AGENTS"
+     },
+     {
+      "code": "L01XX",
+      "level": 4,
+      "name": "Other antineoplastic agents"
+     }
+    ],
+    "substance": "celecoxib",
+    "url": "https://atcddd.fhi.no/atc_ddd_index/?code=L01XX33"
+   },
+   {
+    "code": "M01AH01",
+    "levels": [
+     {
+      "code": "M",
+      "level": 1,
+      "name": "MUSCULO-SKELETAL SYSTEM"
+     },
+     {
+      "code": "M01",
+      "level": 2,
+      "name": "ANTIINFLAMMATORY AND ANTIRHEUMATIC PRODUCTS"
+     },
+     {
+      "code": "M01A",
+      "level": 3,
+      "name": "ANTIINFLAMMATORY AND ANTIRHEUMATIC PRODUCTS, NON-STEROIDS"
+     },
+     {
+      "code": "M01AH",
+      "level": 4,
+      "name": "Coxibs"
+     }
+    ],
+    "substance": "celecoxib",
+    "url": "https://atcddd.fhi.no/atc_ddd_index/?code=M01AH01"
+   }
+  ]
+ },
+ "ceralasertib": {
+  "checked": "2026-12-25",
+  "entries": []
+ },
+ "chlorphentermine": {
+  "checked": "2026-12-24",
+  "entries": []
+ },
+ "conivaptan": {
+  "checked": "2026-11-26",
+  "entries": [
+   {
+    "code": "C03XA02",
+    "levels": [
+     {
+      "code": "C",
+      "level": 1,
+      "name": "CARDIOVASCULAR SYSTEM"
+     },
+     {
+      "code": "C03",
+      "level": 2,
+      "name": "DIURETICS"
+     },
+     {
+      "code": "C03X",
+      "level": 3,
+      "name": "OTHER DIURETICS"
+     },
+     {
+      "code": "C03XA",
+      "level": 4,
+      "name": "Vasopressin antagonists"
+     }
+    ],
+    "substance": "conivaptan",
+    "url": "https://atcddd.fhi.no/atc_ddd_index/?code=C03XA02"
+   }
+  ]
+ },
+ "curcumin": {
+  "checked": "2026-12-19",
+  "entries": []
+ },
+ "diphenhydramine hydrochloride": {
+  "checked": "2026-12-06",
+  "entries": []
+ },
+ "eplerenone": {
+  "checked": "2026-12-03",
+  "entries": [
+   {
+    "code": "C03DA04",
+    "levels": [
+     {
+      "code": "C",
+      "level": 1,
+      "name": "CARDIOVASCULAR SYSTEM"
+     },
+     {
+      "code": "C03",
+      "level": 2,
+      "name": "DIURETICS"
+     },
+     {
+      "code": "C03D",
+      "level": 3,
+      "name": "ALDOSTERONE ANTAGONISTS AND OTHER POTASSIUM-SPARING AGENTS"
+     },
+     {
+      "code": "C03DA",
+      "level": 4,
+      "name": "Aldosterone antagonists"
+     }
+    ],
+    "substance": "eplerenone",
+    "url": "https://atcddd.fhi.no/atc_ddd_index/?code=C03DA04"
+   }
+  ]
+ },
+ "finerenone": {
+  "checked": "2026-11-12",
+  "entries": [
+   {
+    "code": "C03DA05",
+    "levels": [
+     {
+      "code": "C",
+      "level": 1,
+      "name": "CARDIOVASCULAR SYSTEM"
+     },
+     {
+      "code": "C03",
+      "level": 2,
+      "name": "DIURETICS"
+     },
+     {
+      "code": "C03D",
+      "level": 3,
+      "name": "ALDOSTERONE ANTAGONISTS AND OTHER POTASSIUM-SPARING AGENTS"
+     },
+     {
+      "code": "C03DA",
+      "level": 4,
+      "name": "Aldosterone antagonists"
+     }
+    ],
+    "substance": "finerenone",
+    "url": "https://atcddd.fhi.no/atc_ddd_index/?code=C03DA05"
+   }
+  ]
+ },
+ "foslevodopa": {
+  "checked": "2026-12-24",
+  "entries": []
+ },
+ "guanadrel": {
+  "checked": "2026-12-24",
+  "entries": []
+ },
+ "indalpine": {
+  "checked": "2026-12-24",
+  "entries": []
+ },
+ "isosulfan blue": {
+  "checked": "2026-11-28",
+  "entries": []
+ },
+ "levobetaxolol": {
+  "checked": "2026-12-24",
+  "entries": [
+   {
+    "code": "S01ED07",
+    "levels": [
+     {
+      "code": "S",
+      "level": 1,
+      "name": "SENSORY ORGANS"
+     },
+     {
+      "code": "S01",
+      "level": 2,
+      "name": "OPHTHALMOLOGICALS"
+     },
+     {
+      "code": "S01E",
+      "level": 3,
+      "name": "ANTIGLAUCOMA PREPARATIONS AND MIOTICS"
+     },
+     {
+      "code": "S01ED",
+      "level": 4,
+      "name": "Beta blocking agents"
+     }
+    ],
+    "substance": "levobetaxolol",
+    "url": "https://atcddd.fhi.no/atc_ddd_index/?code=S01ED07"
+   }
+  ]
+ },
+ "miconazole": {
+  "checked": "2026-11-07",
+  "entries": [
+   {
+    "code": "A01AB09",
+    "levels": [
+     {
+      "code": "A",
+      "level": 1,
+      "name": "ALIMENTARY TRACT AND METABOLISM"
+     },
+     {
+      "code": "A01",
+      "level": 2,
+      "name": "STOMATOLOGICAL PREPARATIONS"
+     },
+     {
+      "code": "A01A",
+      "level": 3,
+      "name": "STOMATOLOGICAL PREPARATIONS"
+     },
+     {
+      "code": "A01AB",
+      "level": 4,
+      "name": "Antiinfectives and antiseptics for local oral treatment"
+     }
+    ],
+    "substance": "miconazole",
+    "url": "https://atcddd.fhi.no/atc_ddd_index/?code=A01AB09"
+   },
+   {
+    "code": "A07AC01",
+    "levels": [
+     {
+      "code": "A",
+      "level": 1,
+      "name": "ALIMENTARY TRACT AND METABOLISM"
+     },
+     {
+      "code": "A07",
+      "level": 2,
+      "name": "ANTIDIARRHEALS, INTESTINAL ANTIINFLAMMATORY/ANTIINFECTIVE AGENTS"
+     },
+     {
+      "code": "A07A",
+      "level": 3,
+      "name": "INTESTINAL ANTIINFECTIVES"
+     },
+     {
+      "code": "A07AC",
+      "level": 4,
+      "name": "Imidazole derivatives"
+     }
+    ],
+    "substance": "miconazole",
+    "url": "https://atcddd.fhi.no/atc_ddd_index/?code=A07AC01"
+   },
+   {
+    "code": "D01AC02",
+    "levels": [
+     {
+      "code": "D",
+      "level": 1,
+      "name": "DERMATOLOGICALS"
+     },
+     {
+      "code": "D01",
+      "level": 2,
+      "name": "ANTIFUNGALS FOR DERMATOLOGICAL USE"
+     },
+     {
+      "code": "D01A",
+      "level": 3,
+      "name": "ANTIFUNGALS FOR TOPICAL USE"
+     },
+     {
+      "code": "D01AC",
+      "level": 4,
+      "name": "Imidazole and triazole derivatives"
+     }
+    ],
+    "substance": "miconazole",
+    "url": "https://atcddd.fhi.no/atc_ddd_index/?code=D01AC02"
+   },
+   {
+    "code": "G01AF04",
+    "levels": [
+     {
+      "code": "G",
+      "level": 1,
+      "name": "GENITO URINARY SYSTEM AND SEX HORMONES"
+     },
+     {
+      "code": "G01",
+      "level": 2,
+      "name": "GYNECOLOGICAL ANTIINFECTIVES AND ANTISEPTICS"
+     },
+     {
+      "code": "G01A",
+      "level": 3,
+      "name": "ANTIINFECTIVES AND ANTISEPTICS, EXCL. COMBINATIONS WITH CORTICOSTEROIDS"
+     },
+     {
+      "code": "G01AF",
+      "level": 4,
+      "name": "Imidazole derivatives"
+     }
+    ],
+    "substance": "miconazole",
+    "url": "https://atcddd.fhi.no/atc_ddd_index/?code=G01AF04"
+   },
+   {
+    "code": "J02AB01",
+    "levels": [
+     {
+      "code": "J",
+      "level": 1,
+      "name": "ANTIINFECTIVES FOR SYSTEMIC USE"
+     },
+     {
+      "code": "J02",
+      "level": 2,
+      "name": "ANTIMYCOTICS FOR SYSTEMIC USE"
+     },
+     {
+      "code": "J02A",
+      "level": 3,
+      "name": "ANTIMYCOTICS FOR SYSTEMIC USE"
+     },
+     {
+      "code": "J02AB",
+      "level": 4,
+      "name": "Imidazole derivatives"
+     }
+    ],
+    "substance": "miconazole",
+    "url": "https://atcddd.fhi.no/atc_ddd_index/?code=J02AB01"
+   },
+   {
+    "code": "S02AA13",
+    "levels": [
+     {
+      "code": "S",
+      "level": 1,
+      "name": "SENSORY ORGANS"
+     },
+     {
+      "code": "S02",
+      "level": 2,
+      "name": "OTOLOGICALS"
+     },
+     {
+      "code": "S02A",
+      "level": 3,
+      "name": "ANTIINFECTIVES"
+     },
+     {
+      "code": "S02AA",
+      "level": 4,
+      "name": "Antiinfectives"
+     }
+    ],
+    "substance": "miconazole",
+    "url": "https://atcddd.fhi.no/atc_ddd_index/?code=S02AA13"
+   }
+  ]
+ },
+ "norucholic acid": {
+  "checked": "2026-12-13",
+  "entries": [
+   {
+    "code": "A05AA06",
+    "levels": [
+     {
+      "code": "A",
+      "level": 1,
+      "name": "ALIMENTARY TRACT AND METABOLISM"
+     },
+     {
+      "code": "A05",
+      "level": 2,
+      "name": "BILE AND LIVER THERAPY"
+     },
+     {
+      "code": "A05A",
+      "level": 3,
+      "name": "BILE THERAPY"
+     },
+     {
+      "code": "A05AA",
+      "level": 4,
+      "name": "Bile acids and derivatives"
+     }
+    ],
+    "substance": "norucholic acid",
+    "url": "https://atcddd.fhi.no/atc_ddd_index/?code=A05AA06"
+   }
+  ]
+ },
+ "oseltamivir carboxylate": {
+  "checked": "2026-12-19",
+  "entries": []
+ },
+ "peginterferon alpha-2a": {
+  "checked": "2026-12-19",
+  "entries": [
+   {
+    "code": "L03AB11",
+    "levels": [
+     {
+      "code": "L",
+      "level": 1,
+      "name": "ANTINEOPLASTIC AND IMMUNOMODULATING AGENTS"
+     },
+     {
+      "code": "L03",
+      "level": 2,
+      "name": "IMMUNOSTIMULANTS"
+     },
+     {
+      "code": "L03A",
+      "level": 3,
+      "name": "IMMUNOSTIMULANTS"
+     },
+     {
+      "code": "L03AB",
+      "level": 4,
+      "name": "Interferons"
+     }
+    ],
+    "substance": "peginterferon alfa-2a",
+    "url": "https://atcddd.fhi.no/atc_ddd_index/?code=L03AB11"
+   }
+  ]
+ },
+ "phendimetrazine": {
+  "checked": "2026-12-24",
+  "entries": [
+   {
+    "code": "A08AA14",
+    "levels": [
+     {
+      "code": "A",
+      "level": 1,
+      "name": "ALIMENTARY TRACT AND METABOLISM"
+     },
+     {
+      "code": "A08",
+      "level": 2,
+      "name": "ANTIOBESITY PREPARATIONS, EXCL. DIET PRODUCTS"
+     },
+     {
+      "code": "A08A",
+      "level": 3,
+      "name": "ANTIOBESITY PREPARATIONS, EXCL. DIET PRODUCTS"
+     },
+     {
+      "code": "A08AA",
+      "level": 4,
+      "name": "Centrally acting antiobesity products"
+     }
+    ],
+    "substance": "phendimetrazine",
+    "url": "https://atcddd.fhi.no/atc_ddd_index/?code=A08AA14"
+   }
+  ]
+ },
+ "phenmetrazine": {
+  "checked": "2026-12-24",
+  "entries": []
+ },
+ "piperacetazine": {
+  "checked": "2026-12-24",
+  "entries": []
+ },
+ "piperine": {
+  "checked": "2026-12-19",
+  "entries": []
+ },
+ "povorcitinib": {
+  "checked": "2026-11-17",
+  "entries": []
+ },
+ "pronetalol": {
+  "checked": "2026-12-24",
+  "entries": []
+ },
+ "r-venlafaxine": {
+  "checked": "2026-12-19",
+  "entries": []
+ },
+ "s-mephenytoin": {
+  "checked": "2026-12-19",
+  "entries": []
+ },
+ "s-venlafaxine": {
+  "checked": "2026-12-19",
+  "entries": []
+ },
+ "serdexmethylphenidate": {
+  "checked": "2026-12-24",
+  "entries": []
+ },
+ "sevabertinib": {
+  "checked": "2026-12-19",
+  "entries": [
+   {
+    "code": "L01EH06",
+    "levels": [
+     {
+      "code": "L",
+      "level": 1,
+      "name": "ANTINEOPLASTIC AND IMMUNOMODULATING AGENTS"
+     },
+     {
+      "code": "L01",
+      "level": 2,
+      "name": "ANTINEOPLASTIC AGENTS"
+     },
+     {
+      "code": "L01E",
+      "level": 3,
+      "name": "PROTEIN KINASE INHIBITORS"
+     },
+     {
+      "code": "L01EH",
+      "level": 4,
+      "name": "Human epidermal growth factor receptor 2 (HER2) tyrosine kinase inhibitors"
+     }
+    ],
+    "substance": "sevabertinib",
+    "url": "https://atcddd.fhi.no/atc_ddd_index/?code=L01EH06"
+   }
+  ]
+ },
+ "sonrotoclax": {
+  "checked": "2026-12-14",
+  "entries": []
+ },
+ "taletrectinib": {
+  "checked": "2026-12-19",
+  "entries": []
+ },
+ "taletrectinib adipate": {
+  "checked": "2026-12-19",
+  "entries": []
+ },
+ "tenofovir": {
+  "checked": "2026-12-19",
+  "entries": []
+ },
+ "venglustat": {
+  "checked": "2026-12-23",
+  "entries": []
+ },
+ "venglustat malate": {
+  "checked": "2026-12-09",
+  "entries": []
+ },
+ "zileuton": {
+  "checked": "2026-12-19",
+  "entries": []
+ },
+ "zongertinib": {
+  "checked": "2026-12-19",
+  "entries": [
+   {
+    "code": "L01EH04",
+    "levels": [
+     {
+      "code": "L",
+      "level": 1,
+      "name": "ANTINEOPLASTIC AND IMMUNOMODULATING AGENTS"
+     },
+     {
+      "code": "L01",
+      "level": 2,
+      "name": "ANTINEOPLASTIC AGENTS"
+     },
+     {
+      "code": "L01E",
+      "level": 3,
+      "name": "PROTEIN KINASE INHIBITORS"
+     },
+     {
+      "code": "L01EH",
+      "level": 4,
+      "name": "Human epidermal growth factor receptor 2 (HER2) tyrosine kinase inhibitors"
+     }
+    ],
+    "substance": "zongertinib",
+    "url": "https://atcddd.fhi.no/atc_ddd_index/?code=L01EH04"
+   }
+  ]
+ }
 }

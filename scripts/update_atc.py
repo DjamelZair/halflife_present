@@ -1,4 +1,4 @@
-"""ATC codes for every drug in the FDA tables, for the Lab pickers: data/atc_reference.csv. I run this by hand now and then.
+"""ATC codes for every drug the Lab can offer, for its pickers: data/atc_reference.csv. I run this by hand now and then.
 
     python scripts/update_atc.py              # ask about every drug
     python scripts/update_atc.py --gaps-only  # keep what we have, only ask about drugs with no code yet
@@ -19,6 +19,7 @@ sys.path.insert(0, str(ROOT))
 
 from halflife import config  # noqa: E402
 from halflife.interactions import cyp  # noqa: E402
+from halflife.interactions import pd as pd_side  # noqa: E402
 from halflife.molecules import drug_info, who_atc  # noqa: E402
 from halflife.sources import ema  # noqa: E402
 
@@ -59,7 +60,15 @@ def main(gaps_only: bool = False) -> None:
     if gaps_only and config.ATC_TABLE.exists():
         old = pd.read_csv(config.ATC_TABLE)
         have = {d: g for d, g in old.groupby("drug")}
-    drugs = [d for d in cyp.all_drugs() if " and " not in d and d.lower() not in cyp.VAGUE]
+    # the FDA tables plus the whole pharmacodynamic universe, which is the part that was missing.
+    # this walked cyp.all_drugs() only, so the Lab's picker outgrew the ATC table without anything
+    # noticing: 136 of 354 drugs had no code, and every L-type calcium drug with one was in the FDA
+    # table while every one without was not. That matters now a rule depends on the code: amlodipine
+    # would have been kept out of the conduction group by a hole rather than by WHO's own C08C/C08D
+    # distinction, which is the right answer for the wrong reason and breaks the day the hole is filled
+    universe = set(pd_side.table_json()["known"]) | set(pd_side.table_json()["unclaimed"])
+    drugs = sorted({d for d in list(cyp.all_drugs()) + sorted(universe)
+                    if " and " not in d and d.lower() not in cyp.VAGUE})
     rows, nothing, notes = [], [], []
     for n, drug in enumerate(drugs, 1):
         if drug in have:

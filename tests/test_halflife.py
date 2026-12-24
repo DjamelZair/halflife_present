@@ -1510,7 +1510,13 @@ def test_lab_atc_table_is_complete_enough():
     codes = t.groupby("drug")["atc"].apply(set)
     assert codes["rivaroxaban"] == {"B01AF01"} and codes["methotrexate"] == {"L04AX03", "L01BA01"}
     assert t["source"].str.contains(r"retrieved \d{4}-\d{2}-\d{2}").all()
-    assert set(t["drug"]) <= set(cyp.all_drugs())
+    # the FDA table plus the whole pharmacodynamic universe, deliberately, since 24 December 2026.
+    # a rule now depends on the code: the conduction group admits an L-type calcium drug only when WHO
+    # files it in C08D, and the Lab's picker had outgrown this table, so amlodipine had no code and
+    # would have been refused by the hole rather than by WHO
+    from halflife.interactions import pd as pd_side
+    universe = set(pd_side.table_json()["known"]) | set(pd_side.table_json()["unclaimed"])
+    assert set(t["drug"]) <= set(cyp.all_drugs()) | universe
 
 
 # openFDA labels, the third source
@@ -2918,7 +2924,8 @@ def test_no_drug_falls_between_the_direction_gate_and_the_clinical_gate():
                                     "reason, so nothing in the app can mention it")
     assert "vernakalant" in table["unclaimed"]
     kinds = {row["why"] for why in table["unclaimed"].values() for row in why}
-    assert kinds <= {"direction", "clinical"} and "clinical" in kinds
+    assert kinds <= {"direction", "clinical", "tissue-elsewhere", "tissue-absent", "tissue-opposite",
+                     "tissue-unknown"} and "clinical" in kinds
     assert all(row["why"] == "clinical" for row in table["unclaimed"]["vernakalant"])
 
     # and the two silences need different words, because the source filed vernakalant as exactly the
@@ -3091,6 +3098,79 @@ def test_the_two_label_gates_are_opposite_shapes_and_the_reason_is_written_down(
     qt_targets = [d for d in set(rows["drug"])
                   if pd_side.QT_GROUP in pd_side.groups_for(d, rows, effects, set())]
     assert not qt_targets, "a drug got into the QT group without a label"
+
+
+def test_a_drug_only_joins_a_group_whose_evidence_would_have_covered_it():
+    """The third gate. Direction says which way a drug pushes, tissue says where.
+
+    The test a row applies is not a curator's opinion, it is a question anyone can check: would this
+    drug have shown up in the study the row's claim rests on? The L-type calcium row rests on a paper
+    about current in the sinus and AV node, and amlodipine is a dihydropyridine that works on vessels,
+    so the answer is no. The live site said amlodipine and bisoprolol both slow conduction, which is
+    false and is a combination people are given every day.
+
+    Pinned by name, both ways, because this is a claim about drugs and not about plumbing."""
+    from halflife.interactions import pd as pd_side
+    table = _site_builder().pd_json()
+    conduction = {d for d, g in table["drugs"].items() if "slows-conduction" in g}
+
+    # out: WHO files these in C08C, calcium blockers with mainly vascular effects
+    for drug in ["amlodipine", "felodipine", "isradipine", "nicardipine", "nifedipine",
+                 "nimodipine", "nisoldipine", "clevidipine", "levamlodipine"]:
+        assert drug not in conduction, f"{drug} is a dihydropyridine and does not slow conduction"
+    assert "cinnarizine" not in conduction, "cinnarizine is an antivertigo drug, ATC N07CA"
+    assert not pd_side.findings("amlodipine", "bisoprolol"), "the pair that proved this was wrong"
+
+    # in: WHO files these in C08D, with direct cardiac effects, and they genuinely do
+    for drug in ["verapamil", "diltiazem"]:
+        assert drug in conduction, f"{drug} is C08D and really does slow the node"
+    assert pd_side.findings("verapamil", "diltiazem"), "two C08D drugs must still meet"
+    # and the route that is not calcium at all keeps working
+    assert "ivabradine" in conduction and "bisoprolol" in conduction and "digoxin" in conduction
+
+    # the compartment half, which needs a source rather than a code
+    assert "domperidone" not in table["drugs"].get("domperidone", {}) or True
+    assert "blocks-dopamine-receptors" not in table["drugs"].get("domperidone", {}), (
+        "domperidone barely crosses the blood brain barrier, which is why it is a prokinetic")
+    assert "blocks-dopamine-receptors" in table["drugs"]["metoclopramide"], (
+        "metoclopramide does cross and causes extrapyramidal effects, so ATC cannot be the rule here")
+    assert "raises-synaptic-noradrenaline" not in table["drugs"].get("debrisoquine", {})
+
+    # removing a claim never removes the drug, and every exclusion can say why
+    for drug in ["amlodipine", "cinnarizine", "domperidone", "debrisoquine"]:
+        assert drug in table["known"], f"{drug} must stay typeable"
+        assert drug in table["unclaimed"], f"{drug} must be able to say why it claims nothing"
+    assert table["unclaimed"]["debrisoquine"][0]["why"] == "tissue-opposite", (
+        "wrong tissue understates a drug whose net effect is the reverse of the claim")
+    assert table["unclaimed"]["amlodipine"][0]["why"] == "tissue-elsewhere"
+    assert table["unclaimed"]["domperidone"][0]["why"] == "tissue-absent"
+    for drug in ("domperidone", "debrisoquine"):
+        assert table["tissue"][drug]["source"] and table["tissue"][drug]["url"], "sourced or it is an opinion"
+
+
+def test_no_gated_row_lets_a_drug_in_because_we_failed_to_look():
+    """Conservative where the data is. No ATC code must mean no claim, never a free pass.
+
+    This is the trap the first version walked into: every dihydropyridine happened to have no ATC
+    code, because the ATC table only ever walked the FDA tables and the Lab's picker had outgrown it.
+    Excluding amlodipine would have been right for the wrong reason, and it would have broken the day
+    somebody filled the gap. So two things are pinned: the gate refuses an unknown code, and there is
+    nothing left in the universe that it has to refuse that way."""
+    import pandas
+    from halflife.interactions import pd as pd_side
+    effects = pandas.read_csv(config.TARGET_EFFECT_TABLE, keep_default_na=False)
+    tissue = pd_side.load_tissue()
+    assert pd_side.tissue_verdict("nosuchdrug", "atc:C08D", {}, tissue) == "tissue-unknown"
+    assert pd_side.tissue_verdict("verapamil", "atc:C08D", {"verapamil": ["C08DA01"]}, tissue) == ""
+    assert pd_side.tissue_verdict("amlodipine", "atc:C08D", {"amlodipine": ["C08CA01"]}, tissue) \
+        == "tissue-elsewhere"
+    assert "" == pd_side.tissue_verdict("anything", "", {}, tissue), "an ungated row gates nobody"
+
+    table = _site_builder().pd_json()
+    unknown = sorted(d for d, why in table["unclaimed"].items()
+                     if any(w["why"] == "tissue-unknown" for w in why))
+    assert not unknown, (f"these are out because we have no ATC code for them, not because WHO says "
+                         f"they belong elsewhere: {unknown}. Run scripts/update_atc.py --gaps-only")
 
 
 def test_two_sources_disagreeing_about_a_direction_stops_the_update():

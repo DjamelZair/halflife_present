@@ -28,6 +28,7 @@ TARGET_EFFECT_TABLE = DATA_DIR / "target_effects.csv"  # our own small curated p
 QT_LABEL_TABLE = DATA_DIR / "qt_labels.csv"          # the clinical half of the QT gate, quoted from labels
 CONDUCTION_LABEL_TABLE = DATA_DIR / "conduction_labels.csv"  # the second way into the conduction group
 CONDUCTION_CRAWL = OUTPUT_ROOT / "conduction_crawl.json"     # who was asked, so silence can be counted
+TISSUE_ACCESS_TABLE = DATA_DIR / "tissue_access.csv"         # the hand curated half of the tissue gate
 
 # clean white look with dark navy as the main colour, he likes navy
 # one place to change it, everything else reads from here
