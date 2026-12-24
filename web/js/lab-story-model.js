@@ -127,7 +127,9 @@ export function noFindingWords(result) {
       title: "Nothing here from the FDA table",
       lead: `${missing} in FDA's example table, so this lab has nothing to say about how these two are `
         + "cleared. That is missing data, not a clean bill of health.",
-      hint: "Anything they do to each other in the body rather than in the liver would show below.",
+      // no direction claimed: lab.js orders the two kinds by what was found, so "below" was only
+      // true on the days nothing was found
+      hint: "Anything they do to each other in the body rather than in the liver is on this page.",
     };
   }
   if (result.reason === "apart") {

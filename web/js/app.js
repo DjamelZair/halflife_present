@@ -5,6 +5,7 @@ import { renderMoleculeScreen, showHydrogensInLegend } from "./molecule-screen.j
 import { labUnavailable, openFromHash, setupLab } from "./lab.js";
 import { setStoryActive, setStoryTheme, setupStory } from "./lab-story.js";
 import { displayName, findCompound, moleculeCard, structureFor, suggestions } from "./lookup.js";
+import { repaintOrgans } from "./organ-card.js";
 
 const VIEWS = ["today", "molecule", "lab"];
 const THEME_KEY = "halflife-theme";
@@ -30,6 +31,9 @@ function paintTheme() {
   document.getElementById("theme").setAttribute("aria-label", `Switch to ${next} mode`);
   scene?.setTheme(theme);
   setStoryTheme(theme);
+  // every organ card on the page, however many body findings the pair has. a card that misses this
+  // is a card painted for the other theme, and in light that means a signal pushing the wrong way
+  repaintOrgans();
 }
 
 function toggleTheme() {

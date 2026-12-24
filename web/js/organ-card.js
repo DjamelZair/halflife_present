@@ -31,9 +31,15 @@ export const el = (tag, className, text) => {
 
 export const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** The legend, as rows, from the one rule in organ-scene.js about what counts as lit. */
-export function legendList(finding) {
+/** The legend, as rows, from the one rule in organ-scene.js about what counts as lit.
+ *
+ *  It carries its own data-organ because it does not live inside the card: both prototype pages put
+ *  it in the words below the drawing and the Lab puts it under the scene plate, so it is a sibling of
+ *  the card rather than a child. Without the attribute the lit tone resolves to nothing and the one
+ *  filled dot on the card, the one that says which row is the subject, is drawn in no colour at all. */
+export function legendList(finding, organ) {
   const dl = el("dl", "organ-legend");
+  if (organ) dl.dataset.organ = organ;
   for (const { name, says, lit } of legendFor(finding)) {
     const dt = el("dt");
     dt.append(el("span", `organ-dot ${lit ? "on" : "off"}`));

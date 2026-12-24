@@ -12,6 +12,9 @@ const { FINDINGS: SYN, SYNAPSE } = await import("../web/js/synapse-findings.js")
 // the painter itself, not a copy of its arithmetic: it imports cleanly in node because the drawing
 // only touches the DOM inside its functions, and measuring a copy would measure the copy
 const { silentTone, toneOf } = await import("../web/js/synapse-scene.js");
+// the effect group to scene map. it imports in node because organ-views.js holds no DOM and pulls
+// the card modules in only inside mountScene, which is the whole reason it is a separate file
+const { SCENES } = await import("../web/js/organ-views.js");
 const { contrast } = await import("../web/js/organ-scene.js");
 
 /* The two palettes as the app actually sets them, read out of the tokens file rather than restated,
@@ -66,8 +69,19 @@ const refused = (organDef) => {
   try { defineOrgan(organDef); return null; } catch (error) { return error.message; }
 };
 
+/* Every effect group gets a drawing, and the drawing it gets exists.
+   A group with no scene does not break anything: it renders a finding card with a hole where the
+   picture goes, which looks exactly like a picture that has not loaded. That is the reachability
+   shape, so it is checked here against the real effect table rather than left to be noticed. */
+const scenes = {};
+for (const [effect, { organ, finding }] of Object.entries(SCENES)) {
+  const table = organ === "heart" ? FINDINGS : organ === "synapse" ? SYN : null;
+  scenes[effect] = { organ, finding, drawable: Boolean(table && table[finding]) };
+}
+
 console.log(JSON.stringify({
   tone: TONE,
+  scenes,
   // the mesh's lit mix stays below the recede mix, because ACES bleaches anything bright and the
   // contrast has to come from pushing everything else down instead
   meshLitIsGentlerThanRecede: TONE.litMix.mesh < TONE.recedeMix,

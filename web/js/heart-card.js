@@ -211,7 +211,7 @@ export async function mountHeart(host, { finding: key, open = false, says = "", 
     finding,
     el: box,
     scene,
-    legend: () => legendList(finding),
+    legend: () => legendList(finding, "heart"),
     setTheme() {
       scene.setTheme();
       redrawEcg(0.3);

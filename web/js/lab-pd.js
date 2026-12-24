@@ -5,6 +5,8 @@
 // model behind it at all, so it never shows a number and says where every part of it came from.
 
 import { pdFindings, pdKnows, pdUnclaimed, restsOn } from "./pd.js";
+import { clearOrgans } from "./organ-card.js";
+import { mountScene } from "./organ-views.js";
 
 const byId = (id) => document.getElementById(id);
 const el = (tag, className, text) => {
@@ -55,6 +57,28 @@ function finding(item) {
     card.append(el("p", "pd-gate", "Blocking the channel in a dish is not the same as prolonging QT in a "
       + "person, so this group needs the drug's own label to say so as well. Both labels below do."));
   }
+
+  /* The picture of this finding, inside this finding's own card.
+   *
+   * One scene per finding and never one for the pair, which is the whole reason it sits here rather
+   * than at the top of the section. A pair can be in two groups at once, propafenone and sotalol are
+   * in both of ours, and a single organ carrying two findings at the same time would be drawing a
+   * combined claim we have no source for. Two findings means two cards means two drawings, each
+   * saying only what the heading above it says.
+   *
+   * It goes straight under the heading because it is what the heading claims, and above the two
+   * sides because those are the evidence for it. The mount is not awaited: the heart has a glTF to
+   * fetch and the words must not wait on a picture. */
+  const scene = el("div", "pd-scene");
+  card.append(scene);
+  mountScene(scene, item.effect, { says: `Both ${item.says}.` }).then((mounted) => {
+    if (!mounted) return scene.remove();
+    // the pair can change while the glTF is in flight, and then this card is already off the page.
+    // without this the scene would keep a WebGL context and a frame for a card nobody can see
+    if (!scene.isConnected) return mounted.stop();
+    scene.append(mounted.legend());
+  });
+
   const grid = el("div", "pd-grid");
   for (const part of item.sides) grid.append(side(part));
   card.append(grid);
@@ -156,5 +180,8 @@ export function showPd(pd, a, b) {
 export function clearPd() {
   byId("pd").hidden = true;
   byId("pd-none").hidden = true;
+  // the scenes go first. replaceChildren would take them off the page and leave a WebGL context and
+  // an animation frame running for a card nobody can see any more
+  clearOrgans();
   byId("pd-list").replaceChildren();
 }

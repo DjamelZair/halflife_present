@@ -2415,9 +2415,15 @@ def test_the_organ_contract_the_heart_and_the_synapse_share():
 
 def test_the_unlinked_prototype_routes_are_deliberate():
     """A page nothing links to has the reachability failure by design, which is the same bug as the body
-    finding sitting below the search fields: correct, deployed, and never seen. These two are meant to be
-    unreachable for now. This test is the record of that, so the day one of them goes into the Lab the
-    assertion here fails and whoever did it has to say so out loud and add the reachability check."""
+    finding sitting below the search fields: correct, deployed, and never seen. This test is the record
+    of which routes are unreachable on purpose, so the day one of them goes into the Lab the assertion
+    fails and whoever did it has to say so out loud and add the reachability check.
+
+    That day came for the two organ views on 24 December 2026, and it is worth being exact about what
+    changed, because the pages are still in the list below. The *pages* are still unlinked and should
+    stay that way: they are workbenches with three hand picked pairs on them, not a screen of the app.
+    What became reachable is the *views*, which the Lab mounts inside each body finding through
+    web/js/organ-views.js. So the route is answered below rather than by taking a page off the list."""
     web = config.ROOT / "web"
     # pd-organ.html was in this list and is gone: it was the schematic heart the real mesh replaced,
     # and a superseded prototype left lying about is a page somebody eventually copies from. Deleting
@@ -2434,6 +2440,82 @@ def test_the_unlinked_prototype_routes_are_deliberate():
     # and the site build carries them, or "live but out of the way" is only the first half
     build = (config.ROOT / "scripts/build_site.py").read_text()
     assert "molecule-lab" in build  # the only things copy_tree skips are these, never a whole page
+
+    # Now the route, named rather than assumed, which is the standing review step in CLAUDE.md.
+    # A body finding draws its own organ, and the Lab is reached from the molecule of the day's
+    # interaction box, from the Molecule screen's button, or by typing a pair. The Lab itself is a
+    # tab, so none of this depends on a prototype page being linked.
+    lab_pd = (config.ROOT / "web/js/lab-pd.js").read_text()
+    assert "mountScene" in lab_pd, ("the organ views are reachable only because a body finding mounts "
+                                    "one. If this goes, the two pages are unlinked prototypes again "
+                                    "and nothing in the app shows an organ.")
+    assert "organ.css" in (web / "index.html").read_text(), "the app has to load the card's styles"
+    # and the Lab is a tab rather than somewhere you have to know about
+    assert 'href="#lab"' in (web / "index.html").read_text()
+
+
+def test_the_lit_legend_dot_can_see_the_lit_colour():
+    """A scope bug that painted the one dot that matters in no colour at all, in both themes.
+
+    The legend does not live inside the organ card. Both prototype pages put it in the words under
+    the drawing and the Lab puts it under the scene plate, so it is a sibling. When --organ-lit was
+    defined on .organ-card the legend was outside that scope, var(--organ-lit) resolved to nothing,
+    and background fell back to transparent. The "not lit" rows kept their open ring, because that is
+    a border in --faint, so every legend still looked like a legend: the only row that lost its mark
+    was the lit one, which is the row the whole card is about. Nothing threw and no test failed.
+
+    So the variable goes on the attribute and the legend carries the attribute. This pins both ends."""
+    css = (config.ROOT / "web/css/organ.css").read_text()
+    for organ, token in (("heart", "--heart-lit"), ("synapse", "--syn-lit")):
+        rule = f'[data-organ="{organ}"] {{ --organ-lit: var({token}); }}'
+        assert rule in css, f"organ.css must define the lit tone for {organ} as: {rule}"
+        # and not behind the card, which is the bug. a selector that needs .organ-card as an ancestor
+        # or as the element itself cannot reach a legend that is neither
+        assert f'.organ-card[data-organ="{organ}"] {{ --organ-lit' not in css, (
+            f"--organ-lit for {organ} is scoped to the card again, so a legend outside it loses the dot")
+    # the other end: the legend has to be stamped, or the attribute selector matches nothing
+    card = (config.ROOT / "web/js/organ-card.js").read_text()
+    assert "if (organ) dl.dataset.organ = organ;" in card
+    for organ in ("heart", "synapse"):
+        source = (config.ROOT / f"web/js/{organ}-card.js").read_text()
+        assert f'legendList(finding, "{organ}")' in source, f"{organ}-card.js must stamp its legend"
+
+
+def test_every_effect_group_has_a_drawing_and_the_drawing_exists():
+    """The Lab draws a scene inside every body finding, so a group with no scene is a card with a hole
+    in it, which on screen is indistinguishable from a picture that has not finished loading. That is
+    the reachability shape again: correct, deployed, and wrong in the one way nobody reports.
+
+    The map is in the view and not in data/target_effects.csv on purpose. A row there is a claim about
+    a mechanism with a paper behind it, and which drawing illustrates it is a presentation choice with
+    no source. Mixing the two in that file would put an unsourced decision in the one table where
+    every line has a source. So the map lives in web/js/organ-views.js, and this is what keeps it
+    honest: it is walked against the real effect table, not against a copy of it."""
+    from halflife.interactions import pd as pd_side
+    out = json.loads(subprocess.run(["node", str(config.ROOT / "tests/organ_check.mjs")],
+                                    capture_output=True, text=True, check=True).stdout)
+    scenes = out["scenes"]
+    groups = set(pd_side.load_effects()["effect"])
+    assert groups, "no effect groups at all, the table did not load"
+    missing = sorted(groups - set(scenes))
+    assert not missing, (f"these effect groups would render a finding card with no picture in it: "
+                         f"{missing}. Add them to SCENES in web/js/organ-views.js.")
+    # and nothing in the map points at a finding its organ does not define, which would draw the
+    # resting organ with nothing lit and look exactly like a pair with no finding
+    for effect, scene in scenes.items():
+        assert scene["drawable"], (f"{effect} is mapped to the {scene['organ']}'s "
+                                   f"\"{scene['finding']}\", which that organ does not have")
+    # a scene in the map for a group that no longer exists is dead weight rather than a bug, but it
+    # is also how a typo in a group name hides: the real group goes missing and the map still looks full
+    stale = sorted(set(scenes) - groups)
+    assert not stale, f"these are in SCENES and are not effect groups any more: {stale}"
+    # the three monoamine reuptake groups share one drawing, which is the right answer and not a
+    # shortcut: the synapse never names its transmitter, and what all three rows claim is blockade of
+    # a carrier. a different coloured synapse per transmitter would invent a distinction our rows do
+    # not make. this pins it, so changing it has to be a decision
+    reuptake = {e for e, s in scenes.items() if s["finding"] == "reuptake"}
+    assert reuptake == {"raises-synaptic-serotonin", "raises-synaptic-dopamine",
+                        "raises-synaptic-noradrenaline"}, reuptake
 
 
 def test_the_body_side_never_says_heart_when_it_means_brain():

@@ -16,6 +16,7 @@
 <link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/organ.css">
 <link rel="stylesheet" href="css/lab-story.css">
 <script type="importmap">
   {"imports": {"three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/"}}
@@ -140,6 +141,12 @@
 
 <main id="view-lab" data-view="lab" class="column lab" hidden>
   <h1 id="pair-title">Lab</h1>
+
+  <!-- Everything the pair concluded, in whatever order the findings put it.
+       lab.js reorders these four by what was actually found rather than by kind: a finding leads and
+       an absence explains itself afterwards. They are wrapped so that reordering can never move them
+       past the drug fields, which sit below on purpose and were above the findings once. -->
+  <div id="lab-conclusion">
   <!-- no PK finding. never-meet.js says which of the three cases it is and fills this in -->
   <section class="never-meet" id="no-story" aria-labelledby="nm-title" hidden>
     <h2 id="nm-title"></h2>
@@ -221,6 +228,7 @@
         decisions. This one is about what two drugs do to the body rather than how they are cleared, so the
         real clinical judgement sits here. No amount of effect is shown or implied.</p>
     </section>
+  </div>
 
     <section class="story-pick" aria-label="Pick two drugs">
       <div class="story-examples" id="examples"></div>

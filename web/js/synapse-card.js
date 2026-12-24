@@ -77,7 +77,7 @@ export function mountSynapse(host, { finding: key, says = "" }) {
     organ: "synapse",
     finding,
     el: box,
-    legend: () => legendList(finding),
+    legend: () => legendList(finding, "synapse"),
     setTheme() {
       colours = palette();
       if (frozen) paint(STILL_AT);

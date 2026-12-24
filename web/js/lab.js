@@ -122,6 +122,31 @@ function describeNerds(state) {
   empty.hidden = !text;
 }
 
+/* What order the conclusion reads in.
+ *
+ * It used to be fixed by kind: the clearance answer first, always, then the body answer under it.
+ * That is why "they never meet in how they are cleared" was the first thing on the page for a pair
+ * whose whole answer was further down, and why there had to be a line under the heading pointing at
+ * it. A pointer to the real answer is a sign the real answer is in the wrong place.
+ *
+ * So the rule is findings first and absences after, in both kinds. An absence is worth reading, and
+ * the page says so at length, but it is the explanation of what was not found and it belongs after
+ * what was. Both kinds keep their own heading either way, because they are different claims and a
+ * reader has to be able to tell which one they are looking at.
+ *
+ * Appending a node that is already a child moves it, so this is a reorder and not a rebuild: no
+ * scene is torn down and nothing reloads because the order changed. */
+function orderConclusion({ pkFinding, bodyFindings, pkAbsence, bodyAbsence }) {
+  const host = byId("lab-conclusion");
+  const order = [
+    ...(pkFinding ? [byId("story")] : []),
+    ...(bodyFindings ? [byId("pd")] : []),
+    ...(pkAbsence ? [byId("no-story")] : []),
+    ...(bodyAbsence ? [byId("pd-none")] : []),
+  ];
+  for (const node of order) host.append(node);
+}
+
 function update({ keepSliders = false } = {}) {
   const { a: ra, b: rb } = readPair();
   byId("lab-message-a").textContent = resolveMessage(ra);
@@ -167,13 +192,16 @@ function update({ keepSliders = false } = {}) {
   // exactly one of the two: the three step story, or the picture of why there is no finding
   const built = openStory(a, b);
   byId("no-story").hidden = built;
+  orderConclusion({ pkFinding: built, bodyFindings: pdCount > 0, pkAbsence: !built,
+                    bodyAbsence: !byId("pd-none").hidden });
   if (!built) {
     showNoFinding({ cyp, model, a, b });
-    // "they never meet" is the first thing he reads. if they do meet further down the page, say so here,
-    // or the heading reads like the whole answer and he stops
+    // the body finding now sits above this, because a finding leads and an absence explains itself
+    // afterwards. the pointer stays: this heading is about clearance only, and without a line saying
+    // where the other kind went it still reads like the whole answer
     if (pdCount) {
-      byId("nm-hint").textContent = "They do meet in what they do to the body, though, which is the finding "
-        + "just below.";
+      byId("nm-hint").textContent = "They do meet in what they do to the body, which is the finding "
+        + "above this one.";
       byId("nm-hint").hidden = false;
     }
     describeNerds("none");

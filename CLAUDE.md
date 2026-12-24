@@ -303,6 +303,13 @@ The four, so nobody has to rediscover the shape of it:
 4. The action gate dropped 12 drugs from `pd.json` and they fell straight out of the Lab's picker with
    it, aripiprazole among them. **Removing a claim must never remove the drug.**
    `test_taking_a_false_claim_away_does_not_take_the_drug_out_of_the_lab`.
+5. The organ views went into the Lab on 24 December 2026 and the route is only half built. A body
+   finding draws its own organ, and the Lab is reached from the Molecule screen, from the interaction
+   box on Today, or by typing a pair. But **the interaction of the day is picked by `cyp.daily_pair`,
+   which only ever chooses a clearance pair**, so the one route that arrives by itself every morning
+   can never land on a body only pair. Until the interaction of the day alternates by kind, a drawing
+   of a synapse is something he has to go looking for. `test_the_unlinked_prototype_routes_are_deliberate`
+   names the route; it cannot name a morning that does not happen.
 
 ## Code conventions
 * Python, modular, one job per module.

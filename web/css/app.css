@@ -948,3 +948,22 @@ h2 {
   font-size: var(--text-sm);
   line-height: 1.55;
 }
+
+/* The organ scene inside a body finding. The card itself is css/organ.css, shared with the two
+   prototype pages; this is only the plate it sits on, which belongs to the Lab.
+
+   One per finding, so a pair in two groups gets two of these, stacked, each self contained. There is
+   deliberately nothing that joins them: a frame around both, or one scene with two things lit, would
+   be drawing a combined claim, and we have a source for each finding separately and none for the sum. */
+.pd-scene {
+  margin: var(--space-lg) 0 var(--space-xl);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+}
+.pd-scene dl.organ-legend {
+  padding: var(--space-lg);
+  border-top: 1px solid var(--line);
+  background: var(--tray);
+}

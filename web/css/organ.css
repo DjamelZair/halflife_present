@@ -12,8 +12,12 @@
  * No colour is written here. The lit tone is whichever token the organ already owns, picked up per
  * organ below, so the dot beside a legend row is the same colour as the thing it is pointing at. */
 
-.organ-card[data-organ="heart"] { --organ-lit: var(--heart-lit); }
-.organ-card[data-organ="synapse"] { --organ-lit: var(--syn-lit); }
+/* On the attribute and not on the card, because the legend sits outside the card: the prototype
+   pages put it in the words below the drawing and the Lab puts it under the scene plate. Scoped to
+   the card, the one filled dot on a legend, the one saying which row is the subject, came out in no
+   colour at all, in both themes, on every page. */
+[data-organ="heart"] { --organ-lit: var(--heart-lit); }
+[data-organ="synapse"] { --organ-lit: var(--syn-lit); }
 
 .organ-stage { position: relative; }
 .organ-card[data-organ="heart"] .organ-stage { cursor: pointer; }
