@@ -27,6 +27,7 @@ TARGET_ALIAS_TABLE = DATA_DIR / "target_aliases.csv"  # that source's target ids
 TARGET_EFFECT_TABLE = DATA_DIR / "target_effects.csv"  # our own small curated part, a source per row
 QT_LABEL_TABLE = DATA_DIR / "qt_labels.csv"          # the clinical half of the QT gate, quoted from labels
 CONDUCTION_LABEL_TABLE = DATA_DIR / "conduction_labels.csv"  # the second way into the conduction group
+CONDUCTION_CRAWL = OUTPUT_ROOT / "conduction_crawl.json"     # who was asked, so silence can be counted
 
 # clean white look with dark navy as the main colour, he likes navy
 # one place to change it, everything else reads from here

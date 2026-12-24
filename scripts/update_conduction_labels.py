@@ -59,6 +59,7 @@ conditioned on a disease.
 import argparse
 import re
 import sys
+import json
 from datetime import date
 from pathlib import Path
 
@@ -123,9 +124,15 @@ def main(only: list[str] | None) -> None:
         everyone += sorted(extra)
     drugs = only or everyone
     others = {d for d in cyp.all_drugs() if " and " not in d and len(d) > 5}
-    rows, checked, skipped = [], 0, []
+    # which drugs were actually looked at matters as much as which ones matched. The target route and
+    # the label route are the only check either one gets, and "they agree" is only a number if we know
+    # the drugs where one route spoke and the other was asked and stayed silent. Without this list a
+    # silent drug is indistinguishable from a drug openFDA has no single ingredient label for.
+    rows, checked, skipped, silent, unreadable = [], 0, [], [], []
     for n, drug in enumerate(drugs, 1):
         label = label_for(drug)
+        if not label:
+            unreadable.append(to_inn(drug).lower())
         if label:
             checked += 1
             quote = slowing_sentence(label, drug, others - {drug})
@@ -137,6 +144,8 @@ def main(only: list[str] | None) -> None:
                              "label": (label.get("openfda", {}).get("generic_name") or [drug])[0].lower(),
                              "url": DAILYMED + set_id if set_id else "https://open.fda.gov/apis/drug/label/",
                              "retrieved": today})
+            else:
+                silent.append(to_inn(drug).lower())
         if n % 25 == 0:
             print(f"{n} of {len(drugs)}", flush=True)
     table = pd.DataFrame(rows, columns=["drug", "quote", "label", "url", "retrieved"])
@@ -144,6 +153,12 @@ def main(only: list[str] | None) -> None:
         kept = pd.read_csv(config.CONDUCTION_LABEL_TABLE, keep_default_na=False)
         table = pd.concat([kept[~kept["drug"].isin([to_inn(d).lower() for d in only])], table])
     table.sort_values("drug").to_csv(config.CONDUCTION_LABEL_TABLE, index=False)
+    if not only:  # a partial run would write a partial denominator, which is worse than none
+        config.CONDUCTION_CRAWL.parent.mkdir(parents=True, exist_ok=True)
+        config.CONDUCTION_CRAWL.write_text(json.dumps(
+            {"retrieved": today, "asked": len(drugs), "readable": checked,
+             "matched": sorted(r["drug"] for r in rows), "excluded": sorted(skipped),
+             "silent": sorted(silent), "unreadable": sorted(unreadable)}, indent=1), encoding="utf-8")
     print(f"\n{len(rows)} of {checked} drugs with a single ingredient label say they slow conduction")
     for r in rows:
         print(f"\n  {r['drug']}\n    {r['quote'][:220]}")
