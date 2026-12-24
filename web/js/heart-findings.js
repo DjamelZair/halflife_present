@@ -23,6 +23,7 @@ export const FINDINGS = {
     lit: [],
     period: 0.92, avGap: 0.15, repolarise: 0.30,
     trace: "plain",
+    ecg: "Nothing is marked, because there is no finding here to mark.",
     legend: [["Nothing lit", "no pharmacodynamic finding for this pair, so nothing is marked"]],
   },
   conduction: {
@@ -30,6 +31,7 @@ export const FINDINGS = {
     lit: ["sa-node", "av-node"],
     period: 1.34, avGap: 0.29, repolarise: 0.30,
     trace: "pr",
+    ecg: "Beats further apart, and the P wave further from the spike. Resting trace dotted behind.",
     legend: [
       ["Sinoatrial node", "lit, this finding is about how fast it fires"],
       ["Atrioventricular node", "lit, this finding is about the delay it adds"],
@@ -42,6 +44,7 @@ export const FINDINGS = {
     lit: VENTRICLES,
     period: 0.92, avGap: 0.15, repolarise: 0.52,
     trace: "qt",
+    ecg: "Same rate, but the T wave sits further from the spike. Resting trace dotted behind.",
     legend: [
       ["Ventricular myocardium", "lit, this finding is about how long repolarisation takes"],
       ["Conduction system", "not lit, QT is not a conduction finding"],

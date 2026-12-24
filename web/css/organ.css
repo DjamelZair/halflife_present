@@ -1,0 +1,68 @@
+/* One organ card, wherever it is shown: the two prototype pages and inside a Lab finding.
+ *
+ * The two pages had a copy each of all of this, which was tolerable while they were the only places
+ * an organ appeared. The Lab shows one inside every body finding, and a third copy of the legend rows
+ * and the tone of a caption is a third thing to keep in step.
+ *
+ * Every selector is scoped under .organ-card and named for it. That is not tidiness: app.css already
+ * uses .stage for the molecule, .legend for the atom colours and .hint for a form hint, and the Lab
+ * loads both stylesheets, so the unscoped names the prototype pages used would have quietly restyled
+ * three other things the first time an organ appeared on the main app.
+ *
+ * No colour is written here. The lit tone is whichever token the organ already owns, picked up per
+ * organ below, so the dot beside a legend row is the same colour as the thing it is pointing at. */
+
+.organ-card[data-organ="heart"] { --organ-lit: var(--heart-lit); }
+.organ-card[data-organ="synapse"] { --organ-lit: var(--syn-lit); }
+
+.organ-stage { position: relative; }
+.organ-card[data-organ="heart"] .organ-stage { cursor: pointer; }
+
+canvas.organ-canvas { display: block; width: 100%; aspect-ratio: 1 / 1; }
+svg.organ-svg { display: block; width: 100%; aspect-ratio: 440 / 340; }
+
+/* The tap target, and a real button so a keyboard reaches it. It used to be a span with
+   pointer-events: none, which looked like a control and was not one. */
+.organ-hint {
+  position: absolute; left: 14px; bottom: 12px;
+  font: inherit; font-size: 11px; letter-spacing: .09em; text-transform: uppercase;
+  color: var(--faint); background: color-mix(in srgb, var(--panel) 72%, transparent);
+  border: 1px solid var(--line); border-radius: 999px;
+  /* 44 px of target, with the ring still reading as a small pill. The padding does the work and the
+     text stays the size it was, because a bigger pill on top of the drawing covers the drawing. */
+  padding: 5px 11px; min-height: var(--touch); display: inline-flex; align-items: center;
+  backdrop-filter: blur(7px); cursor: pointer;
+  transition: opacity .5s cubic-bezier(.32,.72,0,1);
+}
+.organ-hint:hover { color: var(--text); }
+
+/* the trace gets its own tray rather than sitting loose between the heart and the caption */
+.organ-tray { padding: 13px 13px 0; border-top: 1px solid var(--line); background: var(--tray); }
+canvas.organ-trace {
+  display: block; width: 100%; height: 116px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+}
+.organ-tracenote, .organ-drawn { font-size: 11px; color: var(--faint); line-height: 1.5; }
+.organ-tracenote { margin: 8px 2px 12px; }
+.organ-drawn { padding: 11px 15px; border-top: 1px solid var(--line); background: var(--tray); margin: 0; }
+
+/* The labels live out here rather than inside the viewBox. In there they scaled with the drawing and
+   came out at about nine effective pixels on a phone, which is the kind of fix that looks done and is
+   not. Out here 11 px is 11 px at every card width.
+
+   No colour here on purpose. A label sits on the panel, on a receded structure or on one at full
+   resting tone, and those are three very different backgrounds, so synapse-scene.js picks the ink
+   from whatever is actually behind each one. */
+.organ-labels { position: absolute; inset: 0; pointer-events: none; }
+.organ-labels span {
+  position: absolute; white-space: pre-line; width: max-content;
+  font-size: 11px; line-height: 1.35; letter-spacing: .07em; text-transform: uppercase;
+}
+
+dl.organ-legend { margin: 0; font-size: 12.5px; }
+dl.organ-legend dt { display: flex; align-items: center; gap: 8px; color: var(--text); font-weight: 500; }
+dl.organ-legend dd { margin: 0 0 9px 16px; color: var(--muted); line-height: 1.45; }
+dl.organ-legend dd:last-of-type { margin-bottom: 0; }
+.organ-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.organ-dot.on { background: var(--organ-lit); box-shadow: 0 0 9px var(--organ-lit); }
+.organ-dot.off { background: transparent; border: 1px solid var(--faint); }

@@ -14,10 +14,13 @@ const { FINDINGS: SYN, SYNAPSE } = await import("../web/js/synapse-findings.js")
 const { silentTone, toneOf } = await import("../web/js/synapse-scene.js");
 const { contrast } = await import("../web/js/organ-scene.js");
 
-/* The two palettes as the page actually sets them, read out of the stylesheet rather than restated,
-   so a token edit moves the numbers below instead of quietly leaving them behind. */
+/* The two palettes as the app actually sets them, read out of the tokens file rather than restated,
+   so a token edit moves the numbers below instead of quietly leaving them behind. This used to read
+   web/synapse.html, because that page carried its own copy of the organ colours while it was an
+   unlinked prototype. They are in web/css/tokens.css now, which is where the one rule about colours
+   always said they belonged, and the Lab needed them there to draw an organ at all. */
 import { readFileSync } from "node:fs";
-const page = readFileSync(new URL("../web/synapse.html", import.meta.url), "utf8");
+const page = readFileSync(new URL("../web/css/tokens.css", import.meta.url), "utf8");
 const palettes = {};
 for (const [theme, selector] of [["dark", ':root[data-theme="dark"] {'], ["light", ':root[data-theme="light"] {']]) {
   const block = page.slice(page.indexOf(selector), page.indexOf("}", page.indexOf(selector)));

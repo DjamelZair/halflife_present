@@ -215,10 +215,15 @@ The person building it (the repo owner) wants the **easiest version** first.
     the lit tone is lighter than the tone a receded structure takes, and on a pale page it is
     darker.** The synapse had the same bug spelled differently, as `mix-blend-mode: screen` in both
     themes, which adds nothing on paper.
-  * **Debt: `web/heart.html` and `web/synapse.html` hold their own `--heart-*` and `--syn-*` colours**
-    instead of `web/css/tokens.css`, which breaks the one rule about colours. Both pages are live and
-    unlinked. They move into the tokens file once the look is signed off, not before, because they are
-    prototype values and putting them in the app's token file would pollute it.
+  * **Paid, 24 December 2026: the `--heart-*` and `--syn-*` colours are in `web/css/tokens.css`.**
+    They were in the two prototype pages, which broke the one rule about colours, and the plan was to
+    move them once the look was signed off. The Lab forced it rather than the sign off: a body finding
+    now draws an organ inside its own card, and an app screen cannot read a colour that only exists in
+    an unlinked prototype. The surface set the two pages shared (`--panel`, `--tray`, `--line`,
+    `--muted`, `--faint`) came with them, verbatim and new to the app. Both pages now link
+    `tokens.css` and `organ.css` like the Lab does, so neither can drift from it. The dead `--organ-*`
+    tokens went with `pd-organ.js`. `tests/organ_check.mjs` reads its palette out of `tokens.css` now,
+    and the lit cue test refuses any page that sets an organ colour of its own again.
   * **Reachability**, found four times now. It has its own section below, read that one.
   * **Partial agonism at D2 is the next row to propose after the monoamine reuptake ones.** The action
     gate correctly threw aripiprazole, brexpiprazole and cariprazine out of the D2 blockade group,
@@ -287,10 +292,12 @@ morning push. If there is no route, that is the bug, and it ships with the chang
 The four, so nobody has to rediscover the shape of it:
 1. The body finding sat below the search fields, under a heading announcing the opposite. Correct and
    rendered for 98% of pairs, and nobody got to it. `test_a_body_finding_is_never_below_the_drug_fields`.
-2. `web/heart.html`, `web/synapse.html`, `web/pd-organ.html` and `web/molecule-lab.html` are pages
-   nothing links to, which is the same failure by design. `test_the_unlinked_prototype_routes_are_deliberate`
-   pins which routes are deliberately unreachable, and every one of the four belongs in that list until
-   it enters the Lab, at which point the test is where that is said out loud.
+2. `web/heart.html`, `web/synapse.html` and `web/molecule-lab.html` are pages nothing links to,
+   which is the same failure by design. `test_the_unlinked_prototype_routes_are_deliberate` pins which
+   routes are deliberately unreachable, and every one belongs in that list until it enters the Lab, at
+   which point the test is where that is said out loud. `web/pd-organ.html` was the fourth and is
+   deleted: it was the schematic heart the real mesh replaced, and the only way off that list which is
+   not "it went into the Lab" is to go.
 3. The Molecule screen hides the way into the Lab unless the drug has an FDA row, so 106 of the 147
    drugs with a body finding offer no route at all. The button goes by either list.
 4. The action gate dropped 12 drugs from `pd.json` and they fell straight out of the Lab's picker with

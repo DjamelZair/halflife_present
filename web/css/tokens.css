@@ -108,17 +108,34 @@
   --vessel-lining: #F4A9C0;
   --vessel-cell: #E8436E;
   --vessel-far: #3A1638;
-  /* the schematic heart and ecg in the pd story. calm on purpose: a slowed heart is a
-     finding, not an emergency, so there is no red and nothing that reads as an alarm */
-  --organ-wall: #5B74AB;
-  --organ-fill: rgba(143, 211, 255, 0.07);
-  --organ-active: rgba(143, 211, 255, 0.20);
-  --organ-node: #E6ECF7;
-  --organ-wave: #E6ECF7;
-  --organ-trace: #E6ECF7;
-  --organ-qt: #B45CD6;
-  --organ-drug-a: #8FD3FF;
-  --organ-drug-b: #B45CD6;
+  /* The organ views, the heart and the synapse. They were in web/heart.html and web/synapse.html
+     while both pages were unlinked prototypes, which broke the one rule about colours, and the entry
+     in CLAUDE.md said they move here once the look is signed off. They are here because the Lab now
+     draws an organ inside a body finding: a prototype page can carry its own palette, an app screen
+     cannot, and two copies of a lit tone is how the two organs drift apart.
+
+     The surface set first. Both pages held a verbatim copy of these five and the app had none of
+     them, so there is nothing to reconcile: they are new here. */
+  --panel: #0C1226;
+  --tray: #121A33;
+  --line: rgba(159, 194, 255, 0.14);
+  --muted: #93A6CC;
+  --faint: #64759B;
+  /* the heart. a mesh from CT images, so these are tissue colours and a lit tone */
+  --heart-muscle: #6B1F33;
+  --heart-inner: #C0495F;
+  --heart-sheen: #C98A99;
+  --heart-wire: #E9CB92;
+  --heart-lit: #8FD3FF;
+  --heart-recede: #24142A;
+  --heart-inside-alpha: 0.28;
+  --heart-exposure: 0.92;
+  /* the synapse. authored line by line, no scan behind it. it shares the heart's lit tone on
+     purpose: one cue, one colour, whichever organ a finding lands in */
+  --syn-cell: #5A4068;
+  --syn-lit: #8FD3FF;
+  --syn-recede: #16122A;
+  --syn-transmitter: #E9CB92;
 }
 
 :root[data-theme="light"] {
@@ -166,16 +183,43 @@
   --vessel-lining: #FBD5E0;
   --vessel-cell: #E0335F;
   --vessel-far: #F6D9E3;
-  --organ-wall: #5B6F96;
-  --organ-fill: rgba(47, 85, 200, 0.09);
-  --organ-active: rgba(47, 85, 200, 0.16);
-  --organ-node: #0B1F3A;
-  --organ-wave: #2F55C8;
-  --organ-trace: #0B1F3A;
-  --organ-qt: #7B2FA8;
-  --organ-drug-a: #2F55C8;
-  --organ-drug-b: #8A3FB0;
-
+  /* the organ views, light. not a flip of the block above: on a pale page the lit cue has to be the
+     darkest thing on the card rather than the brightest, because adding light to paper adds nothing.
+     tests/test_halflife.py pins that rule from these values alone */
+  --panel: #FFFFFF;
+  --tray: #E9EEF7;
+  --line: rgba(11, 31, 58, 0.12);
+  --muted: #4A5875;
+  --faint: #7E8CA8;
+  --heart-muscle: #8E3049;
+  --heart-inner: #D4697E;
+  --heart-sheen: #E8B3BE;
+  --heart-wire: #A8761F;
+  /* the same value the synapse uses for its lit tone in light, which it should be: the two organs
+     are the same cue in the same app, and in dark they already shared #8FD3FF. #1E54C4 measured
+     3.03:1 at the core of the cue against the tissue round it and this measures 3.55:1, on the
+     way to 4.62 once the veil below is fixed too */
+  --heart-lit: #16388C;
+  --heart-recede: #C2B4BE;
+  /* The conduction system sits inside the muscle and we look through it, so how thick that veil is
+     decides whether the lit node survives the trip out. On a dark page a pale veil lets added
+     light through, which is why 0.28 is generous in dark. On a pale page the same veil dilutes
+     ink, and this sat HIGHER than dark at 0.46, backwards for the same reason the emissive was:
+     it was set to stop a translucent organ vanishing against white, and it bought that by washing
+     out the one thing on the card that has to be found. Measured at the core of the cue: 3.55:1 at
+     0.46 and 4.62:1 at 0.26, with the organ still clearly an organ. */
+  --heart-inside-alpha: 0.26;
+  --heart-exposure: 1.05;
+  --syn-cell: #7B5C8D;
+  /* a deeper blue than the app's accent, because in light mode the signal is the darkest thing on
+     the card rather than the brightest, and #1E54C4 could not clear 3:1 against a receded
+     neighbour at any mix at all: 2.73:1 was its ceiling */
+  --syn-lit: #16388C;
+  /* and the recede had to actually recede. at #C9BFD2 a receded structure sat only 2.46:1 off the
+     white card while the lit one could not get past it, which is the light mirror of the dark
+     theme where recede sits almost on the panel colour */
+  --syn-recede: #DCD5E1;
+  --syn-transmitter: #9A6A14;
 }
 
 /* the interaction card looks the same in both modes on the inside, its text is always on a dark surface */

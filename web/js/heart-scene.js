@@ -396,6 +396,19 @@ export function createHeartScene(canvas, { gltf, marks }, options = {}) {
     onBeat(fn) { onBeat = fn; },
     start() { if (!raf) raf = requestAnimationFrame(tick); },
     stop() { cancelAnimationFrame(raf); raf = 0; },
+    /* Give the WebGL context back.
+
+       Needed because of the Lab rather than because of the prototype page: there a heart is built once
+       and lives as long as the page does, but in the Lab a card is thrown away and rebuilt every time
+       the pair changes. A browser keeps a small number of contexts, about sixteen, and silently drops
+       the oldest when a new one asks, so without this the thing that eventually goes black is not this
+       card. It is whichever canvas has been alive longest, which is the molecule on Today. */
+    dispose() {
+      cancelAnimationFrame(raf);
+      raf = 0;
+      renderer.dispose();
+      renderer.forceContextLoss();
+    },
     renderStill(t = 0.42) { apply(t); renderer.render(scene, camera); },
     get reducedMotion() { return still; },
   };

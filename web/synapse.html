@@ -4,49 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The synapse step, prototype</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<!-- the app's own tokens and the shared organ card, the same two files the Lab loads, so this page
+     and the Lab cannot drift apart in either colour or layout -->
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/organ.css">
 <style>
-  /* Prototype only, same debt as heart.html. These move into web/css/tokens.css once the look is
-     signed off, nothing else in the app is allowed to hold a colour.
-
-     The resting tone is a dulled plum because the pharmacodynamic section of the Lab is already
-     marked with --jewel-plum, so the synapse at rest belongs to that part of the app by colour. The
-     lit tone is the same --jewel-ice the heart uses, on purpose: the signal has to mean the same
-     thing on both views or the viewer has to learn the language twice. */
-  :root[data-theme="dark"] {
-    --page: #070B18;
-    --panel: #0C1226;
-    --tray: #121A33;
-    --line: rgba(159, 194, 255, 0.14);
-    --text: #E8EFFF;
-    --muted: #93A6CC;
-    --faint: #64759B;
-    --syn-cell: #5A4068;
-    --syn-lit: #8FD3FF;
-    --syn-recede: #16122A;
-    --syn-transmitter: #E9CB92;
-  }
-  :root[data-theme="light"] {
-    --page: #F4F7FC;
-    --panel: #FFFFFF;
-    --tray: #E9EEF7;
-    --line: rgba(11, 31, 58, 0.12);
-    --text: #0B1F3A;
-    --muted: #4A5875;
-    --faint: #7E8CA8;
-    --syn-cell: #7B5C8D;
-    /* a deeper blue than the app's accent, because in light mode the signal is the darkest thing on
-       the card rather than the brightest, and #1E54C4 could not clear 3:1 against a receded
-       neighbour at any mix at all: 2.73:1 was its ceiling */
-    --syn-lit: #16388C;
-    /* and the recede had to actually recede. at #C9BFD2 a receded structure sat only 2.46:1 off the
-       white card while the lit one could not get past it, which is the light mirror of the dark
-       theme where recede sits almost on the panel colour */
-    --syn-recede: #DCD5E1;
-    --syn-transmitter: #9A6A14;
-  }
 
   * { box-sizing: border-box; }
   body {
@@ -90,34 +52,9 @@
     flex: 1; display: flex; flex-direction: column;
   }
   .meta { flex: 1; }
-  .stage { position: relative; }
-  svg.synapse { display: block; width: 100%; aspect-ratio: 440 / 340; }
-  /* the labels live out here rather than inside the viewBox. in there they scaled with the drawing
-     and came out at about nine effective pixels on a phone, which is the kind of fix that looks done
-     and is not. out here 11 px is 11 px at every card width.
-
-     no colour here on purpose. a label sits on the panel, on a receded structure or on one at full
-     resting tone, and those are three very different backgrounds, so synapse-scene.js picks the ink
-     from whatever is actually behind each one */
-  .syn-labels { position: absolute; inset: 0; pointer-events: none; }
-  .syn-labels span {
-    position: absolute; white-space: pre-line; width: max-content;
-    font-size: 11px; line-height: 1.35; letter-spacing: .07em; text-transform: uppercase;
-  }
-  .drawn {
-    padding: 11px 15px; border-top: 1px solid var(--line); background: var(--tray);
-    font-size: 11px; color: var(--faint); line-height: 1.5;
-  }
   .meta { padding: 15px 17px 17px; border-top: 1px solid var(--line); }
   .pair { font-family: "Space Grotesk", sans-serif; font-size: 15px; margin: 0 0 3px; }
   .kind { font-size: 11.5px; letter-spacing: .13em; text-transform: uppercase; color: var(--faint); margin: 0 0 11px; }
-  dl.legend { margin: 0; font-size: 12.5px; }
-  dl.legend dt { display: flex; align-items: center; gap: 8px; color: var(--text); font-weight: 500; }
-  dl.legend dd { margin: 0 0 9px 16px; color: var(--muted); line-height: 1.45; }
-  dl.legend dd:last-of-type { margin-bottom: 0; }
-  .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
-  .dot.on { background: var(--syn-lit); box-shadow: 0 0 9px var(--syn-lit); }
-  .dot.off { background: transparent; border: 1px solid var(--faint); }
   .note { font-size: 11.5px; color: var(--faint); margin: 13px 0 0; line-height: 1.55; }
   footer { max-width: 1180px; margin: 40px auto 0; font-size: 11.5px; color: var(--faint); line-height: 1.7; }
   footer a { color: var(--muted); }
@@ -154,8 +91,10 @@
 </footer>
 
 <script type="module">
-import { buildSynapse, paintSynapse, paintLeaders, labelInk, legendFor, CYCLE, LABELS, LABEL_BOX,
-  STILL_AT, FINDINGS } from "./js/synapse-scene.js";
+/* Only the three cards and their words live here. The drawing is js/synapse-scene.js and everything
+   that puts one on a page is js/synapse-card.js, which the Lab uses too. */
+import { mountSynapse } from "./js/synapse-card.js";
+import { el, repaintOrgans } from "./js/organ-card.js";
 
 const CARDS = [
   { finding: "reuptake", pair: "Sertraline + fluoxetine", kind: "Raises synaptic serotonin",
@@ -167,8 +106,7 @@ const CARDS = [
         + "as it always did and is cleared as it always was. What changes is the answer at the far "
         + "side." },
   // the neutral pair is two drugs that each have a finding with something else, just not with each
-  // other. the heart page uses amoxicillin and paracetamol, which is weaker: neither is in the Lab's
-  // universe at all, so the card is true only because there is nothing to compare
+  // other. the heart page's baseline is the same idea taken further: there the two nearly meet
   { finding: "none", pair: "Sertraline + verapamil", kind: "No pharmacodynamic finding",
     note: "The neutral baseline. Sertraline is in the serotonin group and verapamil is in the "
         + "conduction one, but they are in none of the same group, so no part of the drawing is the "
@@ -176,82 +114,18 @@ const CARDS = [
         + "table, not a claim that the two do nothing to the body together." },
 ];
 
-const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-
 const grid = document.getElementById("grid");
-const scenes = [];
 for (const card of CARDS) {
-  const shell = document.createElement("div");
-  shell.className = "shell";
-  shell.innerHTML = `
-    <div class="plate">
-      <div class="stage">
-        <svg class="synapse"></svg>
-        <div class="syn-labels"></div>
-      </div>
-      <p class="drawn">Drawn, not imaged. ${still ? "One frame, because you asked for less motion."
-                                                   : "It loops."} Shape only, never an amount.</p>
-      <div class="meta">
-        <p class="pair">${card.pair}</p>
-        <p class="kind">${card.kind}</p>
-        <dl class="legend">
-          ${legendFor(FINDINGS[card.finding]).map(({ name, says, lit }) =>
-            `<dt><span class="dot ${lit ? "on" : "off"}"></span>${name}</dt><dd>${says}</dd>`).join("")}
-        </dl>
-        <p class="note">${card.note}</p>
-      </div>
-    </div>`;
+  const shell = el("div", "shell");
+  const plate = el("div", "plate");
+  shell.append(plate);
   grid.append(shell);
-  const svg = shell.querySelector("svg");
-  svg.setAttribute("aria-label", `${card.kind}. ${card.note}`);
-  // placed by the same viewBox numbers the drawing uses, so a label still points at its own part
-  const layer = shell.querySelector(".syn-labels");
-  const marks = LABELS.map((label) => {
-    const span = document.createElement("span");
-    span.textContent = label.text;
-    span.style.left = `${(label.x / LABEL_BOX.w) * 100}%`;
-    span.style.top = `${(label.y / LABEL_BOX.h) * 100}%`;
-    span.style.transform = label.anchor === "middle" ? "translate(-50%, -50%)"
-      : label.anchor === "end" ? "translate(-100%, -50%)" : "translateY(-50%)";
-    layer.append(span);
-    return { span, over: label.over };
-  });
-  scenes.push({ parts: buildSynapse(svg), finding: FINDINGS[card.finding], marks });
-}
 
-const palette = () => {
-  const read = getComputedStyle(document.documentElement);
-  return {
-    cell: read.getPropertyValue("--syn-cell").trim(),
-    lit: read.getPropertyValue("--syn-lit").trim(),
-    recede: read.getPropertyValue("--syn-recede").trim(),
-    transmitter: read.getPropertyValue("--syn-transmitter").trim(),
-    edge: read.getPropertyValue("--panel").trim(),
-    // for the silent structures. never the lit tone: that is the one colour on the card
-    // that means something, and an outline in it would say the vesicles were the subject
-    ink: read.getPropertyValue("--muted").trim(),
-  };
-};
-
-function paintAll(seconds) {
-  const colours = palette();
-  for (const scene of scenes) {
-    paintSynapse(scene.parts, scene.finding, colours, seconds);
-    paintLeaders(scene.parts, scene.finding, colours);
-    for (const mark of scene.marks) {
-      mark.span.style.color = labelInk(scene.finding, mark.over, colours);
-    }
-  }
-}
-
-if (still) {
-  // one frame and nothing else. the moment is chosen in synapse-scene.js so the crowded cleft and the
-  // quiet one are least alike, because a still that happens to catch an empty gap says nothing
-  paintAll(STILL_AT);
-} else {
-  const start = performance.now();
-  const tick = (now) => { paintAll((now - start) / 1000); requestAnimationFrame(tick); };
-  requestAnimationFrame(tick);
+  const mounted = mountSynapse(plate, { finding: card.finding, says: `${card.kind}. ${card.note}` });
+  const meta = el("div", "meta");
+  meta.append(el("p", "pair", card.pair), el("p", "kind", card.kind), mounted.legend(),
+              el("p", "note", card.note));
+  plate.append(meta);
 }
 
 const button = document.getElementById("theme");
@@ -259,7 +133,7 @@ button.addEventListener("click", () => {
   const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
   document.documentElement.dataset.theme = next;
   button.textContent = next === "dark" ? "Switch to light" : "Switch to dark";
-  if (still) paintAll(STILL_AT);
+  repaintOrgans();
 });
 
 document.title = "ready";

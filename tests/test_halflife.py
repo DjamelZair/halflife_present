@@ -2300,13 +2300,16 @@ def test_the_lit_cue_is_light_on_a_dark_page_and_ink_on_a_pale_one():
         r, g, b = (channel(c) for c in channels(value))
         return 0.2126 * r + 0.7152 * g + 0.0722 * b
 
-    organs = {"heart": ("web/heart.html", "--heart-lit", "--heart-recede"),
-              "synapse": ("web/synapse.html", "--syn-lit", "--syn-recede")}
-    for organ, (page, lit_name, recede_name) in organs.items():
-        body = (config.ROOT / page).read_text()
-        # the dark block comes first in both pages and the light block sits under [data-theme="light"]
-        light_at = body.index('[data-theme="light"]')
-        for theme, text in (("dark", body[:light_at]), ("light", body[light_at:])):
+    # one file for both organs now. these were in web/heart.html and web/synapse.html while those were
+    # unlinked prototypes carrying their own palettes, which is the one thing the colour rule forbids.
+    # the Lab draws an organ inside a body finding, so they had to come here, and the check got
+    # shorter: a third organ added to the app inherits this rule by being in the same file
+    tokens = (config.ROOT / "web/css/tokens.css").read_text()
+    # the dark block comes first and the light block sits under [data-theme="light"]
+    light_at = tokens.index('[data-theme="light"]')
+    organs = {"heart": ("--heart-lit", "--heart-recede"), "synapse": ("--syn-lit", "--syn-recede")}
+    for organ, (lit_name, recede_name) in organs.items():
+        for theme, text in (("dark", tokens[:light_at]), ("light", tokens[light_at:])):
             found = {}
             for name in (lit_name, recede_name):
                 line = re.search(rf"{re.escape(name)}:\s*(#[0-9A-Fa-f]{{6}})", text)
@@ -2328,6 +2331,15 @@ def test_the_lit_cue_is_light_on_a_dark_page_and_ink_on_a_pale_one():
     assert "(0.3 - luminance(behind)) / 0.18" in scene
     assert "(0.5 + pulse * 0.75) * glow" in scene, "the lit wire's emissive must follow the page"
     assert "(anyLit ? 0.12 : 0.28) * glow" in scene
+
+    # and no page may hold an organ colour of its own again. this is the debt that was recorded for a
+    # fortnight rather than paid: two prototype pages with a lit tone each, which is how the heart and
+    # the synapse ended up disagreeing about what lit looks like in light mode in the first place
+    for page in ("web/heart.html", "web/synapse.html", "web/index.html"):
+        body = (config.ROOT / page).read_text()
+        for name in ("--heart-lit", "--heart-recede", "--syn-lit", "--syn-recede"):
+            assert f"{name}:" not in body, (f"{page} sets {name} itself. Organ colours live in "
+                                           "web/css/tokens.css, like every other colour in the app.")
 
 
 def test_the_organ_contract_the_heart_and_the_synapse_share():
@@ -2407,9 +2419,12 @@ def test_the_unlinked_prototype_routes_are_deliberate():
     unreachable for now. This test is the record of that, so the day one of them goes into the Lab the
     assertion here fails and whoever did it has to say so out loud and add the reachability check."""
     web = config.ROOT / "web"
-    # all four, not the two newest. pd-organ.html and molecule-lab.html are prototypes too and were
-    # sitting outside this list, which made the list itself an incomplete answer to the same question
-    unlinked = ["heart.html", "synapse.html", "pd-organ.html", "molecule-lab.html"]
+    # pd-organ.html was in this list and is gone: it was the schematic heart the real mesh replaced,
+    # and a superseded prototype left lying about is a page somebody eventually copies from. Deleting
+    # it is the only way off this list that is not "it went into the Lab"
+    unlinked = ["heart.html", "synapse.html", "molecule-lab.html"]
+    assert not (web / "pd-organ.html").exists(), "the superseded organ prototype is back"
+    assert not (web / "js/pd-organ.js").exists()
     linked = (web / "index.html").read_text() + (web / "about.html").read_text()
     for route in unlinked:
         assert (web / route).exists(), f"{route} is pinned here as a live route and has gone missing"
