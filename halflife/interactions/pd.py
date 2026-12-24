@@ -40,6 +40,21 @@ from halflife.names import to_inn
 # group when a clinical source, the QT warning on its own label, says so too
 QT_GROUP = "prolongs-qt"
 
+# the group with a second way in, and the asymmetry with QT above is on purpose.
+#
+# QT is label REQUIRED: a target alone never puts a drug in it, because hERG binding is noisy evidence
+# and verapamil is the standing proof. Conduction is target OR label, either one on its own, because
+# the bench is not noisy here: L-type calcium blockade and beta-1 blockade at the sinus and AV node are
+# textbook rather than contested, so the mechanism is already sufficient and the label is an extra route
+# for drugs whose mechanism nobody annotated. Amiodarone is that case. ChEMBL gives it one mechanism,
+# hERG, and nothing about the node, so the target route misses it entirely while its own label says
+# "Pacerone causes symptomatic bradycardia or sinus arrest in 2% to 4% of patients".
+#
+# Do not harmonise these two gates. Making conduction label-required would throw away 39 drugs that
+# belong in it on their mechanism; making QT target-or-label would let every hERG binder in. They differ
+# because the evidence underneath them differs.
+CONDUCTION_GROUP = "slows-conduction"
+
 
 def load_targets() -> pd.DataFrame:
     """Which targets each drug acts on, as the outside source gave them."""
@@ -57,6 +72,17 @@ def load_effects() -> pd.DataFrame:
 def load_qt() -> pd.DataFrame:
     """The clinical half of the QT gate: the drug's own label warning, quoted."""
     return pd.read_csv(config.QT_LABEL_TABLE, keep_default_na=False)
+
+
+def load_conduction() -> pd.DataFrame:
+    """The second way into the conduction group: the drug's own label saying it slows the heart.
+
+    Unlike the QT table this one is not a gate, it is an alternative. A drug already in the group on
+    its mechanism stays there whether or not its label says so, and several do say so, which is the
+    only cross check these two routes get on each other."""
+    if not config.CONDUCTION_LABEL_TABLE.exists():
+        return pd.DataFrame(columns=["drug", "quote", "label", "url", "retrieved"])
+    return pd.read_csv(config.CONDUCTION_LABEL_TABLE, keep_default_na=False)
 
 
 def canonical(targets: pd.DataFrame, aliases: pd.DataFrame) -> pd.DataFrame:
@@ -105,7 +131,44 @@ def undecided_actions(effects: pd.DataFrame, rows: pd.DataFrame) -> dict[str, se
     return out
 
 
-def groups_for(drug: str, rows: pd.DataFrame, effects: pd.DataFrame, qt: set[str]) -> dict[str, list[dict]]:
+def contradictions(rows: pd.DataFrame, effects: pd.DataFrame) -> dict[tuple[str, str], dict[str, set[str]]]:
+    """Where two curated sources disagree about the direction of the same drug on the same target.
+
+    Empty is the only acceptable answer, same as undecided_actions, and for a sharper reason.
+
+    This exists because of dexamfetamine. ChEMBL files it as a releasing agent on the noradrenaline and
+    dopamine transporters; the Guide to Pharmacology files the same drug on the same two transporters as
+    an inhibitor, in human, flagged as a primary target. Our rows claim blockade, so one source keeps the
+    drug out of the group and the other walks it straight in. Unioning two sources would have taken the
+    more generous answer every time and silently published the claim our own notes say is wrong, because
+    an amfetamine is a transporter substrate that reverses transport, not a reuptake blocker.
+
+    So a disagreement is not a row to merge, it is a row to stop on. One source being coarser than another
+    is ordinary and the action gate already handles it; two sources pointing opposite ways is a question
+    about the pharmacology that no amount of code can settle, and it needs a person. The update script
+    refuses to finish while any of these exist, the same way it refuses an action nobody has ruled on.
+
+    A disagreement is specifically: for one drug and one canonical target, one source gives an action that
+    joins a group and another gives an action that does not. Two sources both joining, or both not, agree
+    for our purposes even when they use different words, because the claim we make is the same either way."""
+    joins = joining_actions(effects)
+    seen: dict[tuple[str, str], dict[str, set[str]]] = {}
+    for row in rows.itertuples():
+        if not row.target:
+            continue
+        seen.setdefault((row.drug, row.target), {}).setdefault(row.source_name, set()).add(row.action)
+    out = {}
+    for (drug, target), by_source in seen.items():
+        if len(by_source) < 2:
+            continue
+        verdicts = {src: any(joins.get((target, a)) for a in actions) for src, actions in by_source.items()}
+        if len(set(verdicts.values())) > 1:
+            out[(drug, target)] = by_source
+    return out
+
+
+def groups_for(drug: str, rows: pd.DataFrame, effects: pd.DataFrame, qt: set[str],
+               conduction: set[str] = frozenset()) -> dict[str, list[dict]]:
     """The effect groups this drug belongs to, and which of its targets put it there.
 
     Every group but one works the same way: the drug acts on a target in a direction our table claims an
@@ -129,6 +192,12 @@ def groups_for(drug: str, rows: pd.DataFrame, effects: pd.DataFrame, qt: set[str
         # the row. a drug the source files as something other than a channel blocker is not evidence here
         found[QT_GROUP] = [part(row) for row in mine.itertuples()
                            if joins.get((row.target, row.action)) == QT_GROUP]
+    if to_inn(drug).lower() in conduction:
+        # setdefault, not assignment: this route is an alternative and not a gate, so a drug already in
+        # the group on its mechanism keeps the mechanism rows it got there with. Amiodarone arrives with
+        # an empty list because nobody annotated it a node target, and that empty list is the honest
+        # picture: the claim rests on the label, which the card shows
+        found.setdefault(CONDUCTION_GROUP, [])
     return found
 
 
@@ -140,14 +209,16 @@ def table_json() -> dict:
     rows = canonical(load_targets(), load_aliases())
     effects, qt = load_effects(), load_qt()
     gate = set(qt["drug"])
+    slowing = load_conduction()
+    slows = set(slowing["drug"])
     # the QT group is decided by the label, so a drug with a label warning belongs in the app even when
     # nobody has annotated a target for it. citalopram is the case: its label caps the dose because of QT
     # and ChEMBL knows it only as a serotonin transporter inhibitor
     joins = joining_actions(effects)
     covered = set(effects["target"])
     drugs, unclaimed = {}, {}
-    for drug in sorted(set(rows["drug"]) | gate):
-        groups = groups_for(drug, rows, effects, gate)
+    for drug in sorted(set(rows["drug"]) | gate | slows):
+        groups = groups_for(drug, rows, effects, gate, slows)
         if groups:
             drugs[drug] = groups
             continue
@@ -187,7 +258,7 @@ def table_json() -> dict:
         # the Lab by no route at all, and it is doxepin. The lie never had anywhere to happen.
         # the QT label is a source row too: foscarnet and moxifloxacin are in that group on their
         # label alone, with no target annotated anywhere, which is citalopram's case generalised
-        "known": sorted(set(rows["drug"]) | gate),
+        "known": sorted(set(rows["drug"]) | gate | slows),
         "sources": sorted(set(rows["source_name"])),
         "retrieved": max(rows["retrieved"]) if len(rows) else "",
         "effects": {r.effect: {"says": r.says, "organ": r.organ} for r in effects.itertuples()},
@@ -197,6 +268,11 @@ def table_json() -> dict:
         # the clinical half of the QT gate travels with the data, so the app can show the sentence it rests on
         "qt": {r.drug: {"quote": r.quote, "label": r.label, "url": r.url} for r in qt.itertuples()},
         "qtEffect": QT_GROUP,
+        # the label half of the conduction group, same shape as qt above and shown the same way: only
+        # ever inside its own finding, never on a card about something else
+        "conduction": {r.drug: {"quote": r.quote, "label": r.label, "url": r.url}
+                       for r in slowing.itertuples()},
+        "conductionEffect": CONDUCTION_GROUP,
     }
 
 
@@ -206,8 +282,9 @@ def findings(a: str, b: str) -> list[dict]:
     Never a number. The two drugs push the same way on the same part of the body, that is the whole claim."""
     rows = canonical(load_targets(), load_aliases())
     effects = load_effects()
-    qt = set(load_qt()["drug"])
-    first, second = groups_for(a, rows, effects, qt), groups_for(b, rows, effects, qt)
+    qt, slows = set(load_qt()["drug"]), set(load_conduction()["drug"])
+    first = groups_for(a, rows, effects, qt, slows)
+    second = groups_for(b, rows, effects, qt, slows)
     words = {r.effect: r for r in effects.drop_duplicates("effect").itertuples()}
     out = []
     for effect in sorted(set(first) & set(second)):

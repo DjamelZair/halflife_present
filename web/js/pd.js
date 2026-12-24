@@ -25,8 +25,14 @@ export function pdFindings(pd, a, b) {
          better and never listed the label as a source unless the finding was the QT one, and two
          halves of the same card disagreeing is how this was found: the card was showing evidence
          that its own sources line refused to claim. */
+      /* Conduction has a label half too now, and it obeys the same rule for the same reason: the
+         table it comes from is picked by the effect, so a card can only ever show the label that
+         belongs to it. The two gates are not the same shape underneath, though. QT requires the
+         label and conduction merely accepts it, which is why a conduction side can carry a quote,
+         a target row, or both, while a QT side without a quote cannot exist. */
       const qtFinding = effect === pd.qtEffect;
-      const labelFor = (drug) => (qtFinding ? pd.qt?.[drug?.toLowerCase()] ?? null : null);
+      const labels = qtFinding ? pd.qt : effect === pd.conductionEffect ? pd.conduction : null;
+      const labelFor = (drug) => labels?.[drug?.toLowerCase()] ?? null;
       return {
         effect,
         says: pd.effects[effect]?.says ?? "",
@@ -35,6 +41,7 @@ export function pdFindings(pd, a, b) {
         // would pad it with targets neither drug touches, and then he has to pick out which ones count
         basis: (pd.targets ?? []).filter((t) => t.effect === effect && used.has(t.target)),
         qt: qtFinding,
+        labelled: Boolean(labels),
         sides: [
           { drug: a, targets: first[effect], qt: labelFor(a) },
           { drug: b, targets: second[effect], qt: labelFor(b) },
@@ -67,9 +74,14 @@ export function restsOn(finding) {
   if (finding.basis.length) {
     parts.push(`the papers in our target table for what that target does to the ${finding.organ || "body"}`);
   }
-  if (finding.qt) {
+  if (finding.labelled) {
     const named = finding.sides.filter((s) => s.qt).map((s) => s.drug);
-    if (named.length) parts.push(`the FDA label of ${named.join(" and ")} for the QT warning itself`);
+    const many = named.length > 1;
+    const what = finding.qt ? "the QT warning itself"
+      : `saying so in ${many ? "their" : "its"} own words`;
+    if (named.length) {
+      parts.push(`the FDA ${many ? "labels" : "label"} of ${named.join(" and ")} for ${what}`);
+    }
   }
   return parts.length ? `This rests on ${parts.join(", ")}.` : "";
 }

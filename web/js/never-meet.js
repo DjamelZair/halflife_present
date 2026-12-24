@@ -2,7 +2,8 @@
 // different answers: the two never touch the same gate, they touch it in the same role, or FDA calls the
 // effect weak. lab-story-model.js works out which one, this only draws it
 
-import { buildNoFinding, noFindingWords, EXAMPLES_LINE, WEAK_LINE } from "./lab-story-model.js";
+import { boundaryLine, buildNoFinding, noFindingWords, EXAMPLES_LINE, WEAK_LINE }
+  from "./lab-story-model.js";
 
 const byId = (id) => document.getElementById(id);
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -52,6 +53,14 @@ export function showNoFinding({ cyp, model, a, b }) {
       return li;
     }));
   }
+
+  /* Why a commercial checker answers this pair and we do not. It goes on the same-role and weak
+     answers, which are the two where the pair genuinely does share a gate and the lab still says
+     nothing, and that is the combination that reads as a broken app. On the "apart" answer there is
+     no shared gate to explain away, and the sentence would be noise. */
+  const boundary = byId("nm-boundary");
+  boundary.textContent = result.reason === "apart" ? "" : boundaryLine(cyp?.victimless);
+  boundary.hidden = !boundary.textContent;
 
   // the weak line goes wherever a weak role is on screen, not only in the weak case: a chip saying
   // "weak inhibitor" next to no finding at all otherwise reads as a broken app

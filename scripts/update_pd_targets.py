@@ -156,6 +156,24 @@ def main(source: str, only: list[str] | None) -> None:
             "Add each one to actions or to ignores in data/target_effects.csv, then run the tests. Until "
             "then those drugs make no finding, which is the safe way round but is not a decision.")
 
+    # and the harder one, which only exists once there is more than one source. two curated sources can
+    # point opposite ways about the same drug on the same target, and then there is nothing to merge.
+    # dexamfetamine is the case: ChEMBL calls it a releasing agent on NET and DAT, GtoPdb calls it an
+    # inhibitor of both. Our rows claim blockade, so one source keeps it out and the other walks it in.
+    # Taking either automatically is picking a winner by accident, so this stops too
+    clashes = pd_side.contradictions(mapped, effects)
+    if clashes:
+        lines = "\n  ".join(
+            f"{drug} on {target}: " + "; ".join(f"{src} says {', '.join(sorted(a))}"
+                                                for src, a in sorted(by_source.items()))
+            for (drug, target), by_source in sorted(clashes.items()))
+        raise SystemExit(
+            f"\nThe rows are written, but two sources disagree about the direction of {len(clashes)} "
+            f"drug and target pairs:\n  {lines}\n"
+            "One of them is wrong, or our row is. Decide it by hand, write the reason into "
+            "data/target_effects.csv or drop the losing source's row, then run the tests. This is not a "
+            "merge conflict with a safe side: whichever way it is left, we publish a claim about a drug.")
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()

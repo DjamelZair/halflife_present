@@ -116,6 +116,28 @@ export const EXAMPLES_LINE = "The FDA table holds examples, not every drug, so t
 export const WEAK_LINE = "A role marked weak is FDA's own lowest category. It stays in the table because it is "
   + "worth knowing, but the lab never builds a finding on it.";
 
+/* Why this lab says nothing where a commercial checker says something, in its own words and on screen.
+ *
+ * FDA's table lists substrates in two strengths, sensitive and moderate sensitive, and has no plain
+ * "substrate" category at all. So a drug can be metabolised by an enzyme we cover and still not be in
+ * that column, and then it can never be the victim here however many inhibitors it meets. Amiodarone is
+ * exactly that: CYP3A4 makes desethylamiodarone out of it, it is not a sensitive substrate, and the
+ * model therefore has nobody to apply a ratio to.
+ *
+ * That is a boundary rather than a bug, but it is invisible from outside, and the first time he puts
+ * this next to a checker that answers he will reasonably decide the app is broken. The numbers come
+ * from the table at build time, because typed into this sentence they would be wrong the first time
+ * the FDA rebuild adds a row. */
+export function boundaryLine(victimless) {
+  if (!victimless?.sharedPairs) return "";
+  return `FDA's table only lists the substrates whose levels move a lot, its sensitive and moderate `
+    + `sensitive ones. A drug can be broken down by an enzyme here and still not be in that column, and `
+    + `then it can never be the victim: ${victimless.neverVictim} of the ${victimless.drugs} drugs in `
+    + `the table are in that position, and ${victimless.noVictimPercent}% of the pairs that share an `
+    + `enzyme have no victim for this reason. A commercial checker will often answer where this lab `
+    + `does not, and that is this boundary rather than a disagreement about the drugs.`;
+}
+
 export function noFindingWords(result) {
   const { a, b } = result.drugs;
   // a drug the FDA table has never heard of. saying "they never meet" would be a claim we cannot make,

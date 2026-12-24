@@ -1,6 +1,7 @@
 """Lookups on the FDA CYP table: which enzyme, which role, and what two drugs have in common."""
 
 import hashlib
+import itertools
 import re
 from dataclasses import dataclass
 from datetime import date
@@ -152,6 +153,40 @@ def all_pairs() -> list[tuple[str, str]]:
     # shuffled once by a hash, so neighbouring days get different enzymes and drugs.
     # hashlib and not hash(), that one changes every time Python starts
     return sorted(pairs, key=lambda vp: hashlib.sha256("|".join(vp).encode()).hexdigest())
+
+
+def victimless() -> dict[str, int]:
+    """How much of the enzyme table can never produce a ratio, counted rather than guessed.
+
+    FDA's example table lists substrates in two strengths, sensitive and moderate sensitive. There is
+    no plain "substrate" category, so a drug can be metabolised by an enzyme we cover and still not be
+    on that list. Amiodarone is exactly that: CYP3A4 turns it into desethylamiodarone, it is not a
+    sensitive substrate, and so our model can never make it the victim of a CYP3A inhibitor. That is a
+    boundary and not a bug, but it is invisible from the outside, and a pharmacist who puts our answer
+    next to a commercial checker will conclude the app is broken rather than bounded unless it says so.
+
+    These numbers go on screen, so they are computed from the table every build. Typed into prose they
+    would be wrong the first time the FDA rebuild adds a row."""
+    df = load_table()
+    df = df[~df["key"].isin(VAGUE) & ~df["key"].str.contains(" and ")]
+    victims = set(df[df["role"].isin(SUBSTRATE_ROLES)]["drug"])
+    perps = set(df[df["role"].isin(INHIBITOR_ROLES | INDUCER_ROLES)]["drug"])
+    enz: dict[str, dict[str, set[str]]] = {}
+    for r in df.itertuples():
+        enz.setdefault(r.drug, {}).setdefault(r.enzyme, set()).add(r.role)
+    shared = no_victim = 0
+    for a, b in itertools.combinations(sorted(enz), 2):
+        common = set(enz[a]) & set(enz[b])
+        if not common:
+            continue
+        shared += 1
+        if not any((enz[a][e] & SUBSTRATE_ROLES and enz[b][e] & (INHIBITOR_ROLES | INDUCER_ROLES))
+                   or (enz[b][e] & SUBSTRATE_ROLES and enz[a][e] & (INHIBITOR_ROLES | INDUCER_ROLES))
+                   for e in common):
+            no_victim += 1
+    return {"drugs": len(victims | perps), "neverVictim": len(perps - victims),
+            "sharedPairs": shared, "noVictimPairs": no_victim,
+            "noVictimPercent": round(100 * no_victim / shared) if shared else 0}
 
 
 def daily_pair(day: date) -> tuple[str, str]:

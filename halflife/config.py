@@ -26,6 +26,7 @@ PD_TARGET_TABLE = DATA_DIR / "pd_targets.csv"        # from an outside source, c
 TARGET_ALIAS_TABLE = DATA_DIR / "target_aliases.csv"  # that source's target ids mapped onto ours
 TARGET_EFFECT_TABLE = DATA_DIR / "target_effects.csv"  # our own small curated part, a source per row
 QT_LABEL_TABLE = DATA_DIR / "qt_labels.csv"          # the clinical half of the QT gate, quoted from labels
+CONDUCTION_LABEL_TABLE = DATA_DIR / "conduction_labels.csv"  # the second way into the conduction group
 
 # clean white look with dark navy as the main colour, he likes navy
 # one place to change it, everything else reads from here

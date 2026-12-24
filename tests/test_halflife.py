@@ -2853,7 +2853,15 @@ def test_a_drug_only_joins_a_group_through_an_action_that_row_claims():
         for effect, targets in groups.items():
             if effect == table["qtEffect"]:
                 continue  # that one is the label's doing, the targets under it are supporting detail
-            assert any(joins.get((t["target"], t["action"])) == effect for t in targets), (
+            claimed = any(joins.get((t["target"], t["action"])) == effect for t in targets)
+            if effect == table["conductionEffect"] and not claimed:
+                # the second route into this one group, and it is not a free pass: a drug without a
+                # qualifying target has to have brought a label quote instead. No target and no quote
+                # would mean a drug in a group for no reason anybody can read
+                assert drug in table["conduction"], (
+                    f"{drug} is in {effect} with neither a qualifying target nor a label saying so")
+                continue
+            assert claimed, (
                 f"{drug} is in {effect} and none of its targets act in a direction that row claims")
 
     # the three that were live and wrong, pinned by name so they cannot come back quietly
@@ -2996,6 +3004,137 @@ def test_the_browser_finds_the_pairs_that_act_on_the_same_part_of_the_heart(tmp_
     assert "ChEMBL" in finding["restsOn"] and "target table" in finding["restsOn"]
     # a pair with nothing in common in the body gets nothing, not a vague maybe
     assert out["verapamil,midazolam"]["count"] == 0
+
+
+CONDUCTION_SENTENCES = {
+    # the three that get in, quoted from the real labels
+    "amiodarone": ("warnings_and_cautions", ["Pacerone"],
+                   "5.7 Bradycardia Pacerone causes symptomatic bradycardia or sinus arrest with "
+                   "suppression of escape foci in 2% to 4% of patients.", True),
+    "ceritinib": ("warnings_and_cautions", ["ZYKADIA"], "Bradycardia : ZYKADIA can cause bradycardia.", True),
+    "crizotinib": ("warnings_and_cautions", ["XALKORI"], "Bradycardia: XALKORI can cause bradycardia.", True),
+    # the two that must never get in again
+    "brigatinib": ("warnings_and_cautions", ["ALUNBRIG"],
+                   "Use caution when administering ALUNBRIG in combination with antihypertensive agents "
+                   "that cause bradycardia.", False),
+    "fluvoxamine": ("drug_interactions", ["LUVOX"],
+                    "Diltiazem: Bradycardia has been reported with the coadministration of "
+                    "immediate-release fluvoxamine maleate tablets and diltiazem.", False),
+    # and a negated one, the failure mode the QT matcher was built around
+    "placebodrug": ("warnings", ["PLACEBODRUG"],
+                    "PLACEBODRUG did not cause bradycardia at any dose studied.", False),
+}
+
+
+def test_the_conduction_label_matcher_keeps_the_three_and_refuses_the_two():
+    """Permanent negative cases, because a loose rule produced both of them.
+
+    brigatinib: its label says to use caution with "antihypertensive agents that cause bradycardia".
+    The bradycardia belongs to the other agents. The drug is named in the sentence and does none of
+    the causing.
+
+    fluvoxamine is the one that matters most. "Bradycardia has been reported with the coadministration
+    of fluvoxamine and diltiazem" is a pharmacokinetic interaction: the bradycardia is diltiazem's and
+    fluvoxamine's part is inhibiting its clearance. Reading that as a shared body effect is the exact
+    confusion this whole project exists to keep apart, and a rule that produces it is the best argument
+    for the tight one.
+
+    Offline on purpose: the sentences are the fixture, so this tests the matcher and never the network."""
+    from scripts.update_conduction_labels import slowing_sentence
+    others = {d for d in cyp.all_drugs() if " and " not in d and len(d) > 5}
+    for drug, (section, brands, sentence, should_match) in CONDUCTION_SENTENCES.items():
+        label = {section: [sentence], "openfda": {"brand_name": brands}}
+        got = slowing_sentence(label, drug, others - {drug})
+        assert bool(got) is should_match, (
+            f"{drug}: expected {'a match' if should_match else 'no match'}, got {got!r}")
+
+
+def test_quinidine_is_a_deliberate_exclusion_with_its_reason_written_down():
+    """It genuinely is a conduction drug, so its absence needs a reason someone can read.
+
+    Its label says bradycardia "in patients with the sick sinus syndrome", which is a claim about a
+    subpopulation where the other three are claims about the drug. Letting one conditional claim into
+    a set of unconditional ones is how a rule starts to rot."""
+    from scripts.update_conduction_labels import EXCLUDED
+    assert "quinidine" in EXCLUDED and "sick sinus" in EXCLUDED["quinidine"]
+    from halflife.interactions import pd as pd_side
+    assert "quinidine" not in set(pd_side.load_conduction()["drug"])
+
+
+def test_the_two_label_gates_are_opposite_shapes_and_the_reason_is_written_down():
+    """QT is label required; conduction is target or label. Someone will try to tidy them into one.
+
+    QT needs the label because hERG binding is noisy evidence and verapamil is the standing proof.
+    Conduction does not, because L-type and beta-1 blockade at the node is textbook rather than
+    contested, so the mechanism is already enough and the label is a second door for drugs nobody
+    annotated. Harmonising them would either drop 39 drugs that belong in conduction on mechanism, or
+    let every hERG binder into QT."""
+    from halflife.interactions import pd as pd_side
+    source = (config.ROOT / "halflife/interactions/pd.py").read_text(encoding="utf-8")
+    assert "Do not harmonise these two gates" in source
+    rows = pd_side.canonical(pd_side.load_targets(), pd_side.load_aliases())
+    effects = pd_side.load_effects()
+    labelled = set(pd_side.load_conduction()["drug"])
+
+    # a drug in the conduction group on its mechanism alone, with no label: proves it is not a gate
+    by_target = [d for d in set(rows["drug"]) - labelled
+                 if pd_side.CONDUCTION_GROUP in pd_side.groups_for(d, rows, effects, set(), labelled)]
+    assert by_target, "every conduction drug has a label, so the target route is doing nothing"
+
+    # and a drug in it on its label alone, with no qualifying target: proves the second door is open
+    if labelled:
+        by_label = [d for d in labelled
+                    if not pd_side.groups_for(d, rows, effects, set())  .get(pd_side.CONDUCTION_GROUP)]
+        assert by_label, "every labelled drug also has a target, so the label route is doing nothing"
+
+    # QT, by contrast, admits nobody on a target alone
+    qt_targets = [d for d in set(rows["drug"])
+                  if pd_side.QT_GROUP in pd_side.groups_for(d, rows, effects, set())]
+    assert not qt_targets, "a drug got into the QT group without a label"
+
+
+def test_two_sources_disagreeing_about_a_direction_stops_the_update():
+    """The rule that has to exist before a second source does.
+
+    Dexamfetamine is the case and it is not hypothetical. ChEMBL files it as a releasing agent on the
+    noradrenaline and dopamine transporters. GtoPdb files the same drug on the same two transporters as
+    an inhibitor, in human, flagged primary. Our rows claim blockade, so ChEMBL keeps it out of the
+    group and GtoPdb walks it in. Union the two and we publish the more generous answer every time,
+    which here is the wrong one: an amfetamine is a transporter substrate that reverses transport, not
+    a reuptake blocker.
+
+    One source being coarser than another is ordinary and the action gate handles it. Two sources
+    pointing opposite ways is a question about pharmacology, and code cannot settle it."""
+    import pandas as pdlib
+    from halflife.interactions import pd as pd_side
+
+    effects = pd_side.load_effects()
+    rows = pd_side.canonical(pd_side.load_targets(), pd_side.load_aliases())
+    assert not pd_side.contradictions(rows, effects), (
+        "the live tables contradict themselves, which no amount of new source will fix")
+
+    real = rows[(rows["drug"] == "dexamfetamine") & (rows["target"] != "")]
+    assert len(real), "dexamfetamine lost its rows, so this test is pinning nothing"
+    assert set(real["action"]) == {"releasing agent"}, "ChEMBL changed its mind about dexamfetamine"
+
+    # the same drug and targets as GtoPdb actually files them
+    second = real.copy()
+    second["source_name"] = "GtoPdb"
+    second["action"] = "inhibitor"
+    clash = pd_side.contradictions(pdlib.concat([rows, second], ignore_index=True), effects)
+    assert clash, "two sources pointing opposite ways went through unnoticed"
+    for (drug, target), by_source in clash.items():
+        assert drug == "dexamfetamine"
+        assert by_source["ChEMBL"] == {"releasing agent"} and by_source["GtoPdb"] == {"inhibitor"}
+
+    # and two sources that merely use different words for the same verdict are not a disagreement
+    agreeing = real.copy()
+    agreeing["source_name"] = "GtoPdb"
+    agreeing["action"] = "releasing agent"
+    assert not pd_side.contradictions(pdlib.concat([rows, agreeing], ignore_index=True), effects)
+
+    script = (config.ROOT / "scripts/update_pd_targets.py").read_text(encoding="utf-8")
+    assert "pd_side.contradictions(" in script, "the update script does not stop on a disagreement"
 
 
 def test_every_drug_we_hold_a_source_row_for_can_be_typed_into_the_lab():

@@ -78,7 +78,11 @@ def cyp_json() -> dict:
             "rows": df[["drug", "enzyme", "role"]].to_dict(orient="records"),
             "atc": pd.read_csv(config.ATC_TABLE).groupby("drug")["atc"].apply(list).to_dict(),
             "transporterSource": transporters["source"].iloc[0],
-            "transporters": transporters[["drug", "transporter", "role", "note"]].to_dict(orient="records")}
+            "transporters": transporters[["drug", "transporter", "role", "note"]].to_dict(orient="records"),
+            # counted every build, never typed: the Lab says out loud how much of this table can never
+            # produce a ratio, so a pharmacist comparing us with a commercial checker reads a boundary
+            # rather than a broken app
+            "victimless": cyp.victimless()}
 
 
 def pd_json() -> dict:

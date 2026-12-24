@@ -216,6 +216,12 @@ h1 {
   gap: var(--space-sm);
 }
 
+/* no tabular-nums here, deliberately. Inter gives the hyphen-minus the tabular figure width under
+   tnum so that negative numbers line up in a column, and that width is wider than the proportional
+   hyphen. In a pill it just looks like a typo: "P-gp" rendered as "P- gp", 2.4px of padding around
+   one character. Nothing in a chip is ever a column of figures, the digits in them are enzyme names
+   like CYP2C9 and OATP1B1, so there was nothing to align in the first place. The atc chip keeps its
+   own tnum, where codes really do sit above each other. */
 .chips li {
   padding: 6px var(--space-md);
   border: 1px solid var(--chip-line);
@@ -223,7 +229,6 @@ h1 {
   background: var(--chip-bg);
   font-size: var(--text-xs);
   font-weight: 500;
-  font-variant-numeric: tabular-nums;
 }
 
 .chips li b {

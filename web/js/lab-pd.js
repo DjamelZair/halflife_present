@@ -65,6 +65,15 @@ function finding(item) {
   if (item.qt) {
     card.append(el("p", "pd-gate", "Blocking the channel in a dish is not the same as prolonging QT in a "
       + "person, so this group needs the drug's own label to say so as well. Both labels below do."));
+  } else if (item.labelled && item.sides.some((s) => s.qt)) {
+    /* The other gate, and it is the opposite shape, so it needs its own sentence rather than a
+       reworded copy of the one above. QT will not take a drug without a label. This group will take
+       a drug on its mechanism alone, and the label is a second door for drugs whose mechanism nobody
+       wrote down. Amiodarone comes through that door: the only mechanism anyone files for it is hERG,
+       which says nothing about the node, while its own label says it causes bradycardia. */
+    card.append(el("p", "pd-gate", "A drug is in this group when it blocks one of these targets, or "
+      + "when its own label says it slows the heart. Where a label is doing the work, it is quoted "
+      + "below."));
   }
 
   /* The picture of this finding, inside this finding's own card.

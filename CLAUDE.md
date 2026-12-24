@@ -109,13 +109,26 @@ The person building it (the repo owner) wants the **easiest version** first.
   FDA rebuild stops on a footnote it does not recognise. **Removing a claim must never remove the drug**:
   the twelve that lost a group are in `table_json()["unclaimed"]`, still in the picker, marked "no body
   effect claimed", and the Lab says in words that the silence is about direction and not a gap.
-* The PD source is swappable and that is the point. `scripts/update_pd_targets.py` keeps it behind one
-  function. Today it is ChEMBL, curated mechanism of action only, never a binding assay, because a drug
-  binds things in a plate it never touches at a dose. The one we want is the Guide to Pharmacology, which
-  closed behind registration and an API key in 2026, every route including the ligand pages. When a key
-  arrives it writes the same columns under its own source name and gets alias rows, and the UI and the
-  effect table do not change. Its data is CC BY-SA 4.0 and their policy says share alike only reaches the
-  GtoPdb portion while the sources stay in separate files, so it keeps its own files.
+* **The PD source is not swappable, it is additive** (decided 24 December 2026, correcting the earlier
+  line that said swappable and that GtoPdb was the one we wanted). `scripts/update_pd_targets.py` keeps
+  each source behind one function. ChEMBL stays: curated mechanism of action only, never a binding assay,
+  because a drug binds things in a plate it never touches at a dose. The Guide to Pharmacology joins it,
+  key in hand since 24 December, **and must never replace it**, because measurement said so. Under a
+  human-plus-primary-target filter, a sample of 30 drugs that carry a body effect today keeps 15, loses
+  11 and finds 4 absent from GtoPdb entirely: verapamil, bisoprolol, penbutolol and ivabradine among the
+  losses, whose only L-type calcium rows there are rabbit and rat. A swap would cost half the heart.
+  What it adds is the reason to take it: a target-side crawl of our nine targets, `species=Human` and
+  `approved=true`, through our own direction gate, puts **28 drugs that are in the Lab by no route today**
+  into a group, three of them WHO essential medicines. Olanzapine and chlorpromazine into
+  blocks-dopamine-receptors, carvedilol and labetalol into slows-conduction, doxepin into two. **Do not
+  filter to Europe**: several are old nationally authorised drugs, carvedilol and chlorpromazine among
+  them, and dropping them would be wrong. Approved somewhere is true, so keep them and say where the
+  approval claim comes from. Its data is CC BY-SA 4.0 and their policy says share alike only reaches the
+  GtoPdb portion while the sources stay in separate files, so it keeps its own files. Practical notes:
+  map targets by accession (`/targets?accession=CHEMBL240&database=ChEMBL`), never by name, which is how
+  a first crawl got this wrong; the bulk downloads all redirect to `/login.jsp` and the API key does not
+  open them, so `/interactions?approved=true&primaryTarget=true` is the bulk tool; the limit is about 60
+  requests a minute; and the key goes in the `GTP-API-Key` header, never a URL.
 * **The QT group is decided by the label, never by the channel.** Blocking hERG in a dish and prolonging QT
   in a person are different claims, and the review we cite says hERG assays throw false positives.
   Verapamil blocks hERG and is not a QT drug. So a drug joins the QT group when its own FDA label warns
@@ -126,6 +139,38 @@ The person building it (the repo owner) wants the **easiest version** first.
   on every side of every finding, so a serotonin pair whose drugs happen to carry a QT warning
   printed that warning under a serotonin heading, which is two findings in one card by
   juxtaposition. `test_a_qt_label_only_ever_appears_inside_the_qt_finding`.
+* **Conduction has a label route too, and the asymmetry with QT is deliberate** (decided 24 December
+  2026, `data/conduction_labels.csv`, `scripts/update_conduction_labels.py`). QT is **label required**:
+  a target alone never admits a drug, because hERG binding is noisy and verapamil is the standing proof.
+  Conduction is **target or label**, either on its own, because L-type and beta-1 blockade at the sinus
+  and AV node is textbook rather than contested, so the mechanism already suffices and the label is a
+  second door for drugs nobody annotated. **Do not harmonise them**: label-required conduction would drop
+  39 drugs that belong on mechanism, and target-or-label QT would admit every hERG binder.
+  `test_the_two_label_gates_are_opposite_shapes_and_the_reason_is_written_down`.
+  The whole universe, 345 drugs, yields six: amiodarone, ceritinib and crizotinib are new, and digoxin,
+  verapamil and landiolol were already in on mechanism, which is the only cross check the two routes get.
+  The matcher is the QT one inverted in one place and tightened in two. Inverted: a sentence naming a
+  second drug is kept rather than discarded, because these sentences are often about a pair. Tightened:
+  the drug or **its brand** has to be the one causing it, since "Pacerone causes symptomatic bradycardia"
+  never says amiodarone; and the quote is scored rather than first-matched, or amiodarone is attributed
+  to a sentence about fentanyl. A loose rule produced two false positives, both pinned forever in
+  `test_the_conduction_label_matcher_keeps_the_three_and_refuses_the_two`: brigatinib, whose label warns
+  about "antihypertensive agents that cause bradycardia" where the bradycardia is theirs, and
+  **fluvoxamine**, on "bradycardia with the coadministration of fluvoxamine and diltiazem", which is a
+  pharmacokinetic interaction read as a pharmacodynamic one, the exact confusion this project exists to
+  keep apart. **Known exclusion: quinidine.** It genuinely is a conduction drug, and its label conditions
+  the claim on sick sinus syndrome, so it is a statement about a subpopulation where the other three are
+  statements about the drug. One conditional claim in a set of unconditional ones is how a rule rots.
+* **Two curated sources contradicting each other stop the update** (`pd.contradictions`, 24 December
+  2026), the way an unknown action already does. Dexamfetamine is why: ChEMBL files it a releasing agent
+  on NET and DAT, GtoPdb an inhibitor of both, human and primary. Unioning takes the more generous answer
+  every time, and here that is the wrong one. This had to be code before the second source existed.
+* **The app says out loud where the FDA table stops**, because otherwise he compares us with a commercial
+  checker and concludes the app is broken rather than bounded. FDA lists only sensitive and moderate
+  sensitive substrates, there is no plain substrate category, so a drug metabolised by an enzyme we cover
+  can never be a victim: amiodarone and CYP3A4 is exactly that. `cyp.victimless()` counts it every build,
+  currently 59 of 166 drugs and 63% of enzyme-sharing pairs, and `boundaryLine` puts it under the
+  same-role and weak answers in the Lab. Never type those numbers into prose, they move with the table.
 * The Lab's drug list is the FDA table plus every approved drug on one of our targets: the PK limit was
   never the PD side's, it only inherited it. A drug with no FDA row is marked in the picker and says so on
   screen, so it is obvious why one kind of finding appears and the other cannot.
@@ -144,7 +189,10 @@ The person building it (the repo owner) wants the **easiest version** first.
     describes and what ChEMBL can tell us. Most of the drugs that actually matter clinically here raise
     serotonin by routes we cannot reach and are in none of our tables: monoamine oxidase inhibitors,
     linezolid, methylene blue, serotonin receptor agonists such as the triptans, opioids with
-    serotonergic action such as tramadol, lithium, St John's wort. The group is therefore structurally
+    serotonergic action such as tramadol, lithium, St John's wort. **Phenelzine is the trap in this
+    group**: GtoPdb would bring it in on transporter rows, and a monoamine oxidase inhibitor appearing
+    in the serotonin group must not read as the MAO gap closing. It arrives by a different mechanism
+    entirely, exactly as tapentadol does by the noradrenaline transporter. The group is therefore structurally
     incomplete, on purpose, and the app must never let its silence read as reassurance. `#pd-none` in
     the Lab says so in words whenever a pair produces nothing, and the generated `docs/PD_TARGETS.md`
     names the classes we cannot reach. **The group never says serotonin syndrome**, not in its id, its
@@ -331,6 +379,13 @@ The four, so nobody has to rediscover the shape of it:
    names which kind it is. A pair out of the news still wins and is still a clearance pair, because
    `cyp.interacts` is what finds it. First body morning: the brief dated 25 December 2026,
    desipramine and viloxazine, which lands on the phone on the morning of 26 December.
+6. Not a failure, the step working. The conduction label gate on 24 December 2026 adds a finding to
+   about 120 pairs, so the question gets asked before it lands. All six drugs are in the FDA table, so
+   every one is already in the Lab's picker and typeable; `pd.all_pairs` is derived from the groups, so
+   the new pairs enter the alternating interaction of the day by themselves on the next odd day; and
+   amiodarone and verapamil, the pair that started this whole line of work, is reached from the Molecule
+   screen's button as well, because both drugs have an FDA row. No new route was needed, which is what
+   it looks like when the universe widens rather than a view being added.
 
 ## Code conventions
 * Python, modular, one job per module.
