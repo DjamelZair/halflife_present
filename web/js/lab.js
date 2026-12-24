@@ -31,6 +31,7 @@ let pdOnly = new Set();
 let noClaim = new Set();  // a target we cover, acted on in a direction we claim nothing for
 let names = {};
 let drugs = [];
+let known = new Set();
 
 export function labDrugs() {
   return drugs;
@@ -247,9 +248,15 @@ export function setupLab(cypData, modelData, pdTable = null) {
   // PK limit was never the PD side's, it only inherited it
   // including the drugs we have a target for but make no claim about the direction of. they answer
   // "no finding, and here is why" rather than nothing, and a drug you cannot type is a drug you cannot ask about
+  // and every drug we hold a source row for, even when no row of ours claims anything about its
+  // targets. Without this term doxepin is in the Lab by no route: its only mechanism is the histamine
+  // H1 receptor, which we have no effect row for and never will, so it falls out of both lists above
+  // and cannot be typed. A drug you cannot type is a drug you cannot ask about.
+  known = new Set(pdTable?.known ?? []);
   drugs = [...new Set([...[...cyp.rows, ...cyp.transporters].map((r) => r.drug),
                        ...Object.keys(pdTable?.drugs ?? {}),
-                       ...Object.keys(pdTable?.unclaimed ?? {})])].sort((x, y) => x.localeCompare(y));
+                       ...Object.keys(pdTable?.unclaimed ?? {}),
+                       ...known])].sort((x, y) => x.localeCompare(y));
   byId("lab-source").href = cyp.url;
   byId("lab-source-date").textContent = cyp.transporterSource;
   for (const id of ["lab-a", "lab-b"]) {
@@ -257,9 +264,13 @@ export function setupLab(cypData, modelData, pdTable = null) {
       drugs,
       // a drug with no FDA row can only ever give one kind of finding, so the picker says so up front
       // "body effects only" would be a promise we cannot keep for a drug we make no claim about
+      // "no body effect claimed" is for a drug whose direction we have seen and refused. A drug that
+      // arrives only by the known set is a different silence: we hold rows for it, and none of them is
+      // on a target we have an effect row for. Saying it the first way would blame the direction.
       label: (name) => (noClaim.has(name) ? "No FDA row, and no body effect claimed"
         : pdOnly.has(name) ? "No FDA row, body effects only"
-        : cyp.atc?.[name] ? `ATC ${cyp.atc[name].join(", ")}` : ""),
+        : cyp.atc?.[name] ? `ATC ${cyp.atc[name].join(", ")}`
+        : known.has(name) ? "No FDA row, and no target we cover" : ""),
       onPick: () => update(),
       onType: () => update(),
     });

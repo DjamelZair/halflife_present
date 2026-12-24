@@ -181,17 +181,31 @@ The person building it (the repo owner) wants the **easiest version** first.
     unclaimed row `direction` or `clinical` and the Lab has separate words for the two, because
     "the source files this action as something else" is untrue of a hERG blocker.
     `test_no_drug_falls_between_the_direction_gate_and_the_clinical_gate` walks every mapped drug.
-  * **Doxepin is still absent and is a different shape**, open on 22 December 2026. Its only ChEMBL
-    mechanism is the histamine H1 receptor, which has no alias row, so after `canonical` it has no
-    target at all. An alias row alone does not fix it: the reason list needs the target to be in
-    `data/target_effects.csv` and H1 never will be. Nor does loosening that, because 175 other
-    drugs are in the same position (atorvastatin, warfarin, rifampicin) and reach the Lab through
-    the FDA table instead, so giving them all an `unclaimed` reason would make the picker's label
-    "No FDA row, and no body effect claimed" a lie about most of them. The fix is a fourth term in
-    the Lab's drug list, a `known` set in pd.json of drugs we hold source rows for, joined against
-    the FDA table in `web/js/lab.js`, which is where the two tables already meet. An alias row for
-    H1 would also widen the universe by every approved antihistamine, all of them unclaimed, so
-    measure that before adding one.
+  * **Doxepin, closed 24 December 2026, and the note here was wrong about the price.** Its only
+    ChEMBL mechanism is the histamine H1 receptor, which has no alias row, so after `canonical` it
+    has no target, joins no group, earns no `unclaimed` reason, and has no FDA row either. It was in
+    the Lab by no route at all: not in the picker, so not typeable, so not askable. This note used to
+    say the fix was expensive because 175 other drugs sat in the same position and giving them all a
+    reason would make the picker's "No FDA row, and no body effect claimed" a lie about most of them.
+    Counting killed that argument: 176 drugs are silent, and **175 of them have an FDA row**, so they
+    take the FDA branch of that label and never reach the body one. The lie had nowhere to happen.
+    Exactly one drug was invisible, and it was doxepin. The fix is the `known` set in `pd.json` as
+    planned, every drug we hold a source row for, QT-label drugs included because foscarnet and
+    moxifloxacin are in a group on their label alone. `test_every_drug_we_hold_a_source_row_for_can_be_typed_into_the_lab`.
+    It also needed a **fourth silence**: "no rows at all" is untrue of a drug we looked up and found,
+    and it points at the wrong gap, so a drug in `known` with no group is told that the rows exist and
+    none of them is on a target we claim for. An alias row for H1 would still widen the universe by
+    every approved antihistamine, all of them unclaimed, so measure that before adding one.
+  * **ChEMBL and GtoPdb contradict each other on dexamfetamine's direction**, recorded 24 December
+    2026. ChEMBL files it as a `RELEASING AGENT` on the noradrenaline and dopamine transporters, which
+    our rows refuse because they claim blockade. GtoPdb files the same drug as `Inhibitor / Inhibition`
+    on NET and DAT, human, flagged primary, which our rows would accept. Two curated sources, opposite
+    directions, same drug and same targets. The pharmacology is on ChEMBL's side: amfetamines are
+    transporter substrates that reverse transport, not reuptake blockers, so taking GtoPdb's word here
+    would manufacture the exact claim the amfetamine note below says we must not make. This is what the
+    action gate is for, and it is the first case of two sources disagreeing rather than one source
+    being coarse. **A second source therefore cannot simply be unioned in.** Whichever source lands,
+    a row where the two disagree has to stop the update the way an unknown action already does.
   * **The heart's light theme lost the signal because the signal pushed the wrong way**, found and
     fixed 22 December 2026. The gate it was holding up is now lifted. Measured by differencing the
     finding's card against the baseline card, which is a clean mask because nothing is lit on the

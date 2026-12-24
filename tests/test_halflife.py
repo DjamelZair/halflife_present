@@ -2998,6 +2998,56 @@ def test_the_browser_finds_the_pairs_that_act_on_the_same_part_of_the_heart(tmp_
     assert out["verapamil,midazolam"]["count"] == 0
 
 
+def test_every_drug_we_hold_a_source_row_for_can_be_typed_into_the_lab():
+    """Reachability again, and the cheapest instance of it yet.
+
+    Doxepin's only ChEMBL mechanism is the histamine H1 receptor. We have no effect row for H1 and
+    never will, so after `canonical` it has no target, it joins no group, it earns no unclaimed
+    reason, and it has no FDA row either. It was in the Lab by no route at all: not in the picker,
+    so not typeable, so not askable.
+
+    The note here said the fix was expensive, because 175 other drugs sat in the same position and
+    giving them all a reason would make the picker's "No FDA row" label a lie about most of them.
+    That turned out to be wrong, and counting is what showed it: 175 of those 176 drugs have an FDA
+    row, so they take the FDA branch of that label and never reach the body one. The lie had nowhere
+    to happen. One term in the drug list and one label branch."""
+    from halflife.interactions import pd as pd_side
+    table = pd_side.table_json()
+    known = set(table["known"])
+    assert known, "no source rows at all"
+    assert set(table["drugs"]) <= known and set(table["unclaimed"]) <= known
+
+    fda = set(cyp.load_table()["drug"]) | set(cyp.load_transporters()["drug"])
+    typeable = fda | set(table["drugs"]) | set(table["unclaimed"]) | known
+    assert not (known - typeable), "we hold rows for a drug nobody can type into the Lab"
+
+    # the case that paid for the term, pinned by name so it cannot quietly go back to being invisible
+    assert "doxepin" in known
+    assert "doxepin" not in table["drugs"] and "doxepin" not in table["unclaimed"]
+    assert "doxepin" not in fda, "doxepin has an FDA row now, so this test is pinning the wrong drug"
+
+    lab = (config.ROOT / "web/js/lab.js").read_text(encoding="utf-8")
+    assert "...known])" in lab, "the Lab does not join the known set into its drug list"
+    # and it gets its own words: "no body effect claimed" blames a direction we never saw
+    assert "No FDA row, and no target we cover" in lab
+    assert "No FDA row, and no body effect claimed" in lab
+
+
+def test_a_drug_we_hold_rows_for_is_not_told_we_have_no_rows_for_it():
+    """The fourth silence. "No rows at all" and "rows, but none on a target we claim for" are
+    different facts, and doxepin is the second one: we looked it up, we found the histamine H1
+    receptor, and we have no effect row for H1. Telling him we have nothing on the drug would be
+    untrue, and it would point at the wrong gap: the hole is in what we claim about targets, not in
+    what we know about the drug. Same shape as the direction/clinical split in unclaimed."""
+    pd_js = (config.ROOT / "web/js/lab-pd.js").read_text(encoding="utf-8")
+    assert "no rows at all" in pd_js, "the first silence went missing"
+    assert "every one of them is on a target" in pd_js, "the fourth silence is not there"
+    # and it only fires for a drug the known set actually has
+    assert "known.has(drug?.toLowerCase())" in pd_js
+    assert "!pdKnows(pd, drug) && !known.has" in pd_js, (
+        "the two silences would both fire, or the wrong one would")
+
+
 def test_the_interaction_box_says_which_kind_of_interaction_it_is():
     """From today the pair of the day can be either kind, so the box has to name which.
 

@@ -129,11 +129,23 @@ function whereItLands(found) {
  *  and hand written and it is bounded by mechanism, not by risk, so the absence of a finding is never
  *  evidence of anything and the page has to say that where he would otherwise read reassurance. */
 function nothingFound(pd, a, b) {
-  const missing = [a, b].filter((drug) => !pdKnows(pd, drug));
   const count = Object.keys(pd?.effects ?? {}).length;
+  const known = new Set(pd?.known ?? []);
+  const missing = [a, b].filter((drug) => !pdKnows(pd, drug) && !known.has(drug?.toLowerCase()));
   if (missing.length) {
     return `Our body effects table has no rows at all for ${missing.join(" or ")}, so there is nothing here `
       + "to compare. That is a gap in our table, not a finding about the pair.";
+  }
+  /* A fourth silence, and it is not the one above. We do hold source rows for this drug, they are just
+     all on targets our effect table says nothing about. Doxepin is the case: its only annotated
+     mechanism is the histamine H1 receptor, and we have no row for H1 and are not going to write one.
+     "No rows at all" would be untrue of a drug we looked up and found, and it would also hide where the
+     gap actually is: not in what we know about the drug, in what we claim about its targets. */
+  const unmapped = [a, b].filter((drug) => !pdKnows(pd, drug) && known.has(drug?.toLowerCase()));
+  if (unmapped.length) {
+    return `We do hold source rows for ${unmapped.join(" and ")}, but every one of them is on a target `
+      + `our effect table says nothing about, so no claim comes out of it. That is the edge of our ${count} `
+      + "effects rather than a finding about the pair.";
   }
   // the third kind of silence: we do cover the target and still nothing comes out of it. two shapes,
   // and they need different words. the drug acts on it the other way round, which is cabergoline, a D2

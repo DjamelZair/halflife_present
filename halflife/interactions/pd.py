@@ -176,6 +176,18 @@ def table_json() -> dict:
             unclaimed[drug] = why
     return {
         "unclaimed": unclaimed,
+        # every drug we hold a source row for, whatever that row turned out to be worth. the Lab joins
+        # this against the FDA table, because a drug in neither list cannot be typed and so cannot be
+        # asked about at all.
+        #
+        # I expected this to be the expensive term. The note said 175 other drugs sat in doxepin's
+        # position and giving them all a reason would make the picker's "No FDA row" label a lie about
+        # most of them. Counted: 176 drugs are silent here, and 175 of them have an FDA row, so they
+        # already take the FDA branch of that label and never see the body one. Exactly one drug is in
+        # the Lab by no route at all, and it is doxepin. The lie never had anywhere to happen.
+        # the QT label is a source row too: foscarnet and moxifloxacin are in that group on their
+        # label alone, with no target annotated anywhere, which is citalopram's case generalised
+        "known": sorted(set(rows["drug"]) | gate),
         "sources": sorted(set(rows["source_name"])),
         "retrieved": max(rows["retrieved"]) if len(rows) else "",
         "effects": {r.effect: {"says": r.says, "organ": r.organ} for r in effects.itertuples()},
