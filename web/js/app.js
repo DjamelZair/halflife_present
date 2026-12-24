@@ -16,6 +16,7 @@ let brief = null;
 let structure = null; // today's 3D structure
 let cyp = null;
 let model = null;
+let pdTable = null; // the body side, so the Molecule screen knows the Lab's other list too
 let dataReady = false;
 let wanted; // the structure the scene should show, also before the scene exists
 let shown; // the structure the scene shows now
@@ -136,12 +137,12 @@ function lookupStatus(text) {
 }
 
 function showToday() {
-  renderMoleculeScreen(brief?.molecule ?? null, structure, cyp, model?.names);
+  renderMoleculeScreen(brief?.molecule ?? null, structure, cyp, model?.names, pdTable);
   putInScene(structure);
 }
 
 function showFound() {
-  renderMoleculeScreen(found.mol, found.structure, cyp, model?.names);
+  renderMoleculeScreen(found.mol, found.structure, cyp, model?.names, pdTable);
   if (found.structure) putInScene(found.structure);
   document.getElementById("lookup-back").hidden = false;
   document.getElementById("lookup-name").value = found.mol.name;
@@ -228,7 +229,7 @@ async function startScene() {
 
 async function load() {
   try {
-    let molecule, pdTable;
+    let molecule;
     [brief, molecule, cyp, model, pdTable] = await Promise.all([
       getJson("brief"),
       getJson("molecule").catch(() => null), // some days have no 3D structure
@@ -239,7 +240,12 @@ async function load() {
     structure = molecule;
     wanted ??= molecule;
     renderToday(brief, molecule, cyp);
-    renderMoleculeScreen(brief.molecule, molecule, cyp, model?.names);
+    // the Lab's way back to the molecule of the day, named so it is worth tapping
+    const back = document.getElementById("lab-to-today");
+    const today = brief?.molecule?.name;
+    back.hidden = !today;
+    if (today) back.textContent = `Back to today's molecule, ${today}`;
+    renderMoleculeScreen(brief.molecule, molecule, cyp, model?.names, pdTable);
     if (cyp && model) {
       setupLab(cyp, model, pdTable);
       setupStory(cyp, model, brief);

@@ -122,6 +122,10 @@ The person building it (the repo owner) wants the **easiest version** first.
   about QT (`data/qt_labels.csv`, `scripts/update_qt_labels.py`, the sentence quoted and shown), and a hERG
   annotation is supporting detail that never carries the claim alone. The matcher throws away negated
   sentences and sentences about another drug, because fluconazole's label warns about quinidine.
+  **The label sentence only ever appears inside the QT finding**, never on another card: it was
+  on every side of every finding, so a serotonin pair whose drugs happen to carry a QT warning
+  printed that warning under a serotonin heading, which is two findings in one card by
+  juxtaposition. `test_a_qt_label_only_ever_appears_inside_the_qt_finding`.
 * The Lab's drug list is the FDA table plus every approved drug on one of our targets: the PK limit was
   never the PD side's, it only inherited it. A drug with no FDA row is marked in the picker and says so on
   screen, so it is obvious why one kind of finding appears and the other cannot.

@@ -141,6 +141,9 @@
 
 <main id="view-lab" data-view="lab" class="column lab" hidden>
   <h1 id="pair-title">Lab</h1>
+  <!-- the way back. the Molecule tab shows whatever was looked up last, so once he has searched for
+       something the molecule of the day has no route at all from in here -->
+  <p class="lab-back"><a class="text-link" id="lab-to-today" href="#today" hidden></a></p>
 
   <!-- Everything the pair concluded, in whatever order the findings put it.
        lab.js reorders these four by what was actually found rather than by kind: a finding leads and

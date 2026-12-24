@@ -25,7 +25,16 @@ const aOrAn = (word) => `${"aeiou".includes(word[0]) ? "an" : "a"} ${word}`;
 /** One drug's side of a finding: which of its targets put it in this group, and the QT quote if there is one. */
 function side(part) {
   const box = el("div", "pd-side");
-  box.append(el("h4", null, title(part.drug)));
+  /* The drug's name is the way to the drug's own page, which it was not.
+     A body finding names two drugs and a pharmacist reading it wants to know what one of them is.
+     Both names were plain text, so the only route to a molecule was the search on the Molecule
+     screen, which means knowing to go there and typing a name you are already looking at. */
+  const heading = el("h4");
+  heading.append(Object.assign(document.createElement("a"), {
+    className: "text-link", href: `#molecule?q=${encodeURIComponent(part.drug)}`,
+    textContent: title(part.drug),
+  }));
+  box.append(heading);
   const list = el("ul", "chips pd-targets");
   for (const target of part.targets ?? []) {
     const item = el("li");

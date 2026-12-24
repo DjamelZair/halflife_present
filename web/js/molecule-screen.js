@@ -3,6 +3,7 @@
 import { renderDrugInfo, renderWhyToday } from "./drug-info.js";
 import { labelInteractions } from "./label-interactions.js";
 import { nameCandidates } from "./resolve.js";
+import { pdKnows } from "./pd.js";
 import { WEAK_LINE } from "./lab-story-model.js";
 
 const ELEMENTS = { C: "Carbon", O: "Oxygen", N: "Nitrogen", S: "Sulphur", Cl: "Chlorine", F: "Fluorine", H: "Hydrogen" };
@@ -70,7 +71,7 @@ function fdaRoles(cyp, name, names) {
 }
 
 // the FDA table section: the roles, or an honest "no data here", and the way into the Lab
-function renderFdaRoles(cyp, name, names) {
+function renderFdaRoles(cyp, name, names, pd) {
   const roles = fdaRoles(cyp, name, names);
   const list = byId("molecule-roles");
   list.replaceChildren(...roles.map(({ text, weak }) => {
@@ -88,12 +89,24 @@ function renderFdaRoles(cyp, name, names) {
   const weak = byId("molecule-weak");
   weak.textContent = WEAK_LINE;
   weak.hidden = !roles.some((r) => r.weak);
+  /* The way into the Lab, by either of the Lab's two lists.
+   *
+   * It went by the FDA table alone, which is the third time reachability has bitten: the Lab's drug
+   * list has been the FDA table plus every drug we hold a body target for since the PD side existed,
+   * and 106 of the 147 drugs with a body finding have no FDA row at all. For every one of those the
+   * Molecule screen showed the honest "not in FDA's example table" and then no way through, so the
+   * finding was correct, rendered, and had no route to it.
+   *
+   * The button says which kind of answer is waiting, because "see interactions" over a drug with no
+   * FDA row would promise a ratio that cannot come. */
   const button = byId("molecule-to-lab");
-  button.hidden = !roles.length;
-  if (roles.length) {
-    const inTable = roles[0].drug;
-    button.textContent = `See ${inTable} interactions in the Lab`;
-    button.onclick = () => { location.hash = `#lab?a=${encodeURIComponent(inTable)}&b=`; };
+  const known = roles.length ? roles[0].drug
+    : nameCandidates(name, names).find((candidate) => pdKnows(pd, candidate)) ?? null;
+  button.hidden = !known;
+  if (known) {
+    button.textContent = roles.length ? `See ${known} interactions in the Lab`
+      : `See what ${known} does in the body, in the Lab`;
+    button.onclick = () => { location.hash = `#lab?a=${encodeURIComponent(known)}&b=`; };
   }
 }
 
@@ -127,7 +140,7 @@ async function renderLabel(name, names) {
   section.hidden = false;
 }
 
-export function renderMoleculeScreen(mol, structure, cyp, names = {}) {
+export function renderMoleculeScreen(mol, structure, cyp, names = {}, pd = null) {
   const empty = !mol;
   byId("molecule-stage").hidden = empty || !structure;
   byId("molecule-sheet").hidden = empty;
@@ -151,7 +164,7 @@ export function renderMoleculeScreen(mol, structure, cyp, names = {}) {
 
   renderWhyToday(byId("molecule-why"), mol.reason);
   renderDrugInfo(byId("drug-info-full"), mol);
-  renderFdaRoles(cyp, mol.name, names);
+  renderFdaRoles(cyp, mol.name, names, pd);
   renderLabel(mol.name, names);
 
   const source = byId("molecule-source");

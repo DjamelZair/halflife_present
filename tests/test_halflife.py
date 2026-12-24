@@ -2985,6 +2985,40 @@ def test_the_browser_finds_the_pairs_that_act_on_the_same_part_of_the_heart(tmp_
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="needs node")
+def test_a_qt_label_only_ever_appears_inside_the_qt_finding(tmp_path):
+    """A finding card may only show the evidence for itself.
+
+    The QT label sentence was attached to every side of every finding, not just the QT one. So
+    sertraline + fluoxetine, which is a serotonin finding, printed fluoxetine's torsades warning
+    inside the serotonin card, under a heading about serotonin and above a drawing of a synapse,
+    with nothing saying it was a separate matter. Two findings in one card by juxtaposition, which
+    is the thing the whole body side is built not to do.
+
+    It was found by reading the card rather than by a test, but it was visible in the code too:
+    restsOn never listed the label as a source unless the finding was the QT one, so the card was
+    showing evidence its own sources line refused to claim."""
+    pairs = ["sertraline,fluoxetine", "sotalol,citalopram"]
+    out = _pd_found(tmp_path, pairs)
+
+    # the serotonin pair: both drugs carry a QT warning on their own labels, and neither belongs here
+    serotonin = out["sertraline,fluoxetine"]
+    assert serotonin["count"], "this pair is supposed to have a serotonin finding"
+    for found in serotonin["findings"]:
+        assert found["effect"] == "raises-synaptic-serotonin" and not found["qt"]
+        for side in found["sides"]:
+            assert side["qtLabel"] is None, (
+                f"{side['drug']}'s QT label is inside a {found['effect']} card. A card shows the "
+                "evidence for its own finding and nothing else.")
+
+    # and the QT finding still carries its labels, because there the label is the claim
+    qt = [f for f in out["sotalol,citalopram"]["findings"] if f["qt"]]
+    assert qt, "sotalol and citalopram are the QT pair"
+    assert all(side["qtLabel"] for side in qt[0]["sides"]), (
+        "the QT group is decided by the label, so the QT card must show both labels")
+    assert "QT warning itself" in qt[0]["restsOn"]
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="needs node")
 def test_the_browser_never_builds_a_qt_finding_on_the_channel_alone(tmp_path):
     out = _pd_found(tmp_path, ["amiodarone,verapamil"])
     for finding in out["amiodarone,verapamil"]["findings"]:

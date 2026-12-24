@@ -967,3 +967,7 @@ h2 {
   border-top: 1px solid var(--line);
   background: var(--tray);
 }
+
+/* the Lab's way back to the molecule of the day. quiet: it is an exit, not the point of the screen */
+.lab-back { margin: 0 0 var(--space-lg); font-size: var(--text-xs); }
+.lab-back a { min-height: var(--touch); display: inline-flex; align-items: center; }

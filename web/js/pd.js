@@ -17,6 +17,16 @@ export function pdFindings(pd, a, b) {
     .sort()
     .map((effect) => {
       const used = new Set([...first[effect], ...second[effect]].map((t) => t.target));
+      /* The QT label belongs to the QT finding and to no other.
+         It was attached to every side of every finding, so a pair in the serotonin group where one
+         drug happens to carry a QT warning printed that warning inside the serotonin card, under a
+         heading about serotonin and above a drawing of a synapse. Nothing said it was a separate
+         matter, so the card read as though QT were part of this finding. restsOn already knew
+         better and never listed the label as a source unless the finding was the QT one, and two
+         halves of the same card disagreeing is how this was found: the card was showing evidence
+         that its own sources line refused to claim. */
+      const qtFinding = effect === pd.qtEffect;
+      const labelFor = (drug) => (qtFinding ? pd.qt?.[drug?.toLowerCase()] ?? null : null);
       return {
         effect,
         says: pd.effects[effect]?.says ?? "",
@@ -24,10 +34,10 @@ export function pdFindings(pd, a, b) {
         // only the rows of our own target table this finding actually leans on. showing the whole group
         // would pad it with targets neither drug touches, and then he has to pick out which ones count
         basis: (pd.targets ?? []).filter((t) => t.effect === effect && used.has(t.target)),
-        qt: effect === pd.qtEffect,
+        qt: qtFinding,
         sides: [
-          { drug: a, targets: first[effect], qt: pd.qt?.[a?.toLowerCase()] ?? null },
-          { drug: b, targets: second[effect], qt: pd.qt?.[b?.toLowerCase()] ?? null },
+          { drug: a, targets: first[effect], qt: labelFor(a) },
+          { drug: b, targets: second[effect], qt: labelFor(b) },
         ],
       };
     });
