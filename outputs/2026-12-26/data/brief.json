@@ -1,0 +1,164 @@
+{
+  "date": "2026-12-26",
+  "mode": "mistral",
+  "demo": false,
+  "status": {
+    "demo": false,
+    "counts": {
+      "clinic/PubMed": 37,
+      "clinic/bioRxiv": 3,
+      "clinic/medRxiv": 1,
+      "clinic/Lareb": 4,
+      "discovery/EMA": 8,
+      "discovery/FDA": 4,
+      "discovery/PubMed": 14,
+      "discovery/ClinicalTrials.gov": 47
+    },
+    "errors": {},
+    "sources": {
+      "PubMed": 37,
+      "Preprints": 4,
+      "ClinicalTrials.gov": 0,
+      "Lareb": 4,
+      "EMA": 8,
+      "FDA": 4,
+      "PubMed discovery": 14,
+      "Phase 3 results": 47,
+      "EUDA": 0
+    },
+    "zero_streaks": {
+      "ClinicalTrials.gov": 1,
+      "EMA": 0,
+      "EUDA": 51,
+      "FDA": 0,
+      "Lareb": 0,
+      "Phase 3 results": 0,
+      "Preprints": 0,
+      "PubMed": 0,
+      "PubMed discovery": 0
+    }
+  },
+  "cards": [
+    {
+      "title": "Matching patients to treatment: optimizing mmunotherapy-TKI combinations in advanced renal cell carcinoma. A clinical review.",
+      "what": "First-line immune checkpoint inhibitor-tyrosine kinase inhibitor (ICI-TKI) combinations are standard treatments for advanced renal cell carcinoma (RCC), but the absence of head-to-head trials complicates treatment selection. We clinically compared baseline characteristics, safety profiles, comorbidities, and drug-drug interactions (DDIs) across CheckMate 9ER, KEYNOTE-426, and CLEAR, integrating available real-world evidence.",
+      "why": "Differences in patient characteristics, safety profiles, comorbidities, and drug-drug interactions among three trials complicate treatment selection.",
+      "pkpd_hook": "Axitinib, lenvatinib, and cabozantinib differ in CYP3A4-mediated interaction potential and dose-adjustment requirements.",
+      "source": "PubMed, Critical reviews in oncology/hematology",
+      "url": "https://doi.org/10.1016/j.critrevonc.2026.105788",
+      "peer_reviewed": true,
+      "original_title": "Matching patients to treatment: optimizing mmunotherapy-TKI combinations in advanced renal cell carcinoma. A clinical review.",
+      "drugs": [],
+      "lane": "clinic",
+      "topic": "Interaction",
+      "headline": "Optimizing immunotherapy-tki combinations for advanced renal cell carcinoma"
+    },
+    {
+      "title": "Intravenous gentamicin therapy for wound healing in epidermolysis bullosa with nonsense variants: a real-world case series.",
+      "what": "Recessive dystrophic epidermolysis bullosa (RDEB) and junctional epidermolysis bullosa (JEB) are severe inherited blistering disorders characterised by chronic wounds, pain, scarring and impaired quality of life. Some patients harbour nonsense variants that introduce premature termination codons, preventing production of proteins required for dermal-epidermal adhesion.",
+      "why": "Real-world study shows improved wound healing, pain reduction, and ocular benefits",
+      "pkpd_hook": "Gentamicin levels monitored for treatment-related complications",
+      "source": "PubMed, The British journal of dermatology",
+      "url": "https://doi.org/10.1093/bjd/ljag549",
+      "peer_reviewed": true,
+      "original_title": "Intravenous gentamicin therapy for wound healing in epidermolysis bullosa with nonsense variants: a real-world case series.",
+      "drugs": [],
+      "lane": "clinic",
+      "topic": "Clinic",
+      "headline": "Intravenous gentamicin for wound healing in epidermolysis bullosa"
+    },
+    {
+      "title": "A Phase III Study of Ceralasertib Plus Durvalumab Versus Docetaxel in Patients With Non Small Cell Lung Cancer (NSCLC) Whose Disease Progressed On or After Prior Anti PD (L)1 Therapy And Platinum Based Chemotherapy",
+      "what": "This study will assess the efficacy and safety of the combination of ceralasertib and durvalumab versus standard of care docetaxel in patients with locally advanced and metastatic NSCLC after progression on prior anti-PD-(L)1 therapy and platinum-based chemotherapy.",
+      "why": "This study evaluates the efficacy and safety of a new treatment combination in patients with advanced lung cancer who have progressed after prior anti-PD-(L)1 therapy and platinum-based chemotherapy.",
+      "pkpd_hook": "",
+      "source": "ClinicalTrials.gov, Phase 3 results",
+      "url": "https://clinicaltrials.gov/study/NCT05450692?tab=results",
+      "peer_reviewed": true,
+      "original_title": "A Phase III Study of Ceralasertib Plus Durvalumab Versus Docetaxel in Patients With Non Small Cell Lung Cancer (NSCLC) Whose Disease Progressed On or After Prior Anti PD (L)1 Therapy And Platinum Based Chemotherapy",
+      "drugs": [
+        "ceralasertib",
+        "durvalumab",
+        "docetaxel"
+      ],
+      "lane": "discovery",
+      "topic": "",
+      "headline": "Combining Ceralasertib and Durvalumab vs Docetaxel for advanced Lung Cancer"
+    }
+  ],
+  "molecule": {
+    "name": "docetaxel",
+    "smiles": "CC1=C2[C@H](C(=O)[C@@]3([C@H](C[C@@H]4[C@]([C@H]3[C@@H]([C@@](C2(C)C)(C[C@@H]1OC(=O)[C@@H]([C@H](C5=CC=CC=C5)NC(=O)OC(C)(C)C)O)O)OC(=O)C6=CC=CC=C6)(CO4)OC(=O)C)O)C)O",
+    "source": "PubChem",
+    "url": "https://pubchem.ncbi.nlm.nih.gov/compound/148124",
+    "Formula": "C43H53NO14",
+    "Molecular weight": 807.9,
+    "logP": 3.26,
+    "H bond donors": 5,
+    "H bond acceptors": 14,
+    "TPSA": 224.4,
+    "Rotatable bonds": 8,
+    "Rings": 6,
+    "Rule of five violations": 2,
+    "reason": {
+      "kind": "discovery",
+      "text": "From today's Discovery card",
+      "url": "https://clinicaltrials.gov/study/NCT05450692?tab=results"
+    },
+    "atc": [
+      {
+        "code": "L01CD02",
+        "levels": [
+          {
+            "level": 1,
+            "code": "L",
+            "name": "Antineoplastic and immunomodulating agents"
+          },
+          {
+            "level": 2,
+            "code": "L01",
+            "name": "Antineoplastic agents"
+          },
+          {
+            "level": 3,
+            "code": "L01C",
+            "name": "Plant alkaloids and other natural products"
+          },
+          {
+            "level": 4,
+            "code": "L01CD",
+            "name": "Taxanes"
+          }
+        ],
+        "substance": "docetaxel"
+      }
+    ],
+    "atc_status": "assigned",
+    "atc_source": "ChEMBL",
+    "used_for": {
+      "text": "Docetaxel is a cancer medicine used to treat the following types of cancer: breast cancer. Docetaxel can be used on its own after other treatments have failed. It can also be used with other cancer medicines (doxorubicin, cyclophosphamide, trastuzumab or capecitabine) in patients who have not yet received any treatment for their cancer or after other treatments have failed, depending on the type and stage of the breast cancer being treated; non-small cell lung cancer. Docetaxel can be used on its own after other treatments have failed. It can also be used with cisplatin (another cancer medicine) in patients who have not received any treatment for their cancer; prostate cancer, when the cancer has spread to other parts of the body (metastatic). Docetaxel is used with prednisone or prednisolone (anti-inflammatory medicines) when the cancer cannot be treated by greatly reducing the body's production of testosterone (castration-resistant prostate cancer). It can also be used with androgen-deprivation therapy when hormonal treatment still works (hormone-sensitive prostate cancer); gastric adenocarcinoma (a stomach cancer) that has spread in patients who have not received any treatment for their cancer. Docetaxel is used with cisplatin and fluorouracil (other cancer medicines); head and neck cancer in patients whose cancer is locally advanced (a cancer that has grown but has not spread). Docetaxel is used with cisplatin and fluorouracil.",
+      "source": "EMA summary of one medicine with this substance",
+      "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/taxotere"
+    },
+    "mechanisms": [
+      {
+        "text": "Tubulin inhibitor",
+        "source": "ChEMBL",
+        "url": "https://www.ebi.ac.uk/chembl/explore/compound/CHEMBL3545252"
+      }
+    ]
+  },
+  "pair": {
+    "a": "tenofovir alafenamide",
+    "b": "danicopan",
+    "kind": "clearance",
+    "sentences": [
+      "danicopan is an inhibitor of P-gp and tenofovir alafenamide is a substrate of P-gp, so tenofovir alafenamide exposure can be higher. FDA note on tenofovir alafenamide: These drugs are active moieties of their corresponding pro-drugs, adefovir dipivoxil, oseltamivir, tenofovir alafenamide fumarate (TAF), and tenofovir disoproxil fumarate (TDF). Those pro-drugs are substrates of P-gp."
+    ],
+    "fm": null,
+    "i_over_ki": null,
+    "induction_fold": null,
+    "illustrative_auc_ratio": null,
+    "category": null
+  }
+}
