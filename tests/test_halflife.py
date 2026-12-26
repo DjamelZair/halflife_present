@@ -2347,7 +2347,9 @@ def test_the_lit_cue_is_light_on_a_dark_page_and_ink_on_a_pale_one():
                                       f"and not light, got {lit:.3f} against {recede:.3f}")
 
     # and the heart's renderer has to act on it, because an emissive would undo the token: it is
-    # read off the recede tone rather than off a theme name so a third theme never has to be added
+    # read off the page rather than off a theme name so a third theme never has to be added. it
+    # read the recede tone until 27 December 2026, which gave the right answer only while that
+    # token happened to be a pale wash, and put two jobs on one token
     scene = (config.ROOT / "web/js/heart-scene.js").read_text()
     assert "let glow = 1;" in scene
     assert "(0.3 - luminance(behind)) / 0.18" in scene
@@ -2362,6 +2364,72 @@ def test_the_lit_cue_is_light_on_a_dark_page_and_ink_on_a_pale_one():
         for name in ("--heart-lit", "--heart-recede", "--syn-lit", "--syn-recede"):
             assert f"{name}:" not in body, (f"{page} sets {name} itself. Organ colours live in "
                                            "web/css/tokens.css, like every other colour in the app.")
+
+
+def test_two_structures_that_recede_by_different_amounts_can_still_be_told_apart():
+    """Receding must cost a structure its chroma and its contrast, never its existence.
+
+    The test above pins the direction of the lit cue. This one pins the thing the lit cue is not
+    about: the anatomy that a finding does not touch. Everything on the heart steps back towards
+    --heart-recede when something is lit, the muscle by TONE.recedeMix and the thinner wire by the
+    gentler TONE.wireRecedeMix, and if the recede tone is close enough to the page then two
+    structures that started far apart arrive at the same place and the conduction system is gone.
+
+    That is what --heart-recede: #C2B4BE did in light. It was chosen as "stepped back" on a pale
+    page, and on a pale page stepping back towards the page colour is the same thing as
+    disappearing: the receded wire came out 1.11:1 against the receded muscle, measured on the
+    rendered card and reproduced here from the tokens alone to within 0.01.
+
+    The floor is TONE.silentFloor rather than a number invented here, because that constant already
+    says what it means: a structure drawn on purpose and lit by nothing still has to be clearly
+    drawn. This mixes in plain sRGB while heart-scene.js mixes in linear, so it is a proxy and not
+    the renderer. It is a proxy that caught the real bug and clears the real fix, which is what a
+    cheap check is for.
+    """
+    def channels(value):
+        return [int(value[i:i + 2], 16) for i in (1, 3, 5)]
+
+    def luminance(value):
+        def channel(c):
+            c /= 255
+            return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+        r, g, b = (channel(c) for c in channels(value))
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+    def toward(start, end, amount):
+        a, b = channels(start), channels(end)
+        return "#" + "".join(f"{round(a[i] + (b[i] - a[i]) * amount):02x}" for i in range(3))
+
+    def ratio(one, other):
+        a, b = luminance(one), luminance(other)
+        return (max(a, b) + 0.05) / (min(a, b) + 0.05)
+
+    contract = (config.ROOT / "web/js/organ-scene.js").read_text()
+    def constant(name):
+        found = re.search(rf"\b{name}:\s*([0-9.]+)", contract)
+        assert found, f"organ-scene.js no longer defines {name}"
+        return float(found.group(1))
+
+    floor = constant("silentFloor")
+    muscle_mix, wire_mix = constant("recedeMix"), constant("wireRecedeMix")
+
+    tokens = (config.ROOT / "web/css/tokens.css").read_text()
+    light_at = tokens.index('[data-theme="light"]')
+    for theme, text in (("dark", tokens[:light_at]), ("light", tokens[light_at:])):
+        found = {}
+        for name in ("--heart-wire", "--heart-muscle", "--heart-recede"):
+            line = re.search(rf"{re.escape(name)}:\s*(#[0-9A-Fa-f]{{6}})", text)
+            assert line, f"the heart has no {name} in its {theme} block"
+            found[name] = line.group(1)
+        wire = toward(found["--heart-wire"], found["--heart-recede"], wire_mix)
+        muscle = toward(found["--heart-muscle"], found["--heart-recede"], muscle_mix)
+        got = ratio(wire, muscle)
+        assert got >= floor, (
+            f"the heart in {theme}: once both have stepped back, the conduction wire is {wire} and "
+            f"the muscle it sits on is {muscle}, which is {got:.2f}:1, under the {floor} floor "
+            f"organ-scene.js promises a structure that is drawn and lit by nothing. "
+            f"--heart-recede is {found['--heart-recede']}; if it is close to the page, every "
+            f"receded structure arrives at the page and none of them can be told from another.")
 
 
 def test_the_organ_contract_the_heart_and_the_synapse_share():

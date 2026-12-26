@@ -338,6 +338,68 @@ The person building it (the repo owner) wants the **easiest version** first.
     the lit tone is lighter than the tone a receded structure takes, and on a pale page it is
     darker.** The synapse had the same bug spelled differently, as `mix-blend-mode: screen` in both
     themes, which adds nothing on paper.
+  * **The light heart was a ghost because opening it was an x-ray and not a cutaway**, found and
+    fixed 27 December 2026. This is the sequel to the note above, and it is the case where the
+    measurement was right and the fault was one step to the side of it.
+    First, what was not the fix: on 26 December the conduction wire was made 1.5 times thicker.
+    That was real, measurable and worthless. At the size a phone shows the card you cannot tell it
+    from the original, and it only reads at 3x. **Reverted.** More pixels of ink that was already
+    too faint is not more signal, and a change you can only see at three times magnification is
+    not a fix at the size people look at it.
+    The cause, and it is one line of arithmetic. Opening the heart dropped every muscle mesh to
+    `--heart-inside-alpha` with both faces drawn, which is an x-ray of the whole organ, and an
+    x-ray only works on a dark page. **Compositing over black preserves saturation and compositing
+    over white destroys it**: black adds nothing to any channel, so the ratio that makes a colour
+    saturated survives, while white is added to all three and flattens it. Same token, same 26%,
+    and the measured tissue saturation was 0.42 in dark and **0.096** in light. The closed heart,
+    which is opaque and composites over nothing, was 0.61 and 0.55, so the muscle was never wrong.
+    The translucency was, and only in light.
+    The fix is to stop opening the whole organ. Each muscle mesh now also draws a back facing
+    opaque **shell**, which exists only while the card is open, and the original mesh becomes front
+    faces only. The far wall then carries the body, the shading and the hue, and the front wall is
+    the thin window you look through, so `--heart-inside-alpha` means one thing instead of two. The
+    wire is drawn with `depthTest` off, because each mesh is a closed volume and some of its far
+    faces land in front of a conduction system that is genuinely inside the heart.
+    Three tokens followed, and each is a correction of the same mistake at a smaller scale.
+    `--heart-recede` in light was `#C2B4BE`, a pale wash: on a pale page **stepping back towards
+    the page colour is the same thing as disappearing**, and the receded wire measured 1.11:1. It
+    is `#7E6468` now, a mid tissue tone, because receding should cost a structure its chroma and
+    its contrast, not its existence. `--heart-wire` is **the same value in both themes**, and that
+    is the point rather than a shortcut: the wire is drawn on the muscle, and the muscle is deep
+    wine whichever page is on, so what it has to be found against no longer changes with the theme.
+    `--heart-lit` in light is `#0A1A4A` and **no longer equals the synapse's**, which it did on the
+    grounds that the two organs are the same cue in the same app. They are, but they are no longer
+    read against the same thing: the synapse's cue sits on the page and the heart's sits inside a
+    dark body. In dark they still share `#8FD3FF`, where the backgrounds do agree.
+    One more coupling came apart. `glow` read its "is this a dark page" answer off
+    `--heart-recede`, which was right only while that token happened to be a pale wash, and the
+    moment it became a mid tone the emissive came back on in light and blew the nodes out again.
+    It reads `--page` now, which is the thing the question was always about.
+    Measured on the rendered card, amiodarone and verapamil, conduction, 390 px wide, with its own
+    green geometry mask built from the same build it measures:
+
+    | | tissue saturation | conduction tube | lit node |
+    |---|---|---|---|
+    | dark, before | 0.421 | 2.32:1 | 3.17:1 |
+    | dark, after | 0.647 | 2.16:1 | 5.41:1 |
+    | light, before | 0.096 | 1.11:1 | 1.75:1 |
+    | light, after | 0.532 | 2.20:1 | 2.04:1 |
+
+    The wire reading 2.16 in dark and 2.20 in light is the result worth having: the gap was the
+    whole job. **Dark's tube is 0.16 down on where it was, and that is the one number this change
+    made worse.** The closed card is pixel identical in both themes, 0 of 59125.
+    **Did not measure**: the QT card like for like. Its lit cue in light measures 2.06:1 mean and
+    3.28:1 at its core against the unlit tissue on the same card, but CLAUDE.md's 6.50:1 came from
+    differencing against the resting card, which is a different instrument, so those two numbers
+    must not be compared. Also unmeasured: the synapse, which shares `TONE` but not these tokens;
+    the heart on the Molecule screen at its other size; and anything above 390 px wide.
+    Two instrument notes, because both cost real time. A hue mask cannot find the wire: the gold is
+    red dominated and `g - b` peaks at 9, so the wire has to be repainted `#00FF00` in a throwaway
+    build to get its geometry. That build needs `NoToneMapping`, or ACES compresses a bright
+    emissive green to `[184,185,154]`, a desaturated near white that reads as the gold it was
+    meant to replace. And **eroding a wire mask to its core lands on the nodes**, which are the
+    thickest part of it, so a "wire core" figure was quietly reporting the lit cue's contrast under
+    the wire's name. The mask paints lit nodes blue and unlit tubes green for that reason.
   * **Paid, 24 December 2026: the `--heart-*` and `--syn-*` colours are in `web/css/tokens.css`.**
     They were in the two prototype pages, which broke the one rule about colours, and the plan was to
     move them once the look was signed off. The Lab forced it rather than the sign off: a body finding
@@ -413,13 +475,18 @@ break the rule on purpose once and watch it go red before you trust it.
 
 ## When you fix by measuring, write down what you did not measure
 
-Three times now a measurement has been right and the problem has moved to the thing beside it.
+Four times now a measurement has been right and the problem has moved to the thing beside it.
 
 * The conduction route check counted matches and not silences, so it read 100% agreement where the
   truth was 10%, and the dihydropyridines were hiding in the part it never counted.
 * The organ light theme measured **cue against tissue** and got it right, 2.48 to 4.98. Nobody measured
   **wire against tissue**, and in light the gold conduction system, which is the anatomy the whole
   finding is about, had gone.
+* Then **wire against tissue** was measured, correctly, and answered with a thicker wire, because
+  the measurement said the wire was faint and said nothing about why. Nobody measured **tissue
+  against nothing**: the tissue had no density to sit the wire on, and the thickening was a day
+  spent adding pixels of invisible ink. Measuring the two things a ratio is made of is not the same
+  as measuring the ratio, and the denominator is the one that gets forgotten.
 * `test_a_body_finding_is_never_below_the_drug_fields` measured the position of **body** findings and
   held. The PK conclusion slid into the spot the body one had left and sat below the fields for weeks.
 

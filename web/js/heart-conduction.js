@@ -112,18 +112,18 @@ export function purkinjeParts(marks) {
 
 /** Build the tubes. Returns a group plus a map from id to mesh, so one run can change alone. */
 /* The wire is drawn once, at mount, so it cannot be made thicker per theme without rebuilding the
-   geometry. It is thicker in both instead, and the reason is the light theme: inside the heart the
-   muscle is drawn double sided with depth writing off, so the wire sits under three or four stacked
-   layers of it. On a dark page the emissive pushes light back through that; on a pale page there is
-   no emissive, so the only thing that survives is how many pixels the line covers.
+   geometry.
 
-   Three levers, all measured. Darkening --heart-wire: nothing, 1.34:1 either way, because most of
-   what is on screen there is muscle and not wire. Thinning the veil from 0.26 to 0.17: it works and
-   it dissolves the muscle, which is the anatomy. Drawing the wire over the muscle (depthTest off,
-   into the transparent pass): worse, the lit nodes lose their halo and the internodal tract goes.
-   Thickness is what is left, and it cannot be done per theme because the tubes are built once at
-   mount, so both themes get it. Dark loses nothing and reads as one continuous system. */
-const WIRE_SCALE = 1.5;
+   It was 1.5 for a few hours on 26 December 2026 and is back to 1. The thickening was real and
+   measurable and it was the wrong fix: at the size a phone actually shows this card you cannot tell
+   it from the original, and the only place it reads is at 3x magnification. More pixels of ink that
+   was already too faint is not more signal.
+
+   The reason it looked like the only lever is that I was measuring the wire against the tissue, and
+   the wire was never the problem. In dark the muscle composites over a near black page and goes
+   dense; in light the same translucent mesh composites over white and goes pale, so the wire has
+   nothing to sit on. The lever is the tissue. See --heart-muscle and the veil in tokens.css. */
+const WIRE_SCALE = 1;
 
 export function buildConduction(marks, material) {
   const group = new THREE.Group();

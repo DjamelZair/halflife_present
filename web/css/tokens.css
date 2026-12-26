@@ -129,7 +129,14 @@
   --heart-muscle: #6B1F33;
   --heart-inner: #C0495F;
   --heart-sheen: #C98A99;
-  --heart-wire: #E9CB92;
+  /* the same value as light, and that is the point rather than a shortcut: the conduction system
+     is drawn on the muscle and the muscle is deep wine in both themes, so the thing the wire has
+     to be found against does not change when the page does. #E9CB92 measured 2.00:1 against the
+     tissue once the far wall made that tissue denser, and this measures 2.16:1, against 2.20:1 in
+     light. The two themes agreeing is the result worth having here: the wire used to be 2.32:1 in
+     dark and 1.11:1 in light, and the whole job was that gap. Dark is 0.16 down on where it was,
+     which is the one number this change made worse. */
+  --heart-wire: #F0D9A8;
   --heart-lit: #8FD3FF;
   --heart-recede: #24142A;
   /* the great vessels, tinted a touch cooler and darker than muscle so they read as another
@@ -211,13 +218,23 @@
   --heart-muscle: #8E3049;
   --heart-inner: #D4697E;
   --heart-sheen: #E8B3BE;
-  --heart-wire: #A8761F;
-  /* the same value the synapse uses for its lit tone in light, which it should be: the two organs
-     are the same cue in the same app, and in dark they already shared #8FD3FF. #1E54C4 measured
-     3.03:1 at the core of the cue against the tissue round it and this measures 3.55:1, on the
-     way to 4.62 once the veil below is fixed too */
-  --heart-lit: #16388C;
-  --heart-recede: #C2B4BE;
+  /* pale, and the same direction as dark, because the heart is now a dark organ in both themes.
+     The conduction system is drawn on the muscle, not on the page, so what it has to be found
+     against is the tissue, and the tissue is deep wine whichever theme is on. At #A8761F, a mid
+     ochre, the wire measured 1.11:1 against the tissue round it. This measures 2.20:1. */
+  --heart-wire: #F0D9A8;
+  /* Still ink, and more of it than before. This was #16388C, the synapse's light lit tone, and
+     the two organs shared it on the grounds that they are the same cue in the same app. They are,
+     but they are no longer read against the same thing: the synapse's cue sits on the page, and
+     the heart's sits inside a body that is dark in both themes now. One value cannot serve both
+     backgrounds. In dark they still share #8FD3FF, where the backgrounds do agree. Measured at the
+     node: #16388C gave 1.51:1 against the new tissue, this gives 2.04:1. */
+  --heart-lit: #0A1A4A;
+  /* A mid tissue tone, not a pale wash. Stepping back used to mean moving towards the page, and on
+     a pale page that is the same thing as disappearing: at #C2B4BE the receded conduction wire
+     measured 1.11:1. A receded structure should lose its chroma and its contrast, not its
+     existence. The lit tone above is still darker than this, which is the rule. */
+  --heart-recede: #7E6468;
   --heart-vessel: #4A4668;
   /* The conduction system sits inside the muscle and we look through it, so how thick that veil is
      decides whether the lit node survives the trip out. On a dark page a pale veil lets added

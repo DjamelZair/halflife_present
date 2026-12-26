@@ -84,7 +84,7 @@ export function createHeartScene(canvas, { gltf, marks }, options = {}) {
     muscle: new THREE.Color(read("--heart-muscle", "#6B1F33")),
     inner: new THREE.Color(read("--heart-inner", "#C0495F")),
     sheen: new THREE.Color(read("--heart-sheen", "#C98A99")),
-    wire: new THREE.Color(read("--heart-wire", "#E9CB92")),
+    wire: new THREE.Color(read("--heart-wire", "#F0D9A8")),
     lit: new THREE.Color(read("--heart-lit", "#8FD3FF")),
     // the great vessels, a touch cooler and darker than muscle
     vessel: new THREE.Color(read("--heart-vessel", "#4A4668")),
@@ -146,8 +146,30 @@ export function createHeartScene(canvas, { gltf, marks }, options = {}) {
     mesh.name = child.name;
     const holder = pivot(mesh);
     holder.name = `${child.name}-pivot`;
+    // The far wall of the cavity, the same geometry drawn back facing and opaque, and it only
+    // exists while the heart is open.
+    //
+    // Opening used to turn the whole organ translucent, both walls at once, which is an x-ray and
+    // not a cutaway. An x-ray only works on a dark page. Compositing a wine mesh at 26% over near
+    // black keeps its hue, because black adds nothing to any channel and the ratio that makes a
+    // colour saturated survives; the same mesh at 26% over white has 74% white mixed into every
+    // pixel and goes grey. Measured: the same tokens gave tissue saturation 0.42 in dark and 0.096
+    // in light, and the closed heart, which is opaque and composites over nothing, was 0.61 and
+    // 0.55. So the muscle was never wrong. The translucency was, and only in light.
+    //
+    // Splitting the two walls gives the two jobs their own knob. The back wall is opaque, so it
+    // carries the body, the shading and the hue, and the drug's tissue no longer sits on the page.
+    // The front wall stays the thin window you look through, so the conduction system still reads.
+    const shell = new THREE.Mesh(geometry, muscleMaterial(`${child.name}-shell`));
+    shell.name = `${child.name}-shell`;
+    shell.position.copy(mesh.position);
+    shell.material.side = THREE.BackSide;
+    shell.material.transparent = false;
+    shell.material.transmission = 0;
+    shell.renderOrder = -1;
+    holder.add(shell);
     root.add(holder);
-    parts.set(child.name, { mesh, holder, base: 1 });
+    parts.set(child.name, { mesh, shell, holder, base: 1 });
   }
   for (const name of VESSELS) {
     const part = parts.get(name);
@@ -198,21 +220,33 @@ export function createHeartScene(canvas, { gltf, marks }, options = {}) {
     palette.muscle.set(read("--heart-muscle", "#6B1F33"));
     palette.inner.set(read("--heart-inner", "#C0495F"));
     palette.sheen.set(read("--heart-sheen", "#C98A99"));
-    palette.wire.set(read("--heart-wire", "#E9CB92"));
+    palette.wire.set(read("--heart-wire", "#F0D9A8"));
     palette.lit.set(read("--heart-lit", "#8FD3FF"));
     palette.vessel.set(read("--heart-vessel", "#4A4668"));
     renderer.toneMappingExposure = parseFloat(read("--heart-exposure", "1")) || 1;
     palette.recede.set(read("--heart-recede", "#24142A"));
-    const behind = read("--heart-recede", "#24142A");
+    // whether an emissive helps or bleaches is a question about the page, so ask the page. this
+    // read --heart-recede, which happened to give the right answer while the recede tone was a
+    // pale wash, and it was really two jobs on one token: the moment the recede tone had to become
+    // a mid tissue colour so a receded structure stayed visible, the glow came back on in light
+    // and blew the nodes out again. --page is the thing the question was always about
+    const behind = read("--page", "#070D22");
     glow = /^#[0-9a-f]{6}$/i.test(behind)
       ? Math.max(0, Math.min(1, (0.3 - luminance(behind)) / 0.18))
       : 1;
     insideAlpha = parseFloat(read("--heart-inside-alpha", "0.28")) || 0.28;
-    for (const { mesh } of parts.values()) {
+    for (const { mesh, shell } of parts.values()) {
       if (!VESSELS.includes(mesh.name)) mesh.material.color.copy(palette.muscle);
       mesh.material.sheenColor.copy(palette.sheen);
       mesh.material.attenuationColor.copy(palette.inner);
       mesh.material.emissive.copy(palette.lit);
+      if (shell) {
+        // the far wall is the same tissue, so it takes the same tones, the vessel tint included
+        shell.material.color.copy(mesh.material.color);
+        shell.material.sheenColor.copy(palette.sheen);
+        shell.material.attenuationColor.copy(palette.inner);
+        shell.material.emissive.copy(palette.lit);
+      }
     }
     for (const mesh of wires.values()) {
       mesh.material.color.copy(palette.wire);
@@ -291,7 +325,17 @@ export function createHeartScene(canvas, { gltf, marks }, options = {}) {
       // structures down, exactly as asked, and the lit one just keeps its own tone.
       material.opacity = 1 - inside * (1 - insideAlpha);
       material.depthWrite = inside < 0.5;
-      material.side = inside > 0.5 ? THREE.DoubleSide : THREE.FrontSide;
+      // front faces only now. the back faces are the shell, drawn opaque, so this mesh is purely
+      // the window and insideAlpha means one thing instead of two
+      material.side = THREE.FrontSide;
+      if (part.shell) {
+        part.shell.visible = inside > 0.06;
+        part.shell.material.opacity = 1;
+        part.shell.material.depthWrite = true;
+        part.shell.material.roughness = material.roughness;
+        part.shell.material.clearcoat = 0;
+        part.shell.material.sheen = material.sheen;
+      }
       material.clearcoat = 0.18 * (1 - inside);
       material.sheen = 0.3 * (1 - inside * 0.6);
       part.mesh.renderOrder = 2;
@@ -364,8 +408,13 @@ export function createHeartScene(canvas, { gltf, marks }, options = {}) {
         halo.material.opacity = involved ? (0.6 + pulse * 0.32) * blend : 0;
         halo.scale.setScalar(halo.userData.size * (1 + pulse * 0.18));
       }
-      // the wires stay opaque so they are drawn in the normal pass, before the see through muscle
+      // the wires stay opaque so they are drawn in the normal pass, before the see through muscle.
+      // depth test off against the back wall: each muscle mesh is a closed volume, so some of its
+      // far faces land in front of a wire that is genuinely inside the heart, and with the shell
+      // opaque that hid the whole conduction system on the first try. the wire is always inside,
+      // so painting it over the shell and letting the front window blend on top is the true order
       mesh.material.transparent = false;
+      mesh.material.depthTest = false;
       mesh.renderOrder = 0;
       mesh.visible = blend > 0.06;
     }
