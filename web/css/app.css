@@ -254,7 +254,8 @@ h1 {
 
 h2 {
   font-family: var(--font-display);
-  font-size: var(--text-lg);
+  /* a section heading, not a page title. see --text-ml */
+  font-size: var(--text-ml);
   font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.01em;
@@ -862,8 +863,8 @@ h2 {
 .key-before { border-top: 2px dashed var(--chart-before); }
 
 .chart-grid { stroke: var(--card-line); stroke-width: 1; }
-.chart-tick { fill: var(--text-secondary); font: 400 11px var(--font-body); }
-.chart-readout { fill: var(--text); font: 600 11px var(--font-body); }
+.chart-tick { fill: var(--text-secondary); font: 400 var(--text-xs) var(--font-body); }
+.chart-readout { fill: var(--text); font: 600 var(--text-xs) var(--font-body); }
 .chart-cross { stroke: var(--text-secondary); stroke-width: 1; }
 .chart-line { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .chart-before { stroke: var(--chart-before); stroke-dasharray: 5 4; }

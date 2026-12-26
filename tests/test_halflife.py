@@ -2656,6 +2656,65 @@ def test_every_conclusion_the_lab_can_reach_is_above_the_drug_fields():
     assert 'title: "They never meet"' not in words
 
 
+def _light_tokens():
+    css = (config.ROOT / "web/css/tokens.css").read_text()
+    start = css.index(':root[data-theme="light"] {')
+    block = css[start:css.index("}", start)]
+    return dict(re.findall(r"--([a-z0-9-]+):\s*(#[0-9A-Fa-f]{6})", block))
+
+
+def _luminance(hex_colour):
+    parts = [int(hex_colour[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    parts = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in parts]
+    return 0.2126 * parts[0] + 0.7152 * parts[1] + 0.0722 * parts[2]
+
+
+def test_the_light_theme_keeps_exactly_one_dark_surface():
+    """DESIGN.md: the interaction card is THE one dark accent and stays dark in light mode. Three
+    other things had helped themselves to its tokens, so a pale page carried four navy blocks and
+    the one that means "this is today's interaction" meant nothing. The rule was enforced rather
+    than rewritten, so this test is also what says DESIGN.md was not quietly edited to match."""
+    design = (config.ROOT / "docs/DESIGN.md").read_text()
+    assert "the one dark accent" in design, "the rule left DESIGN.md without this test being told"
+
+    dark_surfaces = [name for name, colour in _light_tokens().items()
+                     if name.endswith(("-bg", "-surface")) and _luminance(colour) < 0.2]
+    assert dark_surfaces == ["interaction-bg"], f"a pale page has more than one dark block: {dark_surfaces}"
+
+    users = []
+    for sheet in sorted((config.ROOT / "web/css").glob("*.css")):
+        if sheet.name == "tokens.css":
+            continue
+        for rule in re.findall(r"([^{}]+)\{([^}]*)\}", sheet.read_text()):
+            if "var(--interaction-bg)" in rule[1]:
+                users.append(rule[0].strip().splitlines()[-1].strip())
+    assert users == [".interaction"], f"the dark accent was borrowed by {users}"
+
+
+def test_every_size_in_the_app_is_a_step_on_one_scale():
+    """The scale ran 17 then 26 with nothing between, so every h2 was set as large as the h1 above
+    it. The gap is --text-ml. The rule underneath is the one DESIGN.md already states: sizes come
+    from the tokens file, so a raw px anywhere is a step nobody decided on. Eleven px was below a
+    comfortable floor on a phone and is gone with them."""
+    scale = {}
+    tokens = (config.ROOT / "web/css/tokens.css").read_text()
+    for name, size in re.findall(r"--text-([a-z]+):\s*([\d.]+)rem", tokens):
+        scale[name] = float(size) * 16
+    assert set(scale) >= {"xs", "sm", "md", "ml", "lg", "hero"}, scale
+    # hero is the molecule's name and the one display size in the app, so 26 to 44 is a jump on
+    # purpose. Everything from the smallest note up to a page title has to be a walk.
+    steps = sorted(size for name, size in scale.items() if name != "hero")
+    for small, large in zip(steps, steps[1:]):
+        assert large / small <= 1.6, f"{small} to {large} is a hole in the scale"
+    assert scale["hero"] > scale["lg"], "the one display size is no longer the largest"
+    assert min(steps) >= 12, f"nothing is set below 12px on a phone: {steps}"
+
+    for sheet in sorted((config.ROOT / "web/css").glob("*.css")):
+        raw = re.findall(r"font-size:\s*([\d.]+px)|font:\s*[^;]*?\b([\d.]+px)", sheet.read_text())
+        found = [one for pair in raw for one in pair if one]
+        assert not found, f"{sheet.name} sets a size off the scale: {found}"
+
+
 def test_on_today_the_news_comes_before_the_molecule_detail():
     """Today is a molecule, the reason it is there, the news, and then the detail. The three cards
     used to start 64% of the way down a 1,952px page, behind the molecule's ATC code and what it is

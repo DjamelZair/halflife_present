@@ -32,6 +32,10 @@
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
   --text-md: 1.0625rem;
+  /* 21px, the step that was missing. The scale ran 17 then 26 with nothing between, so every h2 in
+     the app was the same size as the h1 above it: on the Lab, "They never meet" was set as large as
+     the pair's own title. 26 stays for a page title, 21 is a section inside one. */
+  --text-ml: 1.3125rem;
   --text-lg: 1.625rem;
   --text-hero: 2.75rem;
 
@@ -233,6 +237,22 @@
   --syn-serotonin: #9A6A14;
   --syn-dopamine: #17714A;
   --syn-noradrenaline: #A3365A;
+}
+
+/* DESIGN.md says the interaction card is THE one dark accent in light mode, and three other things
+   had helped themselves to its tokens: the shared gate chip and the shared gate panel in "they
+   never meet", and the sentence under a QT finding that says why a channel is not enough. On a pale
+   page that is four solid navy blocks, and the one that is supposed to mean "this is today's
+   interaction" stops meaning anything. Those three are markers, not interaction cards, so they get
+   a marked surface instead: a tint of the accent, which is a tint in both themes and therefore
+   never a dark block on a pale page. The rule is enforced rather than rewritten, and DESIGN.md is
+   unchanged, because the rule was right and the borrowing was the bug. */
+:root {
+  /* 9% and 34% were the first numbers that looked right, and the border measured 1.71:1 against a
+     white page, under the 3:1 a boundary needs to be a boundary. 12 and 70 put it at 3.41:1 in
+     light and 6.25:1 in dark, and the ink on the fill stays above 5.9:1 in both. */
+  --marked-bg: color-mix(in srgb, var(--accent) 12%, transparent);
+  --marked-line: color-mix(in srgb, var(--accent) 70%, transparent);
 }
 
 /* the interaction card looks the same in both modes on the inside, its text is always on a dark surface */

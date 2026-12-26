@@ -29,7 +29,7 @@ svg.organ-svg { display: block; width: 100%; aspect-ratio: 440 / 340; }
    pointer-events: none, which looked like a control and was not one. */
 .organ-hint {
   position: absolute; left: 14px; bottom: 12px;
-  font: inherit; font-size: 11px; letter-spacing: .09em; text-transform: uppercase;
+  font: inherit; font-size: var(--text-xs); letter-spacing: .09em; text-transform: uppercase;
   color: var(--faint); background: color-mix(in srgb, var(--panel) 72%, transparent);
   border: 1px solid var(--line); border-radius: 999px;
   /* 44 px of target, with the ring still reading as a small pill. The padding does the work and the
@@ -46,7 +46,7 @@ canvas.organ-trace {
   display: block; width: 100%; height: 116px;
   background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
 }
-.organ-tracenote, .organ-drawn { font-size: 11px; color: var(--faint); line-height: 1.5; }
+.organ-tracenote, .organ-drawn { font-size: var(--text-xs); color: var(--faint); line-height: 1.5; }
 .organ-tracenote { margin: 8px 2px 12px; }
 .organ-drawn { padding: 11px 15px; border-top: 1px solid var(--line); background: var(--tray); margin: 0; }
 
@@ -63,10 +63,10 @@ canvas.organ-trace {
   /* 11px was below a comfortable floor on a phone and the uppercase was the single thing that made
      this read as a textbook plate next to the heart, which carries no labels on the drawing at all.
      Sentence case, at the same size as the rest of the app's small print. */
-  font-size: 12px; line-height: 1.35; letter-spacing: .04em;
+  font-size: var(--text-xs); line-height: 1.35; letter-spacing: .04em;
 }
 
-dl.organ-legend { margin: 0; font-size: 12.5px; }
+dl.organ-legend { margin: 0; font-size: var(--text-xs); }
 dl.organ-legend dt { display: flex; align-items: center; gap: 8px; color: var(--text); font-weight: 500; }
 dl.organ-legend dd { margin: 0 0 9px 16px; color: var(--muted); line-height: 1.45; }
 dl.organ-legend dd:last-of-type { margin-bottom: 0; }
