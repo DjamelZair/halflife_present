@@ -146,6 +146,19 @@
        something the molecule of the day has no route at all from in here -->
   <p class="lab-back"><a class="text-link" id="lab-to-today" href="#today" hidden></a></p>
 
+  <!-- He uses the Lab as a loop: change one drug, look again. The fields are near the bottom because
+       the conclusion comes first and a body conclusion is long, so the loop was four and a half screens.
+       This bar is the same two fields reached in one tap rather than a second set of them: each name
+       focuses its own field and opens its picker, so "change one drug" is one touch from anywhere on
+       the page. It only appears once both drugs resolve, because until then the fields are the only
+       thing on screen anyway. -->
+  <div class="lab-bar" id="lab-bar" hidden>
+    <span class="lab-bar-label">Pair</span>
+    <button class="lab-bar-drug" id="lab-bar-a" type="button"></button>
+    <span class="lab-bar-plus" aria-hidden="true">+</span>
+    <button class="lab-bar-drug" id="lab-bar-b" type="button"></button>
+  </div>
+
   <!-- Everything the pair concluded, in whatever order the findings put it.
        lab.js reorders these four by what was actually found rather than by kind: a finding leads and
        an absence explains itself afterwards. They are wrapped so that reordering can never move them
@@ -177,6 +190,19 @@
     <p class="note" id="nm-hint" hidden></p>
     <p class="note" id="nm-examples"></p>
   </section>
+
+    <section id="story-facts" hidden>
+      <section class="story-below" aria-label="What the FDA table says">
+        <ul class="findings" id="story-sentences"></ul>
+        <div id="story-notes"></div>
+        <div class="story-roles">
+          <div class="role-group"><h2 id="role-title-a"></h2><ul class="chips" id="role-list-a"></ul></div>
+          <div class="role-group"><h2 id="role-title-b"></h2><ul class="chips" id="role-list-b"></ul></div>
+        </div>
+        <p class="note" id="story-weak" hidden></p>
+        <a class="text-link" id="story-source" target="_blank" rel="noopener">FDA table of enzyme and transporter interactions</a>
+      </section>
+    </section>
 
     <section id="story" hidden>
       <div id="live">
@@ -253,20 +279,6 @@
       </div>
       <p class="status" id="lab-message" role="status"></p>
     </section>
-
-    <section id="story-facts" hidden>
-      <section class="story-below" aria-label="What the FDA table says">
-        <ul class="findings" id="story-sentences"></ul>
-        <div id="story-notes"></div>
-        <div class="story-roles">
-          <div class="role-group"><h2 id="role-title-a"></h2><ul class="chips" id="role-list-a"></ul></div>
-          <div class="role-group"><h2 id="role-title-b"></h2><ul class="chips" id="role-list-b"></ul></div>
-        </div>
-        <p class="note" id="story-weak" hidden></p>
-        <a class="text-link" id="story-source" target="_blank" rel="noopener">FDA table of enzyme and transporter interactions</a>
-      </section>
-    </section>
-
 
     <details class="story-nerds" id="nerds">
       <summary>For the nerds<span class="nerds-sub" id="nerds-sub"></span></summary>

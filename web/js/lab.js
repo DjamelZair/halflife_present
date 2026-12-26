@@ -98,7 +98,19 @@ function roleChips(name, target) {
 }
 
 /** Nothing downstream of the two fields stays on screen while a field is unresolved. */
+/** The bar is the pair, so it is only there when there is one. */
+function showPairBar(a, b) {
+  const bar = byId("lab-bar");
+  bar.hidden = !(a && b);
+  if (bar.hidden) return;
+  byId("lab-bar-a").textContent = capitalise(a);
+  byId("lab-bar-b").textContent = b;
+  byId("lab-bar-a").setAttribute("aria-label", `Change the first drug, now ${a}`);
+  byId("lab-bar-b").setAttribute("aria-label", `Change the second drug, now ${b}`);
+}
+
 function clearConclusion() {
+  byId("lab-bar").hidden = true;
   byId("lab-results").hidden = true;
   byId("lab-model").hidden = true;
   byId("no-story").hidden = true;
@@ -130,22 +142,34 @@ function describeNerds(state) {
  * whose whole answer was further down, and why there had to be a line under the heading pointing at
  * it. A pointer to the real answer is a sign the real answer is in the wrong place.
  *
- * So the rule is findings first and absences after, in both kinds. An absence is worth reading, and
- * the page says so at length, but it is the explanation of what was not found and it belongs after
- * what was. Both kinds keep their own heading either way, because they are different claims and a
- * reader has to be able to tell which one they are looking at.
+ * So the rule is findings first and absences after, and it is a rule about CONCLUSIONS and not about
+ * kinds. That distinction is the whole point, and it was learned the expensive way: the first version
+ * of this was written to get the body finding out from under the drug fields, the test that guarded it
+ * was called "a body finding is never below the drug fields", and the PK conclusion quietly moved into
+ * the spot the body one had left. For a pair like ketoconazole and midazolam the sentence that answers
+ * the question sat 70% down the page, below the fields, after the paragraph explaining what was not
+ * found. A rule named after one of its cases only ever protects that case.
+ *
+ * So SHAPES is the list, every entry is the same kind of thing, and anything added later joins it
+ * rather than being special cased somewhere else. A shape is a conclusion with a rank: 0 for a
+ * finding, 1 for an absence. Nothing else sorts them.
  *
  * Appending a node that is already a child moves it, so this is a reorder and not a rebuild: no
  * scene is torn down and nothing reloads because the order changed. */
-function orderConclusion({ pkFinding, bodyFindings, pkAbsence, bodyAbsence }) {
+export const SHAPES = [
+  // the sentence that answers it comes before the animation that explains it, the same way the body
+  // finding leads with its heading and lead line before it draws anything
+  { name: "pk finding", rank: 0, nodes: ["story-facts", "story"] },
+  { name: "body finding", rank: 0, nodes: ["pd"] },
+  { name: "pk absence", rank: 1, nodes: ["no-story"] },
+  { name: "body absence", rank: 1, nodes: ["pd-none"] },
+];
+
+function orderConclusion(present) {
   const host = byId("lab-conclusion");
-  const order = [
-    ...(pkFinding ? [byId("story")] : []),
-    ...(bodyFindings ? [byId("pd")] : []),
-    ...(pkAbsence ? [byId("no-story")] : []),
-    ...(bodyAbsence ? [byId("pd-none")] : []),
-  ];
-  for (const node of order) host.append(node);
+  const shown = SHAPES.filter((shape) => present[shape.name]);
+  shown.sort((x, y) => x.rank - y.rank);
+  for (const shape of shown) for (const id of shape.nodes) host.append(byId(id));
 }
 
 function update({ keepSliders = false } = {}) {
@@ -174,6 +198,7 @@ function update({ keepSliders = false } = {}) {
   history.replaceState(null, "", `#lab?a=${encodeURIComponent(a)}&b=${encodeURIComponent(b)}`);
 
   byId("pair-title").textContent = `${capitalise(a)} + ${b}`;
+  showPairBar(a, b);
   byId("lab-name-a").textContent = capitalise(a);
   byId("lab-name-b").textContent = capitalise(b);
   roleChips(a, byId("lab-roles-a"));
@@ -193,8 +218,8 @@ function update({ keepSliders = false } = {}) {
   // exactly one of the two: the three step story, or the picture of why there is no finding
   const built = openStory(a, b);
   byId("no-story").hidden = built;
-  orderConclusion({ pkFinding: built, bodyFindings: pdCount > 0, pkAbsence: !built,
-                    bodyAbsence: !byId("pd-none").hidden });
+  orderConclusion({ "pk finding": built, "body finding": pdCount > 0, "pk absence": !built,
+                    "body absence": !byId("pd-none").hidden });
   if (!built) {
     showNoFinding({ cyp, model, a, b });
     // the body finding now sits above this, because a finding leads and an absence explains itself
@@ -278,6 +303,16 @@ export function setupLab(cypData, modelData, pdTable = null) {
   }
   for (const id of Object.keys(SLIDERS)) byId(`slider-${id}`).addEventListener("input", refreshModel);
   byId("lab-reset").addEventListener("click", () => update());
+  // the pair bar: one tap from anywhere on the page to the field for that drug. it scrolls the real
+  // field into view and focuses it, which is what opens its picker, so there is only ever one input
+  for (const side of ["a", "b"]) {
+    byId(`lab-bar-${side}`).addEventListener("click", () => {
+      const field = byId(`lab-${side}`);
+      field.scrollIntoView({ block: "center", behavior: "smooth" });
+      field.focus();
+      field.select();
+    });
+  }
   byId("lab-swap").addEventListener("click", () => {
     const a = byId("lab-a").value;
     byId("lab-a").value = byId("lab-b").value;

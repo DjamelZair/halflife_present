@@ -2584,16 +2584,98 @@ def test_the_serotonin_group_describes_a_mechanism_and_never_a_syndrome():
     assert "another route is not in it" in row["claim"]
 
 
-def test_a_body_finding_is_never_below_the_drug_fields():
-    """Almost every pharmacodynamic finding lands on a pair with no PK finding, so the Lab led with "they
-    never meet" and then put the finding below the two search boxes, where it reads as the bottom of the
-    page and nobody scrolls. The body finding has to come before the fields, not after them."""
+def direct_children_of(html: str, parent_id: str) -> list[str]:
+    """The ids of the element's own children, not its grandchildren. Indentation looked like it would
+    do and does not: #no-story is indented two and its own children four, which is the same as its
+    siblings. So count the depth properly."""
+    from html.parser import HTMLParser
+
+    class Walk(HTMLParser):
+        def __init__(self):
+            super().__init__()
+            self.depth, self.inside, self.found, self.stack = 0, None, [], []
+
+        def handle_starttag(self, tag, attrs):
+            if tag in ("br", "img", "input", "meta", "link", "hr"):
+                return
+            d = dict(attrs)
+            if self.inside is not None and self.depth == self.inside + 1 and d.get("id"):
+                self.found.append(d["id"])
+            if d.get("id") == parent_id:
+                self.inside = self.depth
+            self.stack.append(tag)
+            self.depth += 1
+
+        def handle_endtag(self, tag):
+            if tag in ("br", "img", "input", "meta", "link", "hr") or not self.stack:
+                return
+            self.stack.pop()
+            self.depth -= 1
+            if self.inside is not None and self.depth == self.inside:
+                self.inside = None
+
+    w = Walk()
+    w.feed(html)
+    return w.found
+
+
+def test_every_conclusion_the_lab_can_reach_is_above_the_drug_fields():
+    """This test used to be called test_a_body_finding_is_never_below_the_drug_fields, and the name was
+    the bug. It was written to haul the body finding out from under the two search boxes, it did that,
+    and the PK conclusion slid into the space the body one had left: for ketoconazole and midazolam the
+    sentence that answers the question sat 70% down the page, below the fields, after the paragraph
+    explaining what was NOT found. A rule named after one of its cases only guards that case.
+
+    So the rule is about conclusions. Every shape the Lab can conclude with sits above the fields, and
+    the list of shapes is read out of lab.js rather than written again here, so a shape added later is
+    covered the day it is added instead of the day somebody remembers this file."""
     html = (config.ROOT / "web/index.html").read_text()
-    assert html.index('id="pd"') < html.index('class="story-pick"')
-    # and the heading above it never claims more than clearance
+    lab = html[html.index('id="lab-conclusion"'):]
+    fields = lab.index('class="story-pick"')
+
+    shapes = (config.ROOT / "web/js/lab.js").read_text()
+    block = shapes[shapes.index("export const SHAPES"):shapes.index("function orderConclusion")]
+    listed = re.findall(r'"([a-z-]+)"', block)
+    named = re.findall(r'\{ name: "([a-z ]+)", rank: (\d)', block)
+    assert len(named) >= 4, "the four shapes we have built should all be listed"
+    assert {rank for _, rank in named} == {"0", "1"}, "a shape is either a finding or an absence"
+
+    # every node any shape can show is inside the conclusion, which is above the fields
+    for node in listed:
+        assert f'id="{node}"' in lab[:fields], f'{node} is a conclusion and belongs above the drug fields'
+
+    # and nothing that behaves like a conclusion is missing from the list. the conclusion block's own
+    # DIRECT children are the ground truth: if one is not in SHAPES, orderConclusion cannot place it,
+    # so it would keep whatever position the markup happens to give it, which is the original bug
+    unlisted = [n for n in direct_children_of(html, "lab-conclusion") if n not in listed]
+    assert not unlisted, f"these can appear in the conclusion but no shape owns them: {unlisted}"
+
+    # the clearance absence still never claims more than clearance
     words = (config.ROOT / "web/js/lab-story-model.js").read_text()
     assert 'title: "They never meet in how they are cleared"' in words
     assert 'title: "They never meet"' not in words
+
+
+def test_the_pair_can_be_changed_without_scrolling_to_the_bottom():
+    """The conclusion comes first and a body conclusion runs to three screens, so the two fields sit at
+    86% of the page. He uses this as a loop, change one drug and look again, and that loop was four and
+    a half screens long. The bar is not a second set of fields, which would be two sources of truth: it
+    focuses the real field, so there is still only one input."""
+    html = (config.ROOT / "web/index.html").read_text()
+    css = (config.ROOT / "web/css/lab-story.css").read_text()
+    js = (config.ROOT / "web/js/lab.js").read_text()
+
+    # it is above the conclusion, so it is reachable before anything else on the page
+    assert html.index('id="lab-bar"') < html.index('id="lab-conclusion"')
+    # and it stays reachable from the bottom of a three screen answer
+    bar = css[css.index(".lab-bar {"):]
+    assert "position: sticky" in bar[:bar.index("}")]
+    # one input, not two: the bar's buttons drive the real fields
+    assert 'byId(`lab-${side}`)' in js and "field.focus()" in js
+    for side in ("a", "b"):
+        assert f'id="lab-bar-{side}"' in html
+    # a button, so it is a touch target and reachable by keyboard, not a styled span
+    assert '<button class="lab-bar-drug" id="lab-bar-a" type="button">' in html
 
 
 def test_the_story_is_in_the_app_with_its_structures(tmp_path):

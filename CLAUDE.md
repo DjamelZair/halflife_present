@@ -399,6 +399,29 @@ The person building it (the repo owner) wants the **easiest version** first.
 * Demo runs write `outputs/demo/` instead, which is in `.gitignore`. `config.dated_output_dirs()` skips it
 
 
+## When you fix by measuring, write down what you did not measure
+
+Three times now a measurement has been right and the problem has moved to the thing beside it.
+
+* The conduction route check counted matches and not silences, so it read 100% agreement where the
+  truth was 10%, and the dihydropyridines were hiding in the part it never counted.
+* The organ light theme measured **cue against tissue** and got it right, 2.48 to 4.98. Nobody measured
+  **wire against tissue**, and in light the gold conduction system, which is the anatomy the whole
+  finding is about, had gone.
+* `test_a_body_finding_is_never_below_the_drug_fields` measured the position of **body** findings and
+  held. The PK conclusion slid into the spot the body one had left and sat below the fields for weeks.
+
+The shape is always the same: one thing measured well, and the fault one step to the side of it, in
+the place the measurement could not see. So, every time:
+
+**A fix that rests on a measurement states, in the same commit, what the measurement did not cover.**
+Not as an apology, as a list. Three lines is enough. "Measured X against Y. Did not measure: X against
+Z, W against Y, anything on screen N." Writing the list is what finds the next bug, because the thing
+you are about to leave out is usually already obvious once you have to name it.
+
+A test gets the same treatment, and the name is part of it: a test named after one of its cases only
+guards that case. Name it after the rule.
+
 ## Reachability, a standing review step
 
 Four times now a finding has been correct, tested, deployed and invisible. This is its own category of
