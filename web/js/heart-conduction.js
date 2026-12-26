@@ -111,13 +111,28 @@ export function purkinjeParts(marks) {
 }
 
 /** Build the tubes. Returns a group plus a map from id to mesh, so one run can change alone. */
+/* The wire is drawn once, at mount, so it cannot be made thicker per theme without rebuilding the
+   geometry. It is thicker in both instead, and the reason is the light theme: inside the heart the
+   muscle is drawn double sided with depth writing off, so the wire sits under three or four stacked
+   layers of it. On a dark page the emissive pushes light back through that; on a pale page there is
+   no emissive, so the only thing that survives is how many pixels the line covers.
+
+   Three levers, all measured. Darkening --heart-wire: nothing, 1.34:1 either way, because most of
+   what is on screen there is muscle and not wire. Thinning the veil from 0.26 to 0.17: it works and
+   it dissolves the muscle, which is the anatomy. Drawing the wire over the muscle (depthTest off,
+   into the transparent pass): worse, the lit nodes lose their halo and the internodal tract goes.
+   Thickness is what is left, and it cannot be done per theme because the tubes are built once at
+   mount, so both themes get it. Dark loses nothing and reads as one continuous system. */
+const WIRE_SCALE = 1.5;
+
 export function buildConduction(marks, material) {
   const group = new THREE.Group();
   const byId = new Map();
   const all = [...conductionParts(marks), ...purkinjeParts(marks)];
   for (const part of all) {
     const curve = new THREE.CatmullRomCurve3(part.points, false, "catmullrom", 0.4);
-    const geometry = new THREE.TubeGeometry(curve, part.purkinje ? 14 : 48, part.radius, 10, false);
+    const geometry = new THREE.TubeGeometry(
+      curve, part.purkinje ? 14 : 48, part.radius * WIRE_SCALE, 10, false);
     const mesh = new THREE.Mesh(geometry, material.clone());
     mesh.name = part.id;
     mesh.userData.label = part.label;
