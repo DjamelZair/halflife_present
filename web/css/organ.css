@@ -58,9 +58,12 @@ canvas.organ-trace {
    resting tone, and those are three very different backgrounds, so synapse-scene.js picks the ink
    from whatever is actually behind each one. */
 .organ-labels { position: absolute; inset: 0; pointer-events: none; }
-.organ-labels span {
+.organ-labels > span {
   position: absolute; white-space: pre-line; width: max-content;
-  font-size: 11px; line-height: 1.35; letter-spacing: .07em; text-transform: uppercase;
+  /* 11px was below a comfortable floor on a phone and the uppercase was the single thing that made
+     this read as a textbook plate next to the heart, which carries no labels on the drawing at all.
+     Sentence case, at the same size as the rest of the app's small print. */
+  font-size: 12px; line-height: 1.35; letter-spacing: .04em;
 }
 
 dl.organ-legend { margin: 0; font-size: 12.5px; }
@@ -70,3 +73,25 @@ dl.organ-legend dd:last-of-type { margin-bottom: 0; }
 .organ-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
 .organ-dot.on { background: var(--organ-lit); box-shadow: 0 0 9px var(--organ-lit); }
 .organ-dot.off { background: transparent; border: 1px solid var(--faint); }
+
+/* The transmitter's name, drawn in the cleft. The two reuptake cards used to be the same picture
+   and the name is what tells them apart now, so it is a label like the others and not a caption. */
+.organ-labels > span.organ-label-transmitter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-style: italic;
+}
+/* the swatch is inside a label, and `.organ-labels > span` would otherwise take it out of the flow */
+.organ-labels .organ-swatch { position: static; }
+.organ-swatch {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+}
+.organ-legend .legend-swatch {
+  display: inline-block;
+  margin-right: 8px;
+  vertical-align: baseline;
+}

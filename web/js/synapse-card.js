@@ -15,14 +15,18 @@ import { el, keepCard, legendList, paintEveryFrame, still } from "./organ-card.j
 
 export { FINDINGS as SYNAPSE_FINDINGS };
 
-function palette() {
+/** The three we hold a row for. A transmitter we have no colour for falls back to the generic tone
+ *  rather than picking one, because an unannounced colour is exactly the invention we are avoiding. */
+const KEYED = new Set(["serotonin", "dopamine", "noradrenaline"]);
+
+function palette(transmitter) {
   const read = getComputedStyle(document.documentElement);
   const of = (name) => read.getPropertyValue(name).trim();
   return {
     cell: of("--syn-cell"),
     lit: of("--syn-lit"),
     recede: of("--syn-recede"),
-    transmitter: of("--syn-transmitter"),
+    transmitter: of(KEYED.has(transmitter) ? `--syn-${transmitter}` : "--syn-transmitter"),
     edge: of("--panel"),
     // for the structures that are drawn and never lit. never the lit tone: that is the one colour on
     // the card that means something, and an outline in it would say the vesicles were the subject
@@ -31,8 +35,9 @@ function palette() {
 }
 
 /** Put a synapse in host and return the card. `says` goes to screen readers, which cannot see a drawing. */
-export function mountSynapse(host, { finding: key, says = "" }) {
+export function mountSynapse(host, { finding: key, transmitter = "", says = "" }) {
   const finding = FINDINGS[key] ?? FINDINGS.none;
+  const keyed = KEYED.has(transmitter);
   const frozen = still();
 
   // one box the card owns, so stop() takes the whole thing off the page and not just the drawing
@@ -61,11 +66,31 @@ export function mountSynapse(host, { finding: key, says = "" }) {
     return { span, over: label.over };
   });
 
-  let colours = palette();
+  /* The transmitter's name, in the picture. This is the fix for the two cards that were byte
+     identical bar their aria-label: the name is a fact out of the row, so it is drawn, and it is
+     drawn in the cleft because that is where the molecules it names are. The swatch beside it ties
+     the word to the dots; what the swatch MEANS is in the legend, not implied here. */
+  if (transmitter) {
+    const name = el("span", "organ-label-transmitter");
+    if (keyed) name.append(el("span", "organ-swatch"));
+    name.append(document.createTextNode(transmitter));
+    name.style.left = `${(418 / LABEL_BOX.w) * 100}%`;
+    name.style.top = `${(150 / LABEL_BOX.h) * 100}%`;
+    name.style.transform = "translate(-100%, -50%)";
+    layer.append(name);
+    marks.push({ span: name, over: "cleft", swatch: keyed });
+  }
+
+  let colours = palette(transmitter);
   const paint = (seconds) => {
     paintSynapse(parts, finding, colours, seconds);
     paintLeaders(parts, finding, colours);
-    for (const mark of marks) mark.span.style.color = labelInk(finding, mark.over, colours);
+    for (const mark of marks) {
+      mark.span.style.color = labelInk(finding, mark.over, colours);
+      // the swatch is the transmitter's own colour, the word stays in the label ink that is
+      // measured against whatever is behind it
+      if (mark.swatch) mark.span.firstChild.style.background = colours.transmitter;
+    }
   };
 
   // the still frame's moment is chosen in synapse-scene.js so the crowded cleft and the quiet one are
@@ -77,9 +102,21 @@ export function mountSynapse(host, { finding: key, says = "" }) {
     organ: "synapse",
     finding,
     el: box,
-    legend: () => legendList(finding, "synapse"),
+    legend: () => {
+      const dl = legendList(finding, "synapse");
+      if (keyed) {
+        const dt = el("dt");
+        const swatch = el("span", "organ-swatch legend-swatch");
+        swatch.style.background = colours.transmitter;
+        dt.append(swatch, document.createTextNode(`${transmitter}, our colour for it`));
+        dl.append(dt, el("dd", null, "A key we chose so two findings with the same mechanism do not "
+          + "draw the same picture. The three transmitters do not look like anything, and this "
+          + "colour is not a property of the molecule."));
+      }
+      return dl;
+    },
     setTheme() {
-      colours = palette();
+      colours = palette(transmitter);
       if (frozen) paint(STILL_AT);
     },
     stop() {

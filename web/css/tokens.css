@@ -136,6 +136,14 @@
   --syn-lit: #8FD3FF;
   --syn-recede: #16122A;
   --syn-transmitter: #E9CB92;
+  /* One colour per transmitter, because the two reuptake findings drew the identical picture and the
+     only thing that told them apart was the aria-label: a screen reader knew which finding it was
+     reading and a sighted reader did not. The NAME in the drawing is the fact, it comes from the row.
+     The colour is a key we chose and the legend says so in those words. Serotonin, dopamine and
+     noradrenaline do not look like anything, and nothing here should suggest they do. */
+  --syn-serotonin: #E9CB92;
+  --syn-dopamine: #8AD6AE;
+  --syn-noradrenaline: #F2A3BC;
 }
 
 :root[data-theme="light"] {
@@ -220,6 +228,11 @@
      theme where recede sits almost on the panel colour */
   --syn-recede: #DCD5E1;
   --syn-transmitter: #9A6A14;
+  /* ink on paper, so each one is the dark counterpart of its dark theme tone rather than the same
+     hex. the same rule the lit cue follows: light on a dark page, ink on a pale one */
+  --syn-serotonin: #9A6A14;
+  --syn-dopamine: #17714A;
+  --syn-noradrenaline: #A3365A;
 }
 
 /* the interaction card looks the same in both modes on the inside, its text is always on a dark surface */

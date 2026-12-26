@@ -19,17 +19,25 @@
 export const SCENES = {
   "slows-conduction": { organ: "heart", finding: "conduction" },
   "prolongs-qt": { organ: "heart", finding: "qt" },
-  /* All three monoamine reuptake groups get the same drawing, and that is the right answer rather
-     than a shortcut. The synapse is drawn as a generic monoamine terminal and never names its
-     transmitter, in the drawing or in the legend, because what the row claims is blockade of a
-     carrier: the transmitter is not taken back in and stays in the gap. That shape is identical for
-     serotonin, dopamine and noradrenaline, and the thing that differs between them is which drug and
-     which target, which the card says in words right above the picture. A differently coloured
-     synapse per transmitter would be inventing a visual distinction our rows do not make. */
-  "raises-synaptic-serotonin": { organ: "synapse", finding: "reuptake" },
-  "raises-synaptic-dopamine": { organ: "synapse", finding: "reuptake" },
-  "raises-synaptic-noradrenaline": { organ: "synapse", finding: "reuptake" },
-  "blocks-dopamine-receptors": { organ: "synapse", finding: "receptor" },
+  /* The three monoamine reuptake groups share the mechanism, so they share the drawing, and for a
+     while they shared it completely. That was wrong and the diff proved it: the serotonin card and
+     the noradrenaline card were byte identical across all 11,154 characters except the aria-label.
+     A screen reader knew which finding it was reading and a sighted reader did not, which is an
+     odd way round to fail.
+
+     The old reasoning here said naming the transmitter would invent a distinction our rows do not
+     make. Half right. The transmitter's NAME is not an invention, it is the row: the serotonin row
+     claims blockade of the serotonin transporter, and serotonin is the subject of the claim. So the
+     name is in the drawing. The COLOUR is an invention, a key we chose so the two cards differ at a
+     glance instead of only on reading, and the legend says that about itself in words. */
+  "raises-synaptic-serotonin":
+    { organ: "synapse", finding: "reuptake", transmitter: "serotonin" },
+  "raises-synaptic-dopamine":
+    { organ: "synapse", finding: "reuptake", transmitter: "dopamine" },
+  "raises-synaptic-noradrenaline":
+    { organ: "synapse", finding: "reuptake", transmitter: "noradrenaline" },
+  "blocks-dopamine-receptors":
+    { organ: "synapse", finding: "receptor", transmitter: "dopamine" },
 };
 
 /** The resting scene for an organ, for the card that has no finding to show. */
@@ -46,5 +54,5 @@ export async function mountScene(host, effect, options = {}) {
     return mountHeart(host, { finding: scene.finding, open: true, ...options });
   }
   const { mountSynapse } = await import("./synapse-card.js");
-  return mountSynapse(host, { finding: scene.finding, ...options });
+  return mountSynapse(host, { finding: scene.finding, transmitter: scene.transmitter, ...options });
 }

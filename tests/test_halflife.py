@@ -2656,6 +2656,51 @@ def test_every_conclusion_the_lab_can_reach_is_above_the_drug_fields():
     assert 'title: "They never meet"' not in words
 
 
+def test_two_findings_that_share_a_drawing_are_still_telling_themselves_apart():
+    """amitriptyline + duloxetine draws two cards, headed "Both raise the amount of noradrenaline in
+    the synapse" and "Both raise the amount of serotonin in the synapse". The two SVGs were 11,154 and
+    11,150 characters and the only difference between them was the aria-label, so a screen reader knew
+    which finding it was reading and a sighted reader did not.
+
+    The rule: cover the headings and the two cards must still be different. So any two effect groups
+    that land on the same organ and the same finding have to differ in something the drawing uses."""
+    views = (config.ROOT / "web/js/organ-views.js").read_text()
+    block = views[views.index("export const SCENES"):views.index("export const BASELINE")]
+    rows = re.findall(r'"([a-z0-9-]+)":\s*\{([^}]*)\}', block)
+    assert len(rows) >= 6
+    scenes = {}
+    for effect, body in rows:
+        field = lambda k: (re.search(rf'{k}: "([a-z]+)"', body) or [None, None])[1]
+        scenes[effect] = (field("organ"), field("finding"), field("transmitter"))
+
+    seen = {}
+    for effect, (organ, finding, transmitter) in scenes.items():
+        key = (organ, finding)
+        for other, other_tx in seen.get(key, []):
+            assert transmitter != other_tx, (
+                f"{effect} and {other} draw the same organ and the same finding with nothing to tell "
+                "them apart, which is the byte-identical bug coming back")
+        seen.setdefault(key, []).append((effect, transmitter))
+
+    # every group that names a transmitter must name one the drawing holds a colour for, or it
+    # silently falls back to the generic tone and the two cards match again
+    card = (config.ROOT / "web/js/synapse-card.js").read_text()
+    keyed = set(re.findall(r'"([a-z]+)"', card[card.index("const KEYED"):card.index("function palette")]))
+    for effect, (organ, _, transmitter) in scenes.items():
+        if organ == "synapse":
+            assert transmitter, f"{effect} draws a synapse and does not say whose transmitter it is"
+            assert transmitter in keyed, f"{effect} names {transmitter}, which has no colour"
+
+    # the NAME is drawn, because the name is the row's own subject. the colour is ours and the legend
+    # has to say so in those words, or it reads as a property of the molecule
+    assert "organ-label-transmitter" in card and "document.createTextNode(transmitter)" in card
+    assert "our colour for it" in card
+    assert "not a property of the molecule" in card
+    tokens = (config.ROOT / "web/css/tokens.css").read_text()
+    for transmitter in keyed:
+        assert tokens.count(f"--syn-{transmitter}:") == 2, f"{transmitter} needs a tone in both themes"
+
+
 def test_the_pair_can_be_changed_without_scrolling_to_the_bottom():
     """The conclusion comes first and a body conclusion runs to three screens, so the two fields sit at
     86% of the page. He uses this as a loop, change one drug and look again, and that loop was four and
