@@ -1,5 +1,5 @@
 {
-  "last_search": "2026-12-19",
+  "last_search": "2026-12-26",
   "drugs": {
     "carbetocin": {
       "searched": "2026-11-12",
@@ -32,6 +32,15 @@
         "source": "FDA, web search snippet",
         "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2025/219713s000lbl.pdf"
       }
+    },
+    "molindone": {
+      "searched": "2026-12-26",
+      "used_for": {
+        "text": "Molindone is not approved by the Food and Drug Administration (FDA) for the treatment of behavior problems in older adults with dementia.",
+        "source": "MedlinePlus, web search snippet",
+        "url": "https://medlineplus.gov/druginfo/meds/a682238.html"
+      },
+      "mechanism": null
     }
   }
 }
