@@ -88,7 +88,7 @@ function attachEcg(canvas, scene, finding, root) {
   }
 
   function draw(phase) {
-    const line = read("--text", "#E8EFFF");
+    const line = read("--text", "#FFFFFF");
     const ghost = read("--faint", "#64759B");
     const lit = read("--heart-lit", "#8FD3FF");
     ctx.clearRect(0, 0, W, H);

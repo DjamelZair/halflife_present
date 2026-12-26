@@ -1,11 +1,13 @@
 """Tests that run without internet. I run these before every push: pytest -q"""
 
+import difflib
 import json
 import logging
 import os
 import re
 import shutil
 import subprocess
+import tempfile
 from pathlib import Path
 from datetime import date, datetime, timedelta, timezone
 
@@ -3563,3 +3565,476 @@ def test_the_qt_matcher_throws_away_a_sentence_about_another_drug_or_a_denial():
     assert qt.qt_sentence(denied, "widgetinib", set()) == ""
     real = {"warnings": ["Widgetinib causes dose-dependent QTc prolongation."]}
     assert "QTc prolongation" in qt.qt_sentence(real, "widgetinib", set())
+
+
+# ---------------------------------------------------------------------------
+# The rules in CLAUDE.md and docs/DESIGN.md, under test.
+#
+# Written on 26 December 2026 after the one-dark-accent rule turned out to have drifted for weeks
+# with nothing looking at it. A rule nobody checks is a suggestion, and these two documents are
+# full of rules. Each test below pins one. The ones that cannot be pinned are listed in
+# docs/RULES.md and say so there, so the next person knows which depend on care and which on CI.
+# ---------------------------------------------------------------------------
+
+WEB = config.ROOT / "web"
+
+# A greyscale value is not a colour choice: pure white and pure black are lighten and darken, and an
+# SVG mask stop is a luminance, not a tone. Those stay out of the tokens file on purpose.
+_HEX = re.compile(r"#([0-9A-Fa-f]{3,8})(?![0-9A-Za-z_-])")
+_COLOUR_FUNC = re.compile(r"\b(?:rgba?|hsla?)\(([^)]*)\)")
+
+
+def _tidy(colour: str) -> str:
+    """One spelling for one colour, so 'rgba(11, 31, 58, 0.07)' and 'rgba(11,31,58,.07)' match."""
+    return re.sub(r"[\s]", "", colour).lower().replace("(.", "(0.").replace(",.", ",0.")
+
+# The two pages that carry a palette of their own, and why. Both are deliberate, neither is tidy.
+# Delete an entry by fixing the page, never by widening this list.
+_PAGES_WITH_THEIR_OWN_PALETTE = {
+    "about.html": "the portfolio page. It predates tokens.css, does not link it, and is a live breach "
+                  "of the one rule about colours: 23 literals, 8 of them duplicates of real tokens.",
+    "molecule-lab.html": "the unlinked prototype of the earlier molecule style. DESIGN.md says it holds "
+                         "the style experiments and is not published, and the route test pins that.",
+}
+
+
+def _without_comments(text: str, css: bool = False) -> str:
+    text = re.sub(r"/\*.*?\*/", " ", text, flags=re.S)
+    return text if css else re.sub(r"(?m)//.*$", " ", text)
+
+
+def _is_grey(value: str) -> bool:
+    if len(value) == 3:
+        value = "".join(c * 2 for c in value)
+    if len(value) not in (6, 8):
+        return False
+    return len({value[0:2].lower(), value[2:4].lower(), value[4:6].lower()}) == 1
+
+
+def _chromatic_literals(text: str) -> list[str]:
+    """Every colour in the text that is an actual hue, so not a grey, a mask or an alpha ramp."""
+    found = [m.group(0) for m in _HEX.finditer(text) if not _is_grey(m.group(1))]
+    for m in _COLOUR_FUNC.finditer(text):
+        numbers = re.findall(r"[\d.]+%?", m.group(1))
+        if len(numbers) < 3:
+            continue
+        try:
+            channels = [float(n.rstrip("%")) for n in numbers[:3]]
+        except ValueError:
+            continue
+        if len(set(channels)) > 1:
+            found.append(m.group(0))
+    return found
+
+
+def _token_blocks() -> dict[str, dict[str, str]]:
+    """Every selector in tokens.css and the custom properties it sets, read line by line."""
+    blocks: dict[str, dict[str, str]] = {}
+    selector, depth = None, 0
+    for raw in (WEB / "css/tokens.css").read_text().splitlines():
+        line = re.sub(r"/\*.*?\*/", "", raw).strip()
+        if not line:
+            continue
+        if line.endswith("{"):
+            if depth == 0:
+                selector = line[:-1].strip()
+                blocks.setdefault(selector, {})
+            depth += 1
+            continue
+        if line.startswith("}"):
+            depth = max(0, depth - 1)
+            if depth == 0:
+                selector = None
+            continue
+        pair = re.match(r"(--[a-z0-9-]+)\s*:\s*(.+?);", line)
+        if pair and selector is not None:
+            blocks[selector][pair.group(1)] = pair.group(2).strip()
+    return blocks
+
+
+def _theme_tokens():
+    blocks = _token_blocks()
+    base = blocks.get(":root", {})
+    dark = {**base, **blocks.get(':root[data-theme="dark"]', {})}
+    light = {**base, **blocks.get(':root[data-theme="light"]', {})}
+    return base, dark, light
+
+
+def test_every_colour_in_the_app_comes_from_the_tokens_file():
+    """CLAUDE.md: all colours live in one tokens file, never hardcoded elsewhere.
+
+    It held in the stylesheets and had quietly stopped holding in the JavaScript, where the organ
+    scenes were written. Three shapes of breach, all found on 26 December 2026 and all fixed in the
+    same commit: a tint with no token at all (the great vessels, twice), a palette entry reading a
+    token that does not exist so the fallback was the real value (--heart-blood, and nothing used
+    it), and seven fallbacks left behind when their token moved, which are a lie in the source and
+    become a different heart the moment a lookup fails.
+    """
+    base, dark, light = _theme_tokens()
+
+    for sheet in sorted((WEB / "css").glob("*.css")):
+        if sheet.name == "tokens.css":
+            continue
+        loose = _chromatic_literals(_without_comments(sheet.read_text(), css=True))
+        assert not loose, f"{sheet.name} sets its own colours: {loose}"
+
+    fallback = re.compile(r'read\(\s*"(--[a-z0-9-]+)"\s*,\s*"(#[0-9A-Fa-f]{3,8})"\s*\)')
+    for script in sorted((WEB / "js").rglob("*.js")):
+        source = script.read_text()
+        for token, value in fallback.findall(source):
+            assert token in dark, (
+                f"{script.name} reads {token}, which no theme defines, so {value} is not a fallback, "
+                f"it is the colour. Give it a token or delete it.")
+            assert dark[token].lower() == value.lower(), (
+                f"{script.name}: the fallback for {token} is {value} but the token is {dark[token]}. "
+                f"A stale fallback is a second source of truth.")
+        rest = _chromatic_literals(fallback.sub(" ", _without_comments(source)))
+        assert not rest, f"{script.relative_to(WEB)} sets its own colours: {rest}"
+
+    carrying = {page.name for page in WEB.glob("*.html")
+                if _chromatic_literals(_without_comments(page.read_text()))}
+    assert carrying == set(_PAGES_WITH_THEIR_OWN_PALETTE), (
+        f"the pages carrying their own palette changed: {sorted(carrying)}. Every one needs a written "
+        f"reason in _PAGES_WITH_THEIR_OWN_PALETTE, and the honest fix is to remove it from that list.")
+
+
+def test_the_token_table_in_the_design_spec_is_what_the_app_actually_uses():
+    """DESIGN.md is the source of truth for the front end, so it has to be true.
+
+    Every colour the spec names for a theme must exist in that theme's block, every atom row must
+    match its named token exactly, and the four numbers the spec fixes must be the tokens.
+    """
+    spec = (config.ROOT / "docs/DESIGN.md").read_text()
+    base, dark, light = _theme_tokens()
+
+    def values(block):
+        """Every colour any token in the block mentions. A shadow is '0 10px 30px rgba(...)', so the
+        colour has to be pulled out of the declaration rather than compared to the whole of it."""
+        found = set()
+        for declaration in block.values():
+            found.update(_tidy(m.group(0)) for m in _HEX.finditer(declaration))
+            found.update(_tidy(m.group(0)) for m in _COLOUR_FUNC.finditer(declaration))
+        return found
+
+    dark_values, light_values, base_values = values(dark), values(light), values(base)
+
+    # every colour the spec names anywhere has to be a colour the app actually holds
+    everywhere = base_values | dark_values | light_values
+    orphans = sorted({_tidy(c) for c in _chromatic_literals(spec)} - everywhere)
+    assert not orphans, f"DESIGN.md names colours the app does not have: {orphans}"
+
+    # and each one has to be in the theme the spec puts it in, not merely somewhere
+    rows = re.findall(r"^\|\s*([^|]+?)\s*\|\s*`?([^|]*?)`?\s*\|\s*`?([^|]*?)`?\s*\|\s*$",
+                      spec, re.M)
+    seen = set()
+    for name, dark_cell, light_cell in rows:
+        label = name.strip()
+        if label.lower() in {"token", "atom", "lane"} or set(label) <= {"-"}:
+            continue
+        for cell, pool, where in ((dark_cell, dark_values, "dark"),
+                                  (light_cell, light_values, "light")):
+            for colour in _chromatic_literals(cell):
+                assert _tidy(colour) in pool | base_values, (
+                    f"DESIGN.md row {label!r} names {colour} for {where}, and no {where} token has "
+                    f"it. The spec is the source of truth, so one of the two is wrong.")
+                seen.add(label)
+    # the rows that must still be parsed, so a change to the table's shape cannot quietly empty this
+    for required in ("page background", "secondary text", "interaction card", "interaction number"):
+        assert any(row.startswith(required) for row in seen), (
+            f"the spec row {required!r} was not checked, so the table parser has drifted")
+
+    atoms = re.findall(r"^\|[^|]+\|[^|]*`(#[0-9A-Fa-f]{6})`[^|]*\|[^|]*`(#[0-9A-Fa-f]{6})`[^|]*\|"
+                       r"\s*`(--atom-[a-z]+)`\s*\|", spec, re.M)
+    assert len(atoms) == 6, f"the atom table has {len(atoms)} rows, expected 6"
+    for dark_hex, light_hex, token in atoms:
+        assert dark[token].lower() == dark_hex.lower(), f"{token} dark: spec {dark_hex}, app {dark[token]}"
+        assert light[token].lower() == light_hex.lower(), f"{token} light: spec {light_hex}, app {light[token]}"
+
+    for phrase, token in (("cards 20 px", "--radius-card"),
+                          ("interaction card 22 px", "--radius-interaction"),
+                          ("at least 44 px", "--touch"),
+                          ("about 470 px tall", "--hero-height")):
+        number = re.search(r"(\d+)", phrase).group(1)
+        assert phrase in spec, f"DESIGN.md no longer says {phrase!r}, so this check is stale"
+        assert base[token] == f"{number}px", f"{token} is {base[token]}, the spec says {phrase}"
+
+
+def _prose_lines(path):
+    """Prose only: markdown, comments and docstrings. Code is not prose and spells things its own way."""
+    text = path.read_text(errors="ignore")
+    lines = text.splitlines()
+    if path.suffix == ".md":
+        yield from enumerate(lines, 1)
+        return
+    if path.suffix == ".py":
+        in_doc = False
+        for i, line in enumerate(lines, 1):
+            stripped = line.strip()
+            quotes = stripped.count('"""') + stripped.count("'''")
+            if in_doc:
+                yield i, line
+                if quotes % 2:
+                    in_doc = False
+                continue
+            if quotes % 2:
+                in_doc = True
+                yield i, line
+                continue
+            if quotes >= 2 and (stripped.startswith('"""') or stripped.startswith("'''")):
+                yield i, line
+                continue
+            if "#" in line:
+                yield i, line[line.index("#"):]
+        return
+    in_block = False
+    for i, line in enumerate(lines, 1):
+        if in_block:
+            yield i, line
+            if "*/" in line:
+                in_block = False
+            continue
+        if "/*" in line:
+            tail = line[line.index("/*"):]
+            yield i, tail
+            if "*/" not in tail:
+                in_block = True
+            continue
+        if "//" in line:
+            yield i, line[line.index("//"):]
+
+
+def _prose_files():
+    skip = {".git", ".venv", "node_modules", "site", "outputs", "__pycache__", ".playwright-mcp",
+            "web/vendor", "web/lab-structures", "web/structures", "notes", ".pytest_cache"}
+
+    def wanted(path):
+        rel = path.relative_to(config.ROOT).as_posix()
+        return not any(rel == d or rel.startswith(d + "/") for d in skip)
+
+    for pattern in ("*.md", "*.py", "*.js", "*.mjs", "*.css"):
+        for path in config.ROOT.rglob(pattern):
+            if path.is_file() and wanted(path):
+                yield path
+
+
+def test_no_dash_is_ever_used_as_punctuation():
+    """CLAUDE.md: no dashes as punctuation in comments, docs or UI text.
+
+    An em or en dash is unambiguous, so that is what this pins. A spaced hyphen is not testable:
+    every subtraction in the JavaScript looks exactly like one.
+    """
+    offenders = []
+    for path in _prose_files():
+        for number, text in _prose_lines(path):
+            if re.search(r"[\u2014\u2013]", text):
+                offenders.append(f"{path.relative_to(config.ROOT)}:{number}: {text.strip()[:90]}")
+    for page in config.ROOT.glob("web/*.html"):
+        for number, line in enumerate(page.read_text().splitlines(), 1):
+            if re.search(r"[\u2014\u2013]", line):
+                offenders.append(f"{page.relative_to(config.ROOT)}:{number}: {line.strip()[:90]}")
+    assert not offenders, "dashes used as punctuation:\n  " + "\n  ".join(offenders[:20])
+
+
+# American spellings this project does not use, and the British form it does. Skill and library names
+# are proper nouns and keep their own spelling.
+_AMERICAN = {
+    r"\bbehavior(s|al)?\b": "behaviour", r"\bcolor(s|ed|ing)?\b": "colour",
+    r"\bcenter(s|ed|ing)?\b": "centre", r"\bgray(s|ed|ing)?\b": "grey",
+    r"\banalyze(s|d)?\b": "analyse", r"\bnormalize(s|d)?\b": "normalise",
+    r"\bsummarize(s|d)?\b": "summarise", r"\brecognize(s|d)?\b": "recognise",
+    r"\bdefense\b": "defence", r"\bfulfill(s|ed|ing)?\b": "fulfil",
+    r"\bmodeling\b": "modelling", r"\blabeled\b": "labelled", r"\bcanceled\b": "cancelled",
+    r"\bfavorite\b": "favourite", r"\bflavor(s)?\b": "flavour",
+}
+_PROPER_NOUNS = ("pkpd-modeling", "color-mix", "colorScheme", "color-scheme", "backgroundColor",
+                 "stop-color", "getPropertyValue", "text-align", "align-items", "justify-content",
+                 # three.js spells its own colour class with a capital, so comments naming it do too
+                 "THREE.Color", "Color.lerp", "SRGBColorSpace", "ColorSpace")
+
+
+def test_the_prose_is_written_in_british_english():
+    """CLAUDE.md: British spelling in prose. Code keeps its own spelling, CSS is code."""
+    offenders = []
+    for path in _prose_files():
+        for number, text in _prose_lines(path):
+            cleaned = text
+            for noun in _PROPER_NOUNS:
+                cleaned = cleaned.replace(noun, " ")
+            # a CSS declaration inside a docstring is code that happens to live in prose
+            if re.search(r"[a-z-]+\s*:\s*[^;]+;", cleaned) and "{" in cleaned or "};" in cleaned:
+                continue
+            for pattern, british in _AMERICAN.items():
+                hit = re.search(pattern, cleaned, re.I)
+                if hit:
+                    offenders.append(f"{path.relative_to(config.ROOT)}:{number}: "
+                                     f"{hit.group(0)!r} should be {british!r}")
+    assert not offenders, "American spelling in prose:\n  " + "\n  ".join(offenders[:20])
+
+
+def test_a_gtopdb_key_can_never_reach_a_url():
+    """The owner's condition for using the Guide to Pharmacology, 24 December 2026, verbatim:
+    pass it in the GTP-API-Key header, never as a URL query parameter, and write a test that fails
+    if the key can appear in a URL anywhere in the code.
+
+    The adapter is not written yet, so today this guards an empty room. That is the point: the rule
+    arrives before the code does, instead of after someone has already shipped the mistake.
+    """
+    key_names = re.compile(r"\bGTP[_-]?API[_-]?KEY\b|\bGTOPDB[_A-Z]*KEY\b", re.I)
+    url_shape = re.compile(r"https?://|params\s*=|urlencode|\?[a-z_]+=", re.I)
+    offenders = []
+    for path in sorted(config.ROOT.rglob("*.py")):
+        rel = path.relative_to(config.ROOT).as_posix()
+        if rel.startswith((".venv/", "site/")) or rel == "tests/test_halflife.py":
+            continue
+        for number, line in enumerate(path.read_text(errors="ignore").splitlines(), 1):
+            code = line.split("#", 1)[0]
+            if key_names.search(code) and url_shape.search(code):
+                offenders.append(f"{rel}:{number}: {line.strip()[:100]}")
+            if re.search(r"guidetopharmacology[^\s\"']*\?[^\s\"']*key", code, re.I):
+                offenders.append(f"{rel}:{number}: a key in a Guide to Pharmacology URL")
+    assert not offenders, ("the Guide to Pharmacology key can reach a URL:\n  "
+                           + "\n  ".join(offenders))
+
+    claude = (config.ROOT / "CLAUDE.md").read_text()
+    assert "GTP-API-Key" in claude and "never a URL" in claude, (
+        "the rule this test exists for is no longer written down in CLAUDE.md")
+
+
+def test_every_screen_says_what_the_app_is_for():
+    """CLAUDE.md: keep the sentence everywhere, and make it more prominent on PD findings."""
+    html = (WEB / "index.html").read_text()
+    sentence = "For curiosity and learning, not for clinical decisions"
+    views = [(m.group(1), m.start()) for m in re.finditer(r'<main id="(view-[a-z]+)"', html)]
+    assert len(views) == 3, f"expected three screens, found {[v[0] for v in views]}"
+    bounds = [s for _, s in views] + [len(html)]
+    for (name, _), start, end in zip(views, bounds, bounds[1:]):
+        segment = html[start:end]
+        assert sentence in segment, f"{name} does not say what the app is for"
+        if name == "view-lab":
+            assert "disclaimer-loud" in segment, "the body finding's disclaimer is not the loud one"
+
+
+def test_the_today_screen_is_in_the_order_the_spec_puts_it_in():
+    """DESIGN.md's numbered layout list is the order, and the DOM has to be in it.
+
+    The list said facts, cards, interaction. The app said reason, interaction, cards, facts, and had
+    for weeks: the interaction box moved up deliberately and the spec was never told, and the facts
+    moved down on 26 December 2026 and the spec was never told that either. Both were correct
+    changes and both left the source of truth describing a screen that does not exist. Each item in
+    the list now names its element, so the two cannot part company quietly again.
+    """
+    spec = (config.ROOT / "docs/DESIGN.md").read_text()
+    layout = spec[spec.index("## Layout, top to bottom"):spec.index("## Tokens")]
+    wanted = re.findall(r"^\d+\.\s+\*\*[^*]+\*\*\s*\(`([a-z-]+)`\)", layout, re.M)
+    assert len(wanted) >= 5, f"the spec's layout list no longer names its elements: {wanted}"
+
+    html = (config.ROOT / "web/index.html").read_text()
+    today = html[html.index('<main id="view-today"'):html.index('<main id="view-molecule"')]
+    actual = re.findall(r'id="([a-z0-9-]+)"', today)
+
+    positions = {}
+    for element in wanted:
+        assert element in actual, f"DESIGN.md's layout names {element!r}, which is not on the Today screen"
+        positions[element] = actual.index(element)
+    in_dom = sorted(wanted, key=positions.get)
+    assert in_dom == wanted, (
+        f"the spec puts the Today screen in this order:\n  {wanted}\nthe DOM has:\n  {in_dom}\n"
+        f"One of the two is wrong, and DESIGN.md is the source of truth.")
+
+
+def test_dark_is_the_default_even_when_the_phone_is_not():
+    """DESIGN.md: dark is the default even when the phone itself is in light mode, and the choice is
+    remembered on the device. So nothing in the app may ask the phone what it prefers."""
+    following = []
+    for path in list((WEB / "css").glob("*.css")) + list((WEB / "js").rglob("*.js")) \
+            + list(WEB.glob("*.html")):
+        if "prefers-color-scheme" in path.read_text():
+            following.append(path.relative_to(config.ROOT).as_posix())
+    assert not following, f"these follow the phone's own theme, and the spec says not to: {following}"
+
+    app = (WEB / "js/app.js").read_text()
+    assert re.search(r'dataset\.theme\s*===\s*"light"\s*\?\s*"light"\s*:\s*"dark"', app), (
+        "the theme fallback is no longer dark, so an unset theme could come out light")
+    assert "localStorage.setItem(THEME_KEY" in app, "the choice is no longer remembered on the device"
+
+
+def test_the_app_uses_only_the_two_typefaces_the_spec_names():
+    """DESIGN.md: Space Grotesk for display, Inter for everything else. Both through a token."""
+    spec = (config.ROOT / "docs/DESIGN.md").read_text()
+    assert "**Space Grotesk**" in spec and "**Inter**" in spec, "the spec no longer names the two faces"
+    base, _, _ = _theme_tokens()
+    assert "Space Grotesk" in base["--font-display"], base["--font-display"]
+    assert "Inter" in base["--font-body"], base["--font-body"]
+
+    for sheet in sorted((WEB / "css").glob("*.css")):
+        for declaration in re.findall(r"font-family:\s*([^;]+);", sheet.read_text()):
+            if sheet.name == "tokens.css" and "Space Grotesk" in declaration or "Inter" in declaration:
+                continue  # the @font-face rules and the two tokens themselves
+            assert declaration.strip().startswith("var(--font-"), (
+                f"{sheet.name} sets a typeface of its own: {declaration.strip()}")
+
+
+def test_the_home_screen_has_no_charts():
+    """DESIGN.md: no charts on the home screen, they live behind 'Open in the lab'."""
+    html = (WEB / "index.html").read_text()
+    today = html[html.index('<main id="view-today"'):html.index('<main id="view-molecule"')]
+    # an icon is an SVG too, so this looks for a chart rather than for a drawing
+    charts = [mark for mark in ('class="chart', 'id="chart-', "chart-legend", "chart-readout")
+              if mark in today]
+    assert not charts, (
+        f"a chart reached the home screen, which the spec puts behind Open in the lab: {charts}")
+    lab = html[html.index('<main id="view-lab"'):]
+    assert 'class="chart' in lab, "the charts have left the Lab, so this check is pinning nothing"
+
+
+def test_the_molecule_can_be_paused_and_never_oversamples():
+    """DESIGN.md: a visible pause control (WCAG 2.2.2), and the pixel ratio capped at 2."""
+    html = (WEB / "index.html").read_text()
+    assert html.count('class="pause"') == 2, "both molecule stages need their own pause control"
+
+    uncapped = []
+    for script in list((WEB / "js").rglob("*.js")) + list(WEB.glob("*.html")):
+        for number, line in enumerate(script.read_text().splitlines(), 1):
+            if "devicePixelRatio" in line and "Math.min" not in line:
+                uncapped.append(f"{script.relative_to(config.ROOT)}:{number}")
+    assert not uncapped, f"a renderer reads the device pixel ratio without capping it: {uncapped}"
+
+
+def test_every_news_card_links_to_its_source():
+    """CLAUDE.md: every news card links to its source. The whole card is the link."""
+    html = (WEB / "index.html").read_text()
+    template = re.search(r'<template id="card-template">(.*?)</template>', html, re.S)
+    assert template, "the card template is gone"
+    assert re.search(r'<a class="card"[^>]*target="_blank"[^>]*rel="noopener"', template.group(1)), (
+        "the card is no longer a link to its source")
+
+
+def test_the_generated_target_docs_have_not_drifted_from_the_table():
+    """CLAUDE.md says PD_TARGETS.md is generated 'so it can never drift'. That was true of the
+    generator and not of the repo: nothing regenerated it, so an edit to data/target_effects.csv
+    without a rerun left the page a confident description of a table that had moved. The page is
+    the one part of the pharmacodynamic reasoning a pharmacist is asked to check, so it being
+    stale is worse than it being absent. Everything but the generated-on date must match.
+    """
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("build_pd_docs",
+                                                  config.ROOT / "scripts/build_pd_docs.py")
+    builder = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(builder)
+
+    committed = (config.ROOT / "docs/PD_TARGETS.md").read_text()
+    with tempfile.TemporaryDirectory() as folder:
+        # the generator prints its path relative to ROOT when it finishes, so ROOT moves with it
+        builder.ROOT = Path(folder)
+        builder.OUT = Path(folder) / "PD_TARGETS.md"
+        builder.main()
+        fresh = builder.OUT.read_text()
+
+    undated = lambda text: re.sub(r"on \d{4}-\d{2}-\d{2}\. Do not edit by hand\.",
+                                  "on <date>. Do not edit by hand.", text)
+    if undated(committed) != undated(fresh):
+        committed_lines, fresh_lines = undated(committed).splitlines(), undated(fresh).splitlines()
+        diff = list(difflib.unified_diff(committed_lines, fresh_lines,
+                                         "docs/PD_TARGETS.md", "freshly generated", lineterm=""))
+        raise AssertionError("docs/PD_TARGETS.md is not what the tables generate. Run "
+                             "`python scripts/build_pd_docs.py`.\n" + "\n".join(diff[:40]))

@@ -81,15 +81,16 @@ export function createHeartScene(canvas, { gltf, marks }, options = {}) {
   scene.add(root);
 
   const palette = {
-    muscle: new THREE.Color(read("--heart-muscle", "#8A3147")),
-    inner: new THREE.Color(read("--heart-inner", "#D4677C")),
-    sheen: new THREE.Color(read("--heart-sheen", "#E3A3B0")),
+    muscle: new THREE.Color(read("--heart-muscle", "#6B1F33")),
+    inner: new THREE.Color(read("--heart-inner", "#C0495F")),
+    sheen: new THREE.Color(read("--heart-sheen", "#C98A99")),
     wire: new THREE.Color(read("--heart-wire", "#E9CB92")),
     lit: new THREE.Color(read("--heart-lit", "#8FD3FF")),
-    blood: new THREE.Color(read("--heart-blood", "#5A2340")),
+    // the great vessels, a touch cooler and darker than muscle
+    vessel: new THREE.Color(read("--heart-vessel", "#4A4668")),
     // where unlit muscle goes once something else on the same heart IS lit. not a severity colour:
     // it is the same tone in every finding and it only ever means "not the subject of this one"
-    recede: new THREE.Color(read("--heart-recede", "#2A1A2A")),
+    recede: new THREE.Color(read("--heart-recede", "#24142A")),
   };
 
   const muscleMaterial = (name) => new THREE.MeshPhysicalMaterial({
@@ -152,7 +153,7 @@ export function createHeartScene(canvas, { gltf, marks }, options = {}) {
     const part = parts.get(name);
     // the great vessels sit a touch cooler and darker than muscle so they read as a different
     // tissue without becoming a separate colour event on the plate
-    if (part) part.mesh.material.color = palette.muscle.clone().lerp(new THREE.Color("#4A4668"), 0.3);
+    if (part) part.mesh.material.color = palette.muscle.clone().lerp(palette.vessel, 0.3);
   }
 
   const conduction = buildConduction(marks, wireMaterial);
@@ -194,11 +195,12 @@ export function createHeartScene(canvas, { gltf, marks }, options = {}) {
   let glow = 1;
 
   function setTheme() {
-    palette.muscle.set(read("--heart-muscle", "#8A3147"));
-    palette.inner.set(read("--heart-inner", "#D4677C"));
-    palette.sheen.set(read("--heart-sheen", "#E3A3B0"));
+    palette.muscle.set(read("--heart-muscle", "#6B1F33"));
+    palette.inner.set(read("--heart-inner", "#C0495F"));
+    palette.sheen.set(read("--heart-sheen", "#C98A99"));
     palette.wire.set(read("--heart-wire", "#E9CB92"));
     palette.lit.set(read("--heart-lit", "#8FD3FF"));
+    palette.vessel.set(read("--heart-vessel", "#4A4668"));
     renderer.toneMappingExposure = parseFloat(read("--heart-exposure", "1")) || 1;
     palette.recede.set(read("--heart-recede", "#24142A"));
     const behind = read("--heart-recede", "#24142A");
@@ -325,7 +327,7 @@ export function createHeartScene(canvas, { gltf, marks }, options = {}) {
       if (VESSELS.includes(name)) {
         // the great vessels are never a finding, and left at full strength they sit bright at the
         // top of the frame and pull the eye off the subject
-        mixSrgb(material.color, new THREE.Color("#4A4668"), 0.3);
+        mixSrgb(material.color, palette.vessel, 0.3);
       }
       mixSrgb(material.color, palette.lit, tone.litMix);
       mixSrgb(material.color, palette.recede, tone.recedeMix);

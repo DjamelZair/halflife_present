@@ -11,17 +11,27 @@ the phone itself is in light mode.
 
 ## Layout, top to bottom (phone first, 390 px wide)
 
-1. **Space hero, about 470 px tall.** The molecule of the day floats in a scene with stars and soft coloured
-   bokeh. Logo top left, date pill top right. Bottom left: label "MOLECULE OF THE DAY", the drug name large,
-   one line underneath.
-2. **About the molecule** (decided after feedback from a pharmacist, it felt random): under the name a line saying why
-   it is here today, then an ATC chip that opens the hierarchy, "Used for" and "How it works". MW, logP, TPSA and the
-   FDA roles are on the Molecule screen only. A field without a source stays out, nothing is written by us.
-3. **Today:** heading plus "3 picks from N new papers", then three cards. Each card: a coloured topic tag,
-   the number (01 to 03), a short headline, one meta line (study type, journal). The whole card links to the source.
-4. **Interaction of the day:** pair name, two role chips (from the FDA table), the big number from the study
-   when the study gives one, one source line, a pill button "Open in the lab".
-5. **Tab bar:** Today, Molecule, Lab.
+Each item names the element it is, between backticks, and
+`test_the_today_screen_is_in_the_order_the_spec_puts_it_in` reads this list and checks the real DOM
+against it. The order below was wrong for weeks in two places before anything looked, so now
+something looks.
+
+1. **Space hero, about 470 px tall** (`molecule-name`). The molecule of the day floats in a scene with stars
+   and soft coloured bokeh. Logo top left, date pill top right. Bottom left: label "MOLECULE OF THE DAY",
+   the drug name large, one line underneath.
+2. **Why it is here today** (`molecule-line`): one line under the name, from `molecule.reason`.
+3. **Interaction of the day** (`interaction`): which kind of interaction it is, pair name, two role chips
+   (from the FDA table), the big number from the study when the study gives one, one source line, a pill
+   button "Open in the lab".
+4. **Today** (`cards`): heading plus "3 picks from N new papers", then three cards. Each card: a coloured
+   topic tag, the number (01 to 03), a short headline, one meta line (study type, journal). The whole card
+   links to the source.
+5. **About the molecule** (`drug-info-today`) (decided after feedback from a pharmacist, it felt random):
+   an ATC chip that opens the hierarchy, "Used for" and "How it works". MW, logP, TPSA and the FDA roles are
+   on the Molecule screen only. A field without a source stays out, nothing is written by us. It sits below
+   the cards since 26 December 2026: above them it pushed the first card to 64% of the page, and the news is
+   what the morning push is about.
+6. **Tab bar:** Today, Molecule, Lab.
 
 No charts on the home screen. Charts live behind "Open in the lab".
 

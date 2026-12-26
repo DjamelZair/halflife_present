@@ -58,7 +58,11 @@ The person building it (the repo owner) wants the **easiest version** first.
 * Tests guard the site: `tests.yml` on every push, and `pages.yml` runs it first and deploys exactly the commit that passed.
   `tests/conftest.py` blocks the internet and blanks the key for every test. Local hook: `git config core.hooksPath scripts/hooks`,
   it runs pytest and refuses a staged diff with the search key in it.
-* On Today, under the molecule comes the Interaction of the day box first, then the molecule's facts, then the cards. Both screens show the whole molecule, never a crop.
+* On Today, under the molecule comes the reason it is there, then the Interaction of the day box, then the
+  news cards, and the molecule's own facts last (moved below the cards on 26 December 2026: above them they
+  pushed the first card to 64% of the page). Both screens show the whole molecule, never a crop. The order is
+  the numbered list in `docs/DESIGN.md`, and a test reads that list and checks the DOM, so this sentence and
+  that list cannot drift apart from the app again without something failing.
 * The Lab's two fields are owned by `web/js/lab.js`, the one place that decides whether there is a conclusion
   at all. Nothing downstream resolves a name of its own. `web/js/resolve.js`: exact wins, a single match on the
   **start** of a name resolves by itself ("abiratero" is abiraterone), several offer a list, none says so and
@@ -398,6 +402,14 @@ The person building it (the repo owner) wants the **easiest version** first.
   always figures too.
 * Demo runs write `outputs/demo/` instead, which is in `.gitignore`. `config.dated_output_dirs()` skips it
 
+
+## Which rules are checked
+
+`docs/RULES.md` lists every rule in this file and in `docs/DESIGN.md`, each marked tested, open or
+care, with the test named. Written on 26 December 2026, when the one dark accent rule turned out to
+have drifted for weeks because nothing was looking. Add a rule there when you add one here, and if it
+is cheap to check, add the test in the same commit. A test that cannot fail is a suggestion too, so
+break the rule on purpose once and watch it go red before you trust it.
 
 ## When you fix by measuring, write down what you did not measure
 

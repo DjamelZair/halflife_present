@@ -132,6 +132,11 @@
   --heart-wire: #E9CB92;
   --heart-lit: #8FD3FF;
   --heart-recede: #24142A;
+  /* the great vessels, tinted a touch cooler and darker than muscle so they read as another
+     tissue without becoming a colour event of their own. it lived as a literal in
+     heart-scene.js, which is the one rule about colours, and it is the same value in both
+     themes until somebody measures a light one. */
+  --heart-vessel: #4A4668;
   --heart-inside-alpha: 0.28;
   --heart-exposure: 0.92;
   /* the synapse. authored line by line, no scan behind it. it shares the heart's lit tone on
@@ -213,6 +218,7 @@
      way to 4.62 once the veil below is fixed too */
   --heart-lit: #16388C;
   --heart-recede: #C2B4BE;
+  --heart-vessel: #4A4668;
   /* The conduction system sits inside the muscle and we look through it, so how thick that veil is
      decides whether the lit node survives the trip out. On a dark page a pale veil lets added
      light through, which is why 0.28 is generous in dark. On a pale page the same veil dilutes

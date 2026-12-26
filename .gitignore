@@ -7,6 +7,9 @@ venv/
 .DS_Store
 outputs/demo/
 .playwright-mcp/
+# the owner's private working notes. this was only in .git/info/exclude, which lives in
+# one clone and would not survive a fresh one
+notes/
 site/
 site2/
 .cache/
