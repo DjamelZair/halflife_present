@@ -2656,6 +2656,29 @@ def test_every_conclusion_the_lab_can_reach_is_above_the_drug_fields():
     assert 'title: "They never meet"' not in words
 
 
+def test_on_today_the_news_comes_before_the_molecule_detail():
+    """Today is a molecule, the reason it is there, the news, and then the detail. The three cards
+    used to start 64% of the way down a 1,952px page, behind the molecule's ATC code and what it is
+    used for, which is the part you read second. The hero is not demoted: it keeps the top of the
+    screen and the line under it still says why this molecule is today's.
+
+    The rule is about order, not about one element, so it is read off the DOM and not off a
+    measurement that only holds for one brief."""
+    html = (config.ROOT / "web/index.html").read_text()
+    today = html[html.index('id="view-today"'):html.index('id="view-molecule"')]
+    order = ["molecule-name", "molecule-line", "cards", "drug-info-today", "drug-info-more"]
+    seen = [today.index(f'id="{one}"') for one in order]
+    assert seen == sorted(seen), f"Today is out of order: {order}, positions {seen}"
+
+    # and the way off Today is a control, not a 17px line of text to aim at
+    more = re.search(r'<a[^>]*id="drug-info-more"[^>]*>', today).group(0)
+    assert "button-quiet" in more, "the only route from Today to the Molecule screen is a text link"
+    css = (config.ROOT / "web/css/app.css").read_text()
+    assert "min-height: var(--touch)" in css[css.index(".button-quiet {"):]
+    block = css[css.index(".drug-info-more {"):]
+    assert "inline-flex" in block[:block.index("}")], "an anchor ignores min-height until it is a box"
+
+
 def test_two_findings_that_share_a_drawing_are_still_telling_themselves_apart():
     """amitriptyline + duloxetine draws two cards, headed "Both raise the amount of noradrenaline in
     the synapse" and "Both raise the amount of serotonin in the synapse". The two SVGs were 11,154 and

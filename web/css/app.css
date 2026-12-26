@@ -985,3 +985,15 @@ h2 {
   font-size: var(--text-sm);
   line-height: 1.5;
 }
+
+/* "Full text and properties" was a text link, which on a phone is a 17px high target you have to
+   aim at. It is the one way off Today into the Molecule screen, so it is a control: .button-quiet
+   already carries the 44px and the pill, but an anchor needs to be told to be a box before a
+   min-height means anything to it. */
+.drug-info-more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  text-decoration: none;
+}

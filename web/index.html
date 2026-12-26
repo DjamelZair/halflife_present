@@ -59,9 +59,6 @@
       <a class="button" id="pair-link">Open in the lab</a>
     </section>
 
-    <section class="drug-info reveal" id="drug-info-today" aria-label="About this molecule"></section>
-    <a class="text-link reveal" id="drug-info-more" href="#molecule" hidden>Full text and properties</a>
-
     <section class="picks reveal" aria-labelledby="picks-title">
       <div class="section-head">
         <h2 id="picks-title">Today</h2>
@@ -69,6 +66,13 @@
       </div>
       <ol class="cards" id="cards"></ol>
     </section>
+
+    <!-- The molecule's own facts are the detail, so they sit after the news rather than in front of
+         it. The hero says what it is and the line under it says why it is here, which is the part
+         that has to be above the fold; the ATC code and what it is used for are what you read once
+         the news has been read. The three cards were 64% of the way down the screen. -->
+    <section class="drug-info reveal" id="drug-info-today" aria-label="About this molecule"></section>
+    <a class="button-quiet drug-info-more reveal" id="drug-info-more" href="#molecule" hidden>Full text and properties</a>
 
 
     <p class="status reveal" id="status" role="status" hidden></p>
