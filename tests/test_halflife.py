@@ -4169,3 +4169,54 @@ def test_the_manifest_colours_are_the_tokens_rather_than_a_second_opinion():
     app = (WEB / "js/app.js").read_text()
     assert 'getPropertyValue("--page")' in app, (
         "paintStatusBar stopped reading the token, so the status bar is now a hardcoded guess")
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
+def test_every_answer_shape_is_reachable_without_typing_a_pair():
+    """Reachability, asked of the answer shapes rather than of a route, and it caught one.
+
+    A browser crawl on 27 December 2026 started at the root, clicked only what was actually on
+    screen and went three taps deep. It reached fifteen routes, and every Lab pair among them came
+    from exactly two places: the interaction of the day, and the three example pairs the Lab offers
+    under a finding. Nothing else on any screen links to a pair.
+
+    The interaction of the day changes daily and alternates kinetic with body, so it cannot be
+    relied on for any particular shape. That leaves the three examples as the only pair links that
+    are there every morning, which makes them the whole guaranteed surface, and all three of them
+    were kinetic findings. So the three silences, which are the answer for most pairs a pharmacist
+    would actually try, could not be reached by following links at all. You had to already know to
+    type a pair that produces one.
+
+    This is the fifth reachability failure and the first found by a crawl rather than by accident.
+    The shapes are classified by the Lab's own code through tests/reach_check.mjs, not by a copy of
+    its rules here, because a copy would agree with the screen only until someone edited one of them.
+    """
+    import pandas as pd
+    from halflife.interactions import pd as pd_side
+
+    source = (WEB / "js/lab-story.js").read_text()
+    found = re.search(r"const EXAMPLES = (\[.*?\]);", source, re.S)
+    assert found, "lab-story.js no longer declares EXAMPLES, so this test is measuring nothing"
+    examples = [[d.strip().strip('"') for d in pair.split(",")]
+                for pair in re.findall(r'\[([^\[\]]+)\]', found.group(1))]
+    assert examples, "no example pairs parsed out of lab-story.js"
+
+    site = _build_site_module()
+    rows = pd.read_csv(config.CYP_TABLE)[["drug", "enzyme", "role"]].to_dict(orient="records")
+    transporters = pd.read_csv(config.TRANSPORTER_TABLE, keep_default_na=False)[
+        ["drug", "transporter", "role", "note"]].to_dict(orient="records")
+    payload = {"pairs": examples, "rows": rows, "transporters": transporters, "model": site.model_json()}
+    run = subprocess.run(["node", str(config.ROOT / "tests/reach_check.mjs")],
+                         input=json.dumps(payload), capture_output=True, text=True, check=True)
+    shapes = {entry["shape"] for entry in json.loads(run.stdout)["shapes"]}
+    # a body finding rides along on whichever examples have one, and is checked the same way
+    if any(pd_side.findings(a, b) for a, b in examples):
+        shapes.add("body")
+
+    wanted = {"pk", "body", "apart", "same-role", "weak"}
+    missing = sorted(wanted - shapes)
+    assert not missing, (
+        f"the Lab's example pairs reach {sorted(shapes)} and never {missing}. Those are answers the "
+        f"app goes to some trouble to word well, and following links from the morning push there is "
+        f"no way to see one. Add an example pair that lands on each, or accept that the only route "
+        f"to it is knowing what to type.")
