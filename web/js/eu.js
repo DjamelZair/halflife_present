@@ -19,20 +19,40 @@ let names = null;   // the EU spellings, as EMA writes them
 let keyed = null;   // folded key -> the EU spelling it came from
 
 /**
- * ph and f are the same letter across this border. The Netherlands writes fenprocoumon,
- * fenytoine and fenobarbital where English writes phen-, and he dispenses the first of those
- * daily. It is systematic, so it is folded rather than special cased, and folded on both sides
- * so it works whichever spelling is typed. Measured on the current extract: it makes **238** EU
- * substances reachable from their Dutch spelling, morfine, buprenorfine, methylfenidate,
- * cyclofosfamide and difenhydramine among them, and collides exactly two pairs, both of which
- * are the same substance twice (alpha and alfa tocopheryl, sulphate and sulfate). So it loses
- * nothing.
+ * Three character folds, because Dutch and English spell the same substance differently in three
+ * regular ways. None of them is a translation: each is a letter, folded on both sides, so it
+ * works whichever spelling is typed.
  *
- * It does not reach the other Dutch endings, -ine for -in, -zuur for acid, oo for o:
- * ciprofloxacine, mycofenolzuur, chloorfenamine and fenytoine are all still misses. That is a
- * second systematic difference and it is not this one.
+ * **ph for f.** The Netherlands writes fenprocoumon, fenobarbital and morfine, and the first is
+ * the standard vitamin K antagonist there, dispensed daily. 238 EU substances are spelled with
+ * ph and become reachable from their Dutch spelling.
+ *
+ * **The final e.** It falls on one side or the other and the direction is not predictable:
+ * ciprofloxacine for ciprofloxacin and metformine for metformin, but also omeprazol for
+ * omeprazole and prednisolon for prednisolone. Dropping it from both ends is direction free.
+ * 1,543 of the 4,339 EU substances end in one.
+ *
+ * **oo for o.** Dutch doubles the vowel in chloor and broom: chlooramfenicol, broomhexine,
+ * chloorfenamine. 51 EU substances start chlor or brom.
+ *
+ * Measured together on revision 92: the three fold 4,339 names onto 4,335 keys, so they collide
+ * **four** pairs, and every one is a substance written twice (alpha and alfa tocopheryl, sulphate
+ * and sulfate, albendazol and albendazole, leuprorelin and leuproreline). The last two are what
+ * the final e added, and oo added none at all. Against a list of 102 Dutch spellings the two new
+ * folds reach 33 that ph and f alone did not, omeprazol, pantoprazol, fluconazol, atorvastatine,
+ * metformine, prednisolon, dexamethason, ciprofloxacine, amoxicilline and vancomycine among them.
+ *
+ * **What is deliberately not folded: -zuur for acid, and -aat for -ate.** Mycofenolzuur is
+ * mycophenolic acid and clavulaanzuur is clavulanic acid, which is a word translated rather than
+ * a letter changed, and that is a different kind of change. Those stay misses and are pinned as
+ * misses in the test, so closing them is a decision rather than a drift.
  */
-export function euKey(name) { return name.trim().toLowerCase().replace(/ph/g, "f"); }
+export function euKey(name) {
+  return name.trim().toLowerCase()
+    .replace(/ph/g, "f")
+    .replace(/oo/g, "o")
+    .replace(/e$/, "");
+}
 
 /** The set, or null while it has never been asked for or the fetch failed. */
 export function euNames() { return names; }

@@ -168,7 +168,17 @@ function update({ keepSliders = false } = {}) {
   // the EU list is fetched only when a name fails to place, which is rare, so a normal visit
   // never pays for it. Until it lands the field says the plainer thing, which is also true
   const eu = euNames();
-  const inEu = (r) => Boolean(eu && (euMatch(r.typed) || euMatch(r.inn)));
+  // the sentence is about our coverage, so it may only be said when we really do not hold the
+  // drug under any spelling. The folds reach Dutch spellings of drugs that are in our table under
+  // their English one, and there "our clearance sources do not cover it" is plainly false:
+  // phenytoin is in the FDA table and fenytoine is the same drug. Those keep the nearest-name
+  // offer, which is the right answer and points at a pair the app can actually work out.
+  const held = new Set(drugs.map((d) => d.toLowerCase()));
+  const inEu = (r) => {
+    if (!eu) return false;
+    const name = euMatch(r.typed) || euMatch(r.inn);
+    return Boolean(name) && !held.has(name.toLowerCase());
+  };
   byId("lab-message-a").textContent = resolveMessage(ra, inEu(ra));
   byId("lab-message-b").textContent = resolveMessage(rb, inEu(rb));
   if (!eu && (ra.state === "none" || rb.state === "none")) loadEu().then((set) => { if (set) update({ keepSliders }); });

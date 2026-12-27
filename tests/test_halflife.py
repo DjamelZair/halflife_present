@@ -4499,6 +4499,18 @@ def test_the_public_page_never_claims_more_than_the_project_has():
     assert "This morning" not in brief[:400], (
         "the brief heading calls itself this morning's again, over a subtitle naming October")
 
+    # and the reachability step, asked of the boundary itself. A paragraph nothing links to is the
+    # bug this project has found five times, and here it was true for a day: the page is reached
+    # from a CV and from GitHub, so the stranger it was written for always had a route, and the
+    # one reader it was written about had none. One quiet link at the foot of the daily screen.
+    app = (WEB / "index.html").read_text()
+    assert 'href="about.html"' in app, (
+        "nothing in the app links about.html, so the boundary paragraph is unreachable from the "
+        "one screen he actually opens")
+    assert app.index('href="about.html"') > app.index('class="disclaimer"'), (
+        "the About link climbed above the daily content. It is the last thing on Today, not a "
+        "fourth thing competing with the three he came for")
+
 
 def test_the_pair_on_screen_is_never_in_its_own_list_of_examples():
     """The examples were drawn once at setup, so the pair you were looking at suggested itself.
@@ -4741,44 +4753,110 @@ def test_the_authorisation_fact_never_appears_beside_a_finding_or_a_silence():
         "the EU list is linked from the page, so every visit downloads it")
 
 
-def test_the_dutch_f_spellings_reach_their_english_substance():
-    """ph and f are the same letter across this border, and it is systematic, not a special case.
+def test_the_dutch_spellings_reach_their_english_substance():
+    """Three character folds, because Dutch and English spell a substance differently three ways.
 
-    The Netherlands writes fenprocoumon, fenobarbital and morfine. The first is the standard
-    vitamin K antagonist there, dispensed daily, and before the fold it fell through to the
-    plainer sentence. Folded on both sides it works whichever spelling is typed.
+    ph for f: fenprocoumon, fenobarbital, morfine. The first is the standard vitamin K antagonist
+    in the Netherlands, dispensed daily. The final e, which falls on either side and is not
+    predictable from the word (ciprofloxacine for ciprofloxacin, but omeprazol for omeprazole), so
+    it is dropped from both ends. And oo for o, which is chloor and broom.
 
-    Reaches: the fold itself, through the app's own euKey, against the committed table. Does not
-    reach: the other Dutch endings, -ine for -in, -zuur for acid, oo for o. Those are a second
-    systematic difference, deliberately out, and the cases are listed below as expected misses.
+    Reaches: the folds themselves, through the app's own euKey, against the committed table, plus
+    the rule that stops a fold turning into a false claim. Does not reach: a word translated
+    rather than a letter changed, which is -zuur for acid and -aat for -ate. Those are listed
+    below as expected misses, so closing them has to be somebody's decision.
+
+    Also does not reach: how often any of these spellings is actually typed. There is no Dutch
+    drug register in this repo, so the list below is written out and checkable rather than
+    sampled, and the counts beside it are structural, how many names each fold has to work on.
     """
     names = sorted(row["substance"] for row in
                    csv.DictReader((config.ROOT / "data" / "eu_authorised.csv").open(encoding="utf-8")))
     dutch = ["fenprocoumon", "fenobarbital", "morfine", "buprenorfine", "methylfenidate",
-             "cyclofosfamide", "efedrine", "difenhydramine", "fenylefrine", "fenytoin"]
+             "cyclofosfamide", "efedrine", "difenhydramine", "fenylefrine", "fenytoin",
+             # what the final e and oo added
+             "ciprofloxacine", "chloorfenamine", "amoxicilline", "broomhexine", "chlooramfenicol",
+             "vancomycine", "omeprazol", "pantoprazol", "fluconazol", "atorvastatine",
+             "metformine", "prednisolon", "dexamethason", "oxycodon", "nitrofurantoine"]
     english = ["phenprocoumon", "morphine", "cyclophosphamide", "pantoprazole"]
-    misses = ["mycofenolzuur", "chloorfenamine", "ciprofloxacine", "flubberol"]
+    # a word translated is not a letter folded, and that is the line
+    misses = ["mycofenolzuur", "clavulaanzuur", "foliumzuur", "mycofenolaat", "methotrexaat",
+              "flubberol"]
     out = json.loads(subprocess.run(
         ["node", str(config.ROOT / "tests" / "eu_check.mjs")],
         input=json.dumps({"names": names, "typed": dutch + english + misses}),
         capture_output=True, text=True, check=True).stdout)
 
     for name in dutch + english:
-        assert out["found"][name], f"{name} does not reach its EU substance through the fold"
+        assert out["found"][name], f"{name} does not reach its EU substance through the folds"
     for name in misses:
         assert out["found"][name] is None, (
-            f"{name} now matches, so either the fold widened or the table changed. Good news "
-            "either way, but the docstring says it does not and one of the two has to move")
+            f"{name} now matches, so either a fold widened or the table changed. Good news either "
+            "way, but the docstring says it does not and one of the two has to move")
 
-    # it must not merge two different substances. The only pairs it may merge are a substance
-    # with itself under two spellings, which is the point rather than a cost
-    for pair in out["collisions"]:
-        folded = {p.replace("ph", "f").replace("alpha", "alfa").replace("sulphate", "sulfate")
-                  for p in pair}
-        assert len(folded) == 1, f"the fold merged two different substances: {pair}"
-    assert out["reachable"] > 150, (
-        f"only {out['reachable']} substances are spelled with ph, so the fold is barely earning "
-        "its place and the measurement in eu.js needs redoing")
+    # it must not merge two different substances, and it cannot prove that by itself: the only
+    # evidence that two spellings are one substance is somebody reading them. So the four it
+    # merges today are pinned by name, and a fifth fails this until a human has looked at it.
+    merged = sorted(tuple(sorted(pair)) for pair in out["collisions"])
+    assert merged == [
+        ("albendazol", "albendazole"),
+        ("all-rac-alfa-tocopheryl", "all-rac-alpha-tocopheryl"),
+        ("ferrous sulfate heptahydrate", "ferrous sulphate heptahydrate"),
+        ("leuprorelin", "leuproreline"),
+    ], f"the folds merge a pair nobody has checked: {merged}"
+
+    # and the numbers in eu.js's own comment, read off the table rather than trusted
+    assert out["reachable"] > 150, f"only {out['reachable']} substances are spelled with ph"
+    assert out["endingInE"] > 1000, f"only {out['endingInE']} substances end in e"
+    assert out["doubleVowel"] > 20, f"only {out['doubleVowel']} substances start chlor or brom"
+
+
+def test_the_molecule_screen_never_swaps_a_name_without_saying_so():
+    """When the fold knows the EU spelling, the screen looks it up instead of asking him to type it.
+
+    Telling somebody what to type when we already hold the answer is making him do our work. But a
+    name that changes under a search with no reason given is the oseltamivir bug in a new place, so
+    the retry carries a note that names both spellings and which one is on screen, and the note is
+    applied wherever a found molecule is drawn rather than only on the path that set it.
+
+    Reaches: that the retry exists, that it is second, and that nothing draws a found molecule
+    without the note. Does not reach: the rendered line, or PubChem actually answering the second
+    call, both of which need the browser and the network.
+    """
+    app = (WEB / "js/app.js").read_text()
+    assert "the EU spelling of" in app, "the swap is silent again"
+    # the note belongs to the found molecule, so a cache hit and a return from Today say it too
+    assert "lookupStatus(found.note ?? null);" in app, (
+        "the note is set on the path that found the molecule rather than on the one that draws it, "
+        "so coming back to the same search shows the molecule with no reason for its name")
+    # and the retry is the second call, never the first: an ordinary name is never looked up twice
+    first = app.index("const got = await fetchMolecule(query, id);")
+    retry = app.index("const got = await fetchMolecule(eu, id);")
+    assert first < retry < app.index("the EU spelling of") + 200
+    assert app.index('e.kind !== "unknown"') < retry, (
+        "the EU spelling is tried after a connection failure as well as after an unknown name, so "
+        "a dropped network turns into a name change")
+
+
+def test_the_coverage_sentence_is_never_said_about_a_drug_we_hold():
+    """The fold's own trap, found by measuring what the fold reaches and then reading what it says.
+
+    "X is authorised in the EU. Our clearance sources are American and do not cover it" is a
+    statement about our coverage, and the folds reach Dutch spellings of drugs that are in our
+    table under their English spelling. Phenytoin is in the FDA table; fenytoine is the same drug;
+    the sentence about it would be false. Eight of the spellings the new folds reach are in that
+    position, so this is the rule that keeps a fold from turning into a claim.
+
+    Reaches: that the gate exists and is read off the Lab's own drug list. Does not reach: the
+    rendered message, which only the browser can show.
+    """
+    lab = (WEB / "js/lab.js").read_text()
+    assert "const held = new Set(drugs.map((d) => d.toLowerCase()));" in lab, (
+        "the EU sentence is no longer checked against the drugs we hold, so a Dutch spelling of a "
+        "drug in the FDA table will be told the FDA table does not cover it")
+    assert "!held.has(name.toLowerCase())" in lab
+    # and the gate has to sit on the Lab's list, not on a list of its own
+    assert lab.index("let drugs = []") < lab.index("const held = new Set")
 
 
 def test_the_eu_substance_table_is_moieties_and_carries_no_contact_details():

@@ -131,18 +131,41 @@ why there is never a combined three way ratio and never a number on a body findi
   **Absence is never a claim.** A name the extract did not yield is not a drug we say is
   unauthorised, and nothing anywhere states that negative. That is the only direction this is
   allowed to fail in.
-  **ph and f are the same letter across this border, and it is folded, not special cased**
-  (`euKey` in `web/js/eu.js`). The Netherlands writes fenprocoumon, fenobarbital and morfine, and
-  the first of those is the standard vitamin K antagonist there, dispensed daily, so it was not
-  an acceptable miss. Folded on both sides it works whichever spelling is typed. Measured on
-  revision 92: it makes **238** EU substances reachable from their Dutch spelling, morfine,
-  buprenorfine, methylfenidate, cyclofosfamide and difenhydramine among them, and it collides
-  exactly **two** pairs, both of which are one substance written twice (alpha and alfa
-  tocopheryl, sulphate and sulfate), so it loses nothing. **It does not reach the other Dutch
-  endings**, `-ine` for `-in`, `-zuur` for acid, `oo` for `o`: ciprofloxacine, mycofenolzuur and
-  chloorfenamine are still misses and are pinned as expected misses in the test, so closing that
-  second difference is a deliberate decision rather than a drift. Fenytoine is already rescued by
-  a different route, the edit-distance suggester, which offers phenytoin. Salts are folded at both ends, because the file says verapamil
+  **Three character folds, not special cases, and a rule that stops a fold becoming a claim**
+  (`euKey` in `web/js/eu.js`). Dutch and English spell the same substance differently in three
+  regular ways, and each one is a letter rather than a word, folded on both sides so it works
+  whichever spelling is typed. **ph for f**: fenprocoumon, fenobarbital, morfine, and the first
+  is the standard vitamin K antagonist in the Netherlands, dispensed daily, so it was never an
+  acceptable miss. **The final e**, dropped from both ends because the direction is not
+  predictable from the word: ciprofloxacine for ciprofloxacin but omeprazol for omeprazole.
+  **oo for o**, which is chloor and broom. Measured on revision 92: 238 substances are spelled
+  with ph, 1,543 of the 4,339 end in e, 51 start chlor or brom, and the three folds together
+  collide **four** pairs, every one a substance written twice (alpha and alfa tocopheryl,
+  sulphate and sulfate, albendazol and albendazole, leuprorelin and leuproreline). oo added no
+  collision at all. Against a list of 102 Dutch spellings the two later folds reach 33 that ph
+  and f alone did not.
+  **What is deliberately not folded is a word translated rather than a letter changed**: `-zuur`
+  for acid and `-aat` for `-ate`, so mycofenolzuur, clavulaanzuur and methotrexaat stay misses
+  and are pinned as misses in the test, which makes closing them a decision rather than a drift.
+  **And the rule the widening needed, which is the more important half.** Reaching the EU table
+  is not permission to say the sentence. The folds reach Dutch spellings of drugs that are in
+  our own table under their English spelling, and "our clearance sources are American and do not
+  cover it" is simply false about phenytoin, which is in `data/cyp_reference.csv`. So the
+  sentence is gated on holding the drug under no spelling at all, read off the Lab's own list,
+  and the eight that fail that gate keep the nearest-name offer instead, which is the better
+  answer anyway because it points at a pair the app can work out. The measurement found how many
+  names reached the table; what the app then *said* about them was one step to the side of it.
+  `test_the_coverage_sentence_is_never_said_about_a_drug_we_hold`.
+  Two spellings it rescues were being actively misled before: pantoprazol was offered
+  "did you mean lansoprazole?" and esomeprazol "did you mean omeprazole?", both wrong, and the EU
+  branch drops the guess.
+  **And when the fold knows the EU spelling, the Molecule screen looks it up rather than saying
+  what to type**, because telling somebody a word we already hold is making him do our work. One
+  extra call, on a path that has already failed, and **never a silent swap**: the line under the
+  field says "Showing phenprocoumon, the EU spelling of fenprocoumon", and it is applied where a
+  found molecule is drawn rather than on the path that set it, so a cache hit says it too.
+  `test_the_molecule_screen_never_swaps_a_name_without_saying_so`.
+  Salts are folded at both ends, because the file says verapamil
   hydrochloride and sodium valproate. **The file carries pharmacovigilance names, emails and
   phone numbers and we read column B only**, which a test checks on the script and on the table.
   Loaded by the browser only when a typed name cannot be placed, so an ordinary visit never

@@ -418,6 +418,11 @@ h2 {
   font-size: var(--text-xs);
 }
 
+/* a link at the rank of the sentence above it rather than the rank of a link. It still has the
+   touch target and the underline, which are what say "link"; only the size steps back, because at
+   the foot of the daily screen it is an offer and not the thing you came for */
+.text-link-quiet { font-size: var(--text-xs); }
+
 .placeholder {
   display: flex;
   flex-direction: column;

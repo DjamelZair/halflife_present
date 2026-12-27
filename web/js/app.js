@@ -161,6 +161,25 @@ function showFound() {
   if (found.structure) putInScene(found.structure);
   document.getElementById("lookup-back").hidden = false;
   document.getElementById("lookup-name").value = found.mol.name;
+  // one place decides what the line under the field says once a molecule is up, so a note about
+  // the search survives a cache hit and a return from Today the same way the molecule does
+  lookupStatus(found.note ?? null);
+}
+
+// one PubChem lookup with its own progress line. Returns null if a newer search started while
+// this one was in the air, and throws the way findCompound does.
+async function fetchMolecule(query, id) {
+  lookupStatus(`Looking up ${query}\u2026`);
+  const { cid, props } = await findCompound(query);
+  if (id !== lookupId) return null;
+  const name = displayName(props.Title, model?.names);
+  lookupStatus(`Finding a 3D shape for ${name}\u2026`);
+  const shape = await structureFor(cid, name, {
+    has3d: props.ConformerCount3D !== 0,
+    onSlow: () => { if (id === lookupId) lookupStatus(`Calculating a 3D shape for ${name}. A big molecule can take a minute.`); },
+  });
+  if (id !== lookupId) return null;
+  return { mol: moleculeCard(cid, props, name), structure: shape };
 }
 
 async function showLookup(query, view) {
@@ -182,19 +201,10 @@ async function showLookup(query, view) {
     return;
   }
   const id = ++lookupId;
-  lookupStatus(`Looking up ${query}…`);
   try {
-    const { cid, props } = await findCompound(query);
-    if (id !== lookupId) return;
-    const name = displayName(props.Title, model?.names);
-    lookupStatus(`Finding a 3D shape for ${name}…`);
-    const shape = await structureFor(cid, name, {
-      has3d: props.ConformerCount3D !== 0,
-      onSlow: () => { if (id === lookupId) lookupStatus(`Calculating a 3D shape for ${name}. A big molecule can take a minute.`); },
-    });
-    if (id !== lookupId) return;
-    found = { query, mol: moleculeCard(cid, props, name), structure: shape };
-    lookupStatus(null);
+    const got = await fetchMolecule(query, id);
+    if (!got) return;
+    found = { query, ...got, note: null };
     showFound();
   } catch (e) {
     if (id !== lookupId) return;
@@ -205,16 +215,32 @@ async function showLookup(query, view) {
     }
     lookupStatus(`PubChem does not know "${query}". Try the generic name.`);
     // the same moment as the Lab's unresolved field: a drug we have simply never heard of. Here
-    // the fold can do better than assert coverage, because it knows the spelling EMA uses, and
-    // a dead end that names the word to type is worth more than one that does not
+    // the fold can do better than assert coverage, because it knows the spelling EMA uses
     await loadEu();
     if (id !== lookupId) return;
     const eu = euMatch(query);
     if (!eu) return;
-    lookupStatus(eu.toLowerCase() === query.trim().toLowerCase()
-      ? `"${query}" is authorised in the EU, but PubChem does not know that name.`
-      : `"${query}" is authorised in the EU, spelled ${eu}. PubChem does not know the other `
-        + "spelling, so search for that one.");
+    if (eu.toLowerCase() === query.trim().toLowerCase()) {
+      lookupStatus(`"${query}" is authorised in the EU, but PubChem does not know that name.`);
+      return;
+    }
+    // we know the word, so we look it up rather than asking him to type it. One extra call, on a
+    // path that has already failed, and never a silent swap: the note says which name is on
+    // screen and whose spelling it is, because a name changing under a search with no reason
+    // given is the same bug as a salt quietly becoming its parent.
+    try {
+      const got = await fetchMolecule(eu, id);
+      if (!got) return;
+      found = { query, ...got, note: `Showing ${eu}, the EU spelling of ${query}.` };
+      showFound();
+    } catch (again) {
+      if (id !== lookupId) return;
+      console.warn("EU spelling lookup failed:", again);
+      lookupStatus(again.kind !== "unknown"
+        ? "PubChem could not be reached. Check the connection and try again."
+        : `"${query}" is authorised in the EU, spelled ${eu}, and PubChem does not know either `
+          + "spelling.");
+    }
   }
 }
 
