@@ -4106,3 +4106,66 @@ def test_the_generated_target_docs_have_not_drifted_from_the_table():
                                          "docs/PD_TARGETS.md", "freshly generated", lineterm=""))
         raise AssertionError("docs/PD_TARGETS.md is not what the tables generate. Run "
                              "`python scripts/build_pd_docs.py`.\n" + "\n".join(diff[:40]))
+
+
+def test_the_home_screen_install_has_an_icon_a_name_and_its_own_window():
+    """The card tells him to add it to his home screen, so that has to be worth doing.
+
+    Before 27 December 2026 the only thing right about it was the name. `rel="icon"` was `data:,`
+    and there was no apple-touch-icon, so iOS generated a screenshot of the page as the icon and
+    Android a letter badge. There was no manifest, so both launched a browser tab with the address
+    bar still on screen, which feels like a bookmark and not an app. Each assert here is one of
+    those three failures, and the sizes are checked against the file rather than the declaration
+    because a manifest that promises a 512 and ships a 48 is the same bug with better manners.
+    """
+    from PIL import Image
+
+    manifest = json.loads((WEB / "manifest.webmanifest").read_text())
+    assert manifest["name"] == "Halflife"
+    assert manifest["display"] == "standalone", "launched from the home screen it must not be a browser tab"
+    for key in ("start_url", "scope"):
+        assert manifest[key].startswith("./"), (
+            f"{key} is {manifest[key]!r}. The site is served from a subpath on GitHub Pages, so an "
+            f"absolute one would send him to the wrong place.")
+
+    declared = {icon["src"]: icon for icon in manifest["icons"]}
+    assert any(i.get("purpose") == "maskable" for i in declared.values()), (
+        "Android crops the icon to its own shape, and without a maskable one it crops the mark")
+    for src, icon in declared.items():
+        path = WEB / src
+        assert path.exists(), f"the manifest promises {src} and it is not there"
+        want = int(icon["sizes"].split("x")[0])
+        assert Image.open(path).size == (want, want), f"{src} is not the {want}px it claims to be"
+
+    page = (WEB / "index.html").read_text()
+    assert 'rel="manifest"' in page, "nothing links the manifest, so nothing reads it"
+    assert 'data:,' not in page, "the empty favicon is back"
+    apple = WEB / "assets/icons/apple-touch-icon.png"
+    assert f'rel="apple-touch-icon" href="assets/icons/{apple.name}"' in page, (
+        "iOS reads this link and not the manifest's icons, so without it the icon is a screenshot")
+    assert Image.open(apple).size == (180, 180)
+    # iOS composites a transparent touch icon onto black, which would lose the navy and any dark ink
+    alpha = Image.open(apple).convert("RGBA").getchannel("A")
+    assert alpha.getextrema() == (255, 255), "the apple touch icon has transparency and iOS fills it with black"
+    for meta in ('name="apple-mobile-web-app-capable" content="yes"',
+                 'name="apple-mobile-web-app-title" content="Halflife"'):
+        assert meta in page, f"missing <meta {meta}>, so the name or the window is wrong on iPhone"
+
+
+def test_the_manifest_colours_are_the_tokens_rather_than_a_second_opinion():
+    """A manifest cannot read CSS, so it is the one place a colour is copied out of the tokens file.
+
+    That copy is exactly the shape of bug CLAUDE.md warns about: it agrees today and is wrong the
+    day somebody edits --page for a reason of its own. Nothing would look broken, the phone would
+    just paint last month's navy behind the app. So the copy is pinned here instead of trusted.
+    The running app never relies on it, `paintStatusBar` reads the live token.
+    """
+    _, dark, _ = _theme_tokens()
+    manifest = json.loads((WEB / "manifest.webmanifest").read_text())
+    for key in ("theme_color", "background_color"):
+        assert manifest[key].lower() == dark["--page"].lower(), (
+            f"the manifest's {key} is {manifest[key]} and --page is {dark['--page']}")
+
+    app = (WEB / "js/app.js").read_text()
+    assert 'getPropertyValue("--page")' in app, (
+        "paintStatusBar stopped reading the token, so the status bar is now a hardcoded guess")
