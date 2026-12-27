@@ -684,6 +684,29 @@ why there is never a combined three way ratio and never a number on a body findi
   beside a kept-out drug was `--faint`, 4.18:1 in dark and 3.39:1 in light at 12 px, under a rule
   that wants 4.5. The code is the whole reason that drug is out, so it is `--text-secondary` now,
   8.92 and 7.13.
+  **A drug name on this screen is a chip, in the app's own vocabulary** (27 December 2026). The
+  first version drew them as plain links, and thirty underlined names in a loose grid read as raw
+  hyperlinks pasted into the page when they are the main content of it. Everywhere else here a
+  drug you can act on is a chip: the pair fields, the example pairs, the clearance roles. Two
+  states, because the two lists are two sets: a drug we hold is a filled chip, a drug a gate kept
+  out is **the same chip hollowed out**, dashed and unfilled, carrying its own ATC code. The edge
+  of the hollow one is `--faint` rather than `--chip-line`, and that was measured rather than
+  chosen: a filled chip has its fill to give it a shape and the border only refines it, but an
+  unfilled chip **is** its border, and `--chip-line` composited onto the page is 1.35:1 in dark
+  and about 1.2:1 in light, which is not an edge at all. `--faint` is 4.18:1 and 3.39:1. The light
+  figure is under this project's 3.95 floor for a graphical distinction and over the 3:1 a
+  control's boundary needs, and the judgement is that the boundary is all it carries: which set a
+  drug is in is said by the heading above it and the rule beside it, not by a dash pattern.
+  **Not measured, and worth knowing**: a filled chip's own fill is `#F3F6FB` on white, which is
+  about 1.07:1. It reads as a shape on screen and it is the whole app's chip, not this screen's,
+  so it is recorded here and not changed here.
+  **The claim's underline is 1 px at a 6 px offset**, not 2 px. On a three line heading a 2 px
+  accent rule is a lot of ink for a signal that only has to say "this part is a link", and the
+  judgement is against the page rather than against the rule that links are underlined. Measured
+  at 200% text zoom, which is where an inline link inside a heading usually breaks a layout: the
+  heading goes 21 px to 42 px, the link wraps to six lines, it stays contiguous and the document
+  has no horizontal overflow. **The pair fields clip their drug names at that zoom**, which is a
+  component older than this change and is recorded here rather than fixed in it.
 
 * **A model that predicts interactions: two refusals that stand, and one path being explored**
   (27 December 2026, after counting rather than arguing). The sketch this came from is deleted
@@ -843,6 +866,21 @@ Four times now a measurement has been right and the problem has moved to the thi
   as measuring the ratio, and the denominator is the one that gets forgotten.
 * `test_a_body_finding_is_never_below_the_drug_fields` measured the position of **body** findings and
   held. The PK conclusion slid into the spot the body one had left and sat below the fields for weeks.
+* **410 tests green while a whole section of the browse screen was visibly wrong** (27 December
+  2026). Deleting the dead styles for the index and the old entry points took `.groups-rule` and
+  `.groups-aside` out with them, so every refusal rule rendered at display weight and **outranked
+  the h2 it sits under**. Nothing in the suite looks at visual weight, so nothing could have gone
+  red: the tests asked whether the rules were grouped, whether the counts were computed and
+  whether the routes were right, and every one of those questions sat beside the one that
+  mattered. **I found it by opening the screenshot**, which is the only thing that catches this
+  class, and the fix is not another test.
+
+The specific shape is worth naming, because it is a way of editing rather than a way of
+measuring: **a slice-based edit removing a block it was not aimed at.** Cutting from one marker to
+another takes everything in between, and what is in between is whatever was appended since. The
+tell is a diff that is bigger than the change, and `git diff --stat` shows it in one line.
+Nothing in a test suite that checks behaviour can see it, because the file still parses, the
+selectors still exist and the page still renders.
 
 The shape is always the same: one thing measured well, and the fault one step to the side of it, in
 the place the measurement could not see. So, every time:

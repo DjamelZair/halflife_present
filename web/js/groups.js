@@ -121,11 +121,7 @@ function refusalRule(pd, why, target, items) {
   const names = el("ul", "groups-members");
   for (const item of items) {
     const row = el("li");
-    row.append(drugLink(item.drug));
-    // the code is the whole reason this drug is out, so it belongs beside the name and not in a
-    // sentence somewhere above it
-    const codes = (item.codes ?? []).join(", ");
-    if (codes) row.append(el("span", "groups-aside", ` ${codes}`));
+    row.append(drugChip(item.drug, { out: true, aside: (item.codes ?? []).join(", ") }));
     names.append(row);
   }
   box.append(names);
@@ -146,25 +142,36 @@ function refusalRule(pd, why, target, items) {
   return box;
 }
 
-/** A drug name, and the way back into the Lab with it already in the first field.
+/** A drug name as something you can pick up, and the way back into the Lab with it in place.
  *
- *  Not the Molecule screen, which was where these pointed first. The question this page answers
- *  is "who else is in here", and the next thought after reading a name in that list is "what
- *  about that one and this one", which is a pair and belongs in the Lab. The Molecule screen has
- *  its own search for the other question. */
-function drugLink(drug) {
-  return Object.assign(document.createElement("a"), {
-    className: "text-link", href: `#lab?a=${encodeURIComponent(drug)}&b=`, textContent: title(drug),
+ *  A chip, not a link. Thirty underlined names in a loose grid read as raw hyperlinks pasted in,
+ *  and they are the main content of this page: everywhere else here a drug you can act on is a
+ *  chip, in the pair fields, the example pairs and the clearance roles, so this is the app's own
+ *  vocabulary rather than a new one.
+ *
+ *  It goes to the Lab and not to the Molecule screen, which is where these pointed first. The
+ *  question this page answers is "who else is in here", and the next thought after reading a
+ *  name in that list is "what about that one and this one", which is a pair.
+ *
+ *  Two shapes, because they are two sets: a drug in the group is a filled chip, a drug a gate
+ *  kept out is an outlined one carrying its own reason. */
+function drugChip(drug, { out = false, aside = "" } = {}) {
+  const chip = Object.assign(document.createElement("a"), {
+    className: `button-quiet groups-chip${out ? " groups-chip-out" : ""}`,
+    href: `#lab?a=${encodeURIComponent(drug)}&b=`,
   });
+  chip.append(document.createTextNode(title(drug)));
+  // the evidence for the exclusion, on the exclusion. C08CA01 beside amlodipine argues the case
+  // better than the sentence above it does, so it travels with the name rather than near it
+  if (aside) chip.append(el("span", "groups-aside", aside));
+  return chip;
 }
 
 function memberList(list) {
-  // not the chips class: a chip in this app is a role on a drug and means something. These are
-  // names, and fifty one pills is a wall rather than a list
   const chips = el("ul", "groups-members");
   for (const item of list) {
     const row = el("li");
-    row.append(drugLink(item.drug));
+    row.append(drugChip(item.drug));
     chips.append(row);
   }
   return chips;

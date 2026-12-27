@@ -24,12 +24,19 @@
 
 /* a step below the Lab's and Today's, because this heading is a whole claim rather than a word.
    "Drugs that slow the heart's electrical conduction in the sinus and AV node" at --text-lg is
-   four lines at 390 px and reads as a banner instead of a title */
+   four lines at 390 px and reads as a banner instead of a title.
+
+   No max-width, and not balanced. It had 24ch, which at this size is narrower than the column on
+   a phone. Taking that away changed nothing, because the real cause was `text-wrap: balance` on
+   every h1 in app.css, which is right for a hero of two or three words and wrong here: balance
+   evens the lines out, so a twelve word sentence became three short ones rather than two full
+   ones and left "the sinus and AV node" on a line of its own. `pretty` is the rule for a heading
+   that is a sentence. It fills the lines and only steps in to stop a last line of one word. */
 .groups h1 {
   margin: 0;
   font: 600 var(--text-ml) var(--font-display);
   line-height: 1.25;
-  max-width: 24ch;
+  text-wrap: pretty;
 }
 
 .groups-lead {
@@ -86,10 +93,12 @@
 
 /* the members. A name is a way to that drug's own page, so each one is a real target and the row
    wraps rather than scrolling: this is a list to read, not a tour to swipe */
+/* the same shape as .chips on Today and the example pairs in the Lab, because a drug you can act
+   on looks the same everywhere in this app */
 .groups-members {
   display: flex;
   flex-wrap: wrap;
-  column-gap: var(--space-lg);
+  gap: var(--space-sm);
   list-style: none;
   margin: 0;
   padding: 0;
@@ -97,11 +106,30 @@
 
 .groups-members li { margin: 0; }
 
-/* still a 44 px target, because a name is a way to that drug's own page and a phone has to be
-   able to hit it. The height comes from the target and not from a box around it */
-.groups-members .text-link {
-  min-height: var(--touch);
-  font-size: var(--text-sm);
+/* button-quiet sets a min-height and nothing else, which an inline anchor ignores: the Lab's own
+   quiet buttons are <button> elements and get a box for free */
+.groups-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-xs);
+  padding-block: var(--space-sm);
+  text-decoration: none;
+}
+
+/* A drug a gate kept out is the same object in the other state, so it is the same chip hollowed
+   out rather than a different one. Dashed and unfilled, which says "not in" without a colour.
+   
+   The edge is --faint rather than --chip-line, and measured rather than chosen: a filled chip
+   has its fill to give it a shape and the border only refines it, but an unfilled one is its
+   border, and --chip-line composited onto the page is 1.35:1 in dark and about 1.2:1 in light,
+   which is not an edge. --faint is 4.18:1 and 3.39:1. The light one is under the 3.95 floor this
+   project sets for a graphical distinction and over the 3:1 a control's boundary needs, and the
+   judgement is that the boundary is all this carries: which set a drug is in is said by the
+   heading above it and by the rule beside it, not by a dash pattern. */
+.groups-chip-out {
+  background: none;
+  border-style: dashed;
+  border-color: var(--faint);
 }
 
 /* one rule, then who it caught. The heading is a sentence rather than a title because the rule is
@@ -124,13 +152,14 @@
   max-width: 62ch;
 }
 
-/* the ATC code beside the name is the whole reason that drug is out, so it travels with the name.
+/* the ATC code on the chip is the whole reason that drug is out, so it travels with the name.
    --faint was the obvious token for a small grey code and it was the wrong one: 4.18:1 in dark and
    3.39:1 in light at 12 px, under a rule that wants 4.5. The comment above says this code is the
    argument, so it cannot be drawn in the ink reserved for things that are not */
 .groups-aside {
   color: var(--text-secondary);
   font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
