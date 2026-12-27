@@ -4499,6 +4499,22 @@ def test_the_public_page_never_claims_more_than_the_project_has():
     assert "This morning" not in brief[:400], (
         "the brief heading calls itself this morning's again, over a subtitle naming October")
 
+    # the G-Standaard sentence says what both organisations document and not what everybody
+    # assumes. The ownership relation is stated on neither site, was asserted here once in good
+    # faith, and checking found a division of labour instead. A refusal is worth a test too.
+    # read off a whitespace flattened copy, because a sentence in this page wraps wherever the
+    # column ends and an assertion that cares where is testing the indentation
+    flat = " ".join(page.split())
+    assert "Geneesmiddel Informatie Centrum" in flat, (
+        "the G-Standaard sentence is gone, so the page no longer says why the Dutch tool a "
+        "hospital pharmacist actually uses is not a source here")
+    for claim in ("subsidiary", "owned by the KNMP", "onderdeel van de KNMP", "a KNMP company",
+                  "KNMP's Z-Index", "part of the KNMP"):
+        assert claim not in flat, (
+            f"about.html claims {claim!r} about Z-Index. Neither z-index.nl nor knmp.nl states an "
+            "ownership relation; both state a division of labour. Settling it needs the KvK "
+            "register, not a website. See docs/SOURCES-ASSESSED.md")
+
     # and the reachability step, asked of the boundary itself. A paragraph nothing links to is the
     # bug this project has found five times, and here it was true for a day: the page is reached
     # from a CV and from GitHub, so the stranger it was written for always had a route, and the
@@ -4811,6 +4827,60 @@ def test_the_dutch_spellings_reach_their_english_substance():
     assert out["doubleVowel"] > 20, f"only {out['doubleVowel']} substances start chlor or brom"
 
 
+def test_a_name_that_changes_under_a_search_says_so_and_never_invents_the_reason():
+    """The field rewrites itself to PubChem's name, and until now nothing said why.
+
+    Older and wider than the EU spelling retry: it is also how a salt becomes its parent and how
+    a US name becomes the INN. So the rule is one rule, in one function, and it has two tiers.
+    Where the reason is ours we give it, which is the EU spelling we searched with and our own
+    names table. Where it is not, we name both ends and say who did it, because **PubChem is
+    asked for the parent compound and folds a salt before we see anything**, so from here a salt
+    folding and a brand name resolving are the same event and choosing between them would be a
+    claim with nothing under it.
+
+    Reaches: the sentence itself, through the app's own renameNote. Does not reach: whether
+    PubChem returns the titles below for these searches, which the live probe covers.
+    """
+    cases = [
+        # nothing changed, so nothing is said. Case alone is not a renaming
+        ({"typed": "paracetamol", "title": "Paracetamol", "shown": "paracetamol"}, ""),
+        ({"typed": "Paracetamol", "title": "Paracetamol", "shown": "paracetamol"}, ""),
+        ({"typed": "vancomycin", "title": "Vancomycin", "shown": "vancomycin"}, ""),
+        # our own names table, with and without PubChem having moved first
+        ({"typed": "acetaminophen", "title": "Acetaminophen", "shown": "paracetamol"},
+         "Showing paracetamol, the European name for acetaminophen."),
+        ({"typed": "tylenol", "title": "Acetaminophen", "shown": "paracetamol"},
+         "Showing paracetamol, the European name for acetaminophen, which is the record PubChem "
+         "returned for tylenol."),
+        # PubChem's title is not plainly capitalised, so it keeps its own spelling
+        ({"typed": "cyclosporine", "title": "Cyclosporin A", "shown": "ciclosporin"},
+         "Showing ciclosporin, the European name for Cyclosporin A, which is the record PubChem "
+         "returned for cyclosporine."),
+        # the reason we do not have. No "salt", no "brand", no guess
+        ({"typed": "oseltamivir phosphate", "title": "Oseltamivir", "shown": "oseltamivir"},
+         "Showing oseltamivir, which is the record PubChem returned for oseltamivir phosphate."),
+        # the one we did ourselves
+        ({"typed": "fenprocoumon", "searched": "phenprocoumon", "title": "Phenprocoumon",
+          "shown": "phenprocoumon"},
+         "Showing phenprocoumon, the EU spelling of fenprocoumon."),
+    ]
+    out = json.loads(subprocess.run(
+        ["node", str(config.ROOT / "tests" / "rename_check.mjs")],
+        input=json.dumps([c for c, _ in cases]),
+        capture_output=True, text=True, check=True).stdout)
+    for (case, want), got in zip(cases, out):
+        assert got == want, f"{case['typed']}: expected {want!r}, got {got!r}"
+
+    # and the word we must never print, because we cannot know it from one request for the parent
+    note = (WEB / "js/lookup.js").read_text()
+    body = note[note.index("export function renameNote"):]
+    body = body[:body.index("\n}\n")]
+    for guess in ("salt", "brand"):
+        assert guess not in body.lower().replace("a salt folding", ""), (
+            f"renameNote names a {guess}, which PubChem never told us. cids_type=parent means "
+            "the fold happened before we saw the answer")
+
+
 def test_the_molecule_screen_never_swaps_a_name_without_saying_so():
     """When the fold knows the EU spelling, the screen looks it up instead of asking him to type it.
 
@@ -4824,7 +4894,12 @@ def test_the_molecule_screen_never_swaps_a_name_without_saying_so():
     call, both of which need the browser and the network.
     """
     app = (WEB / "js/app.js").read_text()
-    assert "the EU spelling of" in app, "the swap is silent again"
+    # the sentences live in renameNote now, with the rest of the renaming rule, and this test
+    # guards the wiring: that the retry happens, when it happens, and that its answer is noted
+    assert "the EU spelling of" in (WEB / "js/lookup.js").read_text(), "the swap is silent again"
+    assert app.count("renameNote({") == 2, (
+        "a path that draws a found molecule no longer asks what to say about its name")
+    assert "searched: eu" in app, "the retry does not tell renameNote which word it searched with"
     # the note belongs to the found molecule, so a cache hit and a return from Today say it too
     assert "lookupStatus(found.note ?? null);" in app, (
         "the note is set on the path that found the molecule rather than on the one that draws it, "
@@ -4832,7 +4907,7 @@ def test_the_molecule_screen_never_swaps_a_name_without_saying_so():
     # and the retry is the second call, never the first: an ordinary name is never looked up twice
     first = app.index("const got = await fetchMolecule(query, id);")
     retry = app.index("const got = await fetchMolecule(eu, id);")
-    assert first < retry < app.index("the EU spelling of") + 200
+    assert first < retry, "the EU spelling is tried before the typed name"
     assert app.index('e.kind !== "unknown"') < retry, (
         "the EU spelling is tried after a connection failure as well as after an unknown name, so "
         "a dropped network turns into a name change")

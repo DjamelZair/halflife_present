@@ -52,6 +52,39 @@ export function displayName(title, names = {}) {
   return title === plain ? lower : title; // keeps names like L-DOPA as they are
 }
 
+/**
+ * What to say when the name on screen is not the name that was typed, and "" when it is.
+ *
+ * A field that quietly rewrites itself is the oseltamivir bug wearing a friendly face, so the
+ * screen says what it did. Only when the name really changed: "Showing paracetamol, the name you
+ * typed" is noise, and the comparison ignores case because displayName lowercases a plainly
+ * capitalised title and that is not a renaming.
+ *
+ * Where the reason is ours it is given, and where it is not it is not invented. **PubChem is
+ * asked for the parent compound, so a salt is folded to its parent before we see anything**: we
+ * never learn that a fold happened, only that the record came back under another name. A salt
+ * folding and a brand name resolving are the same event from here, and guessing which would be
+ * a claim of ours with nothing under it. So that case names both ends and says who did it.
+ */
+export function renameNote({ typed = "", searched = "", title = "", shown = "" }) {
+  const same = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
+  if (!shown || same(typed, shown)) return "";
+  // a title that is only capitalised is PubChem's house style rather than a spelling, and the
+  // sentence reads as a proper noun if it is left alone mid sentence
+  const plain = title === title.charAt(0).toUpperCase() + title.slice(1).toLowerCase()
+    ? title.toLowerCase() : title;
+  // the substitution we made ourselves, and the only one we can give a reason for
+  if (searched && !same(typed, searched)) return `Showing ${shown}, the EU spelling of ${typed}.`;
+  // our own names table: PubChem's record is under a US name and the app only ever says the INN
+  if (!same(title, shown)) {
+    return same(typed, title)
+      ? `Showing ${shown}, the European name for ${plain}.`
+      : `Showing ${shown}, the European name for ${plain}, which is the record PubChem `
+        + `returned for ${typed}.`;
+  }
+  return `Showing ${shown}, which is the record PubChem returned for ${typed}.`;
+}
+
 // the same shape as data/molecule.json, so the scene and the legend need nothing new
 export function moleculeFromMolfile(text, name, coords) {
   const lines = text.split(/\r?\n/);

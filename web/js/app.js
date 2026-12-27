@@ -5,7 +5,7 @@ import { renderMoleculeScreen, showHydrogensInLegend } from "./molecule-screen.j
 import { labUnavailable, openFromHash, setupLab } from "./lab.js";
 import { setStoryActive, setStoryTheme, setupStory } from "./lab-story.js";
 import { euMatch, loadEu } from "./eu.js";
-import { displayName, findCompound, moleculeCard, structureFor, suggestions } from "./lookup.js";
+import { displayName, findCompound, moleculeCard, renameNote, structureFor, suggestions } from "./lookup.js";
 import { repaintOrgans } from "./organ-card.js";
 
 const VIEWS = ["today", "molecule", "lab"];
@@ -179,7 +179,7 @@ async function fetchMolecule(query, id) {
     onSlow: () => { if (id === lookupId) lookupStatus(`Calculating a 3D shape for ${name}. A big molecule can take a minute.`); },
   });
   if (id !== lookupId) return null;
-  return { mol: moleculeCard(cid, props, name), structure: shape };
+  return { mol: moleculeCard(cid, props, name), structure: shape, title: props.Title };
 }
 
 async function showLookup(query, view) {
@@ -204,7 +204,7 @@ async function showLookup(query, view) {
   try {
     const got = await fetchMolecule(query, id);
     if (!got) return;
-    found = { query, ...got, note: null };
+    found = { query, ...got, note: renameNote({ typed: query, title: got.title, shown: got.mol.name }) };
     showFound();
   } catch (e) {
     if (id !== lookupId) return;
@@ -231,7 +231,8 @@ async function showLookup(query, view) {
     try {
       const got = await fetchMolecule(eu, id);
       if (!got) return;
-      found = { query, ...got, note: `Showing ${eu}, the EU spelling of ${query}.` };
+      found = { query, ...got,
+                note: renameNote({ typed: query, searched: eu, title: got.title, shown: got.mol.name }) };
       showFound();
     } catch (again) {
       if (id !== lookupId) return;

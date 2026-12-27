@@ -137,6 +137,24 @@ why there is never a combined three way ratio and never a number on a body findi
   that opens with an unknown mechanism shows "Mechanism not fully understood (FDA label)". A Discovery drug with a structure and at
   least 2 of the 3 fields is the molecule. Otherwise the most complete of today's drugs, the FDA table only gets a look when that one is sparse.
   No text of our own, brand names swapped for the INN.
+* **A name that changes under a search says so, and never invents the reason** (27 December
+  2026, `renameNote` in `web/js/lookup.js`). The lookup field has always rewritten itself to
+  PubChem's name, which is also how a salt becomes its parent and a US name becomes the INN, and
+  nothing said why. A field that quietly rewrites itself is the oseltamivir bug wearing a
+  friendly face. One rule in one function, two tiers. **Where the reason is ours we give it**:
+  the EU spelling we searched with, and our own names table ("Showing paracetamol, the European
+  name for acetaminophen, which is the record PubChem returned for tylenol"). **Where it is not,
+  we name both ends and say who did it**, because the lookup asks PubChem for the parent compound
+  with `cids_type=parent`, so a salt is folded before we ever see it: from here a salt folding and
+  a brand name resolving are the same event, and choosing between them would be a claim of ours
+  with nothing under it. It stays silent when only the case changed, because that is not a
+  renaming. `test_a_name_that_changes_under_a_search_says_so_and_never_invents_the_reason`.
+  **Known gap it made visible, not one it caused**: `cyclosporine` shows a heading of
+  **Cyclosporin A**, which is PubChem's title and is not the INN, because `halflife/names.py`
+  holds `cyclosporin` and `cyclosporine` and PubChem's title is neither. The map is 62 hand
+  written entries and nobody has measured how many of our 381 drugs have a PubChem title it does
+  not catch. **Measure that before adding an entry**: one mapping for one drug is the hand fixed
+  special case this project does not do, and the measurement is one PubChem call per drug.
 * **Article 57, and the one sentence it is allowed to say** (27 December 2026,
   `scripts/update_ema_products.py`, `data/eu_authorised.csv`). Our clearance sources are
   American, so the Lab had never heard of drugs that are ordinary in a Dutch hospital and said
@@ -583,6 +601,40 @@ why there is never a combined three way ratio and never a number on a body findi
     gap closed.** It is an opioid with a monoamine action, and the serotonin note above names opioids
     with serotonergic action as a class we cannot reach. A NET row makes tapentadol reachable by a
     different mechanism entirely. The drug being in the Lab says nothing about the gap it was named in.
+* **A model that predicts interactions: two refusals that stand, and one path being explored**
+  (27 December 2026, after counting rather than arguing). The sketch this came from is deleted
+  on purpose: this repo is for a pharmacist, not a place to think out loud about models.
+  * **Pair prediction is refused permanently**, and the reason is arithmetic. A pair finding is
+    `groups(a) ∩ groups(b) ≠ ∅`, so the 2,709 positive pairs carry nothing the 143 drug
+    memberships do not. Training on pairs is **leakage by construction**, not leakage a split
+    can fix, and a pair compounds two errors besides.
+  * **A prediction with no visible method and no error rate is refused permanently.** That is the
+    DDInter problem in our own voice: a verdict nobody can weigh.
+  * **The honest unit is drug to group, and it is small.** 354 drugs by 6 groups is 2,124 cells,
+    **174 positive**, smallest group **nine** members. And the feature that would predict best,
+    ChEMBL's target and action, **is the label's own input**: `groups_for` is a function of it.
+    What is left is structure, which makes it ordinary ligand based target prediction.
+  * **Being explored, after browse: per drug role prediction from structure, never pairs.** Four
+    conditions, and they are what make it interesting rather than only safe. It appears **only in
+    a true gap**, never where we hold a sourced answer, never beside a finding, never softening a
+    silence about a pair. It is **visibly a different kind of thing**, not the shape of a finding
+    and not the same card, so a glance tells you which claims have a paper behind them. It
+    **states its own error rate on screen beside the prediction**. And it carries **no severity,
+    no advice and no suggestion about what to do**: a predicted role and nothing after it.
+    The reasoning for the change: this is not a clinical tool, it says so on every screen, and a
+    prediction that shows its own method is an argument rather than an assertion, which is what
+    the app does everywhere else.
+  * **The first step is a measurement, not a build.** What open model or dataset is actually
+    usable, checking what DrugBank derivation means for a public repo before anything is
+    downloaded, since TDC and DeepDDI are both DrugBank derived. How it performs on drugs it has
+    not seen, **measured here and not quoted from a paper**, against the FDA table, which is a
+    held out test set we did not build for this and is therefore the best kind. And **how often
+    it is confidently wrong**, which is the number that decides whether this is interesting or
+    embarrassing. If it comes back weak it is dropped and not raised again.
+  * **Dropped: the fingerprint neighbour idea.** **Kept: the refusals worksheet**, as what it is,
+    a way to find mistakes in our own table, because the 40 recorded refusals are where our
+    errors live rather than the sources'. The GtoPdb crawl is already measured at 28 drugs that
+    are in the Lab by no route and waits on GtoPdb itself.
 * Parked until after Christmas, do not lose it: retrieval evaluation. A grading page plus
   `scripts/eval_ranking.py` to score `rank.py` on precision@3 and nDCG@3 against graded judgements, source
   coverage against the complete FDA and EMA lists, and Mistral faithfulness from the guard pass rates in
