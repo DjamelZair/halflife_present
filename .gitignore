@@ -13,3 +13,6 @@ notes/
 site/
 site2/
 .cache/
+
+# screenshots I take for the morning report, not part of the app
+shots/
