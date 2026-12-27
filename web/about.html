@@ -74,6 +74,12 @@
   .next span { color: var(--muted); font-size: 13px; }
   @media (max-width: 560px) { .next { grid-template-columns: minmax(0, 1fr); } }
 
+  /* the bound reads as a condition on everything above it, not as a feature beside them, so it
+     is quieter than the lead and set off by a rule rather than by a box */
+  .bound { margin: 18px 0 0; padding-top: 16px; border-top: 1px solid var(--line);
+           color: var(--muted); font-size: 14px; line-height: 1.55; max-width: 62ch; }
+  .bound b { color: var(--ink); font-weight: 600; }
+
   footer { color: var(--muted); font-size: 12px; padding-block: 48px 40px; }
   @media (prefers-reduced-motion: reduce) { #scene { animation: none; } }
 </style>
@@ -86,6 +92,16 @@
     <div class="eyebrow">Personal project, in progress</div>
     <h1>Halflife, a daily pharmacology brief</h1>
     <p class="lead">Every morning Halflife collects new research, approvals and safety signals from European and US sources, picks three things worth knowing, shows a molecule in 3D and explains one drug interaction.</p>
+    <!-- the boundary, in the one place a reader meets the project before they meet a finding. An
+         interaction tool that does not say where it stops will be compared with one that answers
+         more and read as broken rather than as bounded, and that is the wrong conclusion to
+         leave a stranger with. The app says the same thing per answer and in the reader's own
+         terms; this is the version for somebody deciding whether to trust the judgement. -->
+    <p class="bound">It is bounded, and it says so on every screen. The clearance side is FDA's own
+      example tables and FDA's own labels, both American, so a drug authorised across Europe can be
+      absent from it entirely. The body side is a small hand-checked list with a published paper
+      behind every row. <b>Halflife can show you where two drugs meet. It can never show you that
+      they do not.</b></p>
   </div>
 </div>
 

@@ -4487,6 +4487,11 @@ def test_the_public_page_never_claims_more_than_the_project_has():
             f"about.html says {floor}+ {label} and there are {real[label]}. The page overstates.")
 
     # the Lab's front has had no sliders since 6 November 2026
+    # the boundary, which is the one thing a stranger has to read before they read a finding
+    assert "It is bounded, and it says so on every screen." in page, (
+        "about.html no longer says where the project stops, so a reader meets the findings first")
+    assert "can never show you that\n      they do not" in page or "never show you that" in page, (
+        "the half of the boundary that matters clinically, that silence is not safety, is gone")
     assert "sliders to play with" not in page
     assert "For the nerds" in page, "the sliders are still in the app, behind the fold, so say so"
     # a heading must not contradict the line under it
