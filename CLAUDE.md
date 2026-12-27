@@ -5,6 +5,64 @@ Halflife, a Christmas 2026 present for a hospital pharmacist in the Netherlands.
 morning, opens a web app with three news cards, a 3D molecule and an interaction lab.
 The person building it (the repo owner) wants the **easiest version** first.
 
+## The evidence hierarchy
+
+What a source is allowed to do, highest first. Written 27 December 2026, after checking it against
+the code rather than tidying it up on paper. The three places the code does not follow a neat
+reading are at the bottom, and they are deliberate.
+
+1. **A regulator's own structured table.** FDA's drug interaction tables, in
+   `data/cyp_reference.csv` and `data/transporter_reference.csv`. **This is the only tier that may
+   carry a number.** Every quantitative thing in the app, which is the ICH M12 ratio and nothing
+   else, rests on it. It is authoritative and it is narrow: clinical index drugs, not everything a
+   CYP clears, which is why `cyp.victimless()` exists and why the boundary sentence does.
+2. **A regulator's own prose, quoted.** The label, through openFDA. It may widen the **qualitative**
+   answer and it may admit a drug to a clinical group. **It never quantifies.** It appears as a
+   quote with the regulator named, brand name intact, because editing a quote is worse than showing
+   a brand.
+3. **A curated mechanism database.** ChEMBL, and the Guide to Pharmacology beside it. Mechanism of
+   action only, **never a binding assay**, because a drug binds things in a plate it never touches
+   at a dose. It says which target and which direction. It never carries a clinical claim alone and
+   it never carries a number. Two of them disagreeing stops the update rather than unioning.
+4. **A classification.** WHO's ATC. **Used as a gate and never as words on screen.** A code decides
+   whether a drug is inside a row's evidence, and the app never prints the code as an argument.
+5. **Primary literature.** The paper each row in `data/target_effects.csv` rests on. It admits
+   nobody and refuses nobody by itself. **It defines what the row claims**, and therefore the
+   boundary of the group the row creates, which is what the tissue gate enforces.
+6. **A web snippet.** Trusted domains, one whole sentence, quoted with its source and link. It may
+   only fill a gap in prose about a molecule **already chosen**, and `pipeline.completeness` is
+   computed before `web_search.fill` runs, so it cannot reach any decision at all.
+
+**Three places the code does not read as tidily as that, on purpose.**
+
+* **Tier 2 does not uniformly outrank tier 3, and must not be made to.** The QT group is label
+  required: a hERG annotation never admits anybody, because hERG assays throw false positives and
+  verapamil is the standing proof. The conduction group is target **or** label, either alone,
+  because blockade at the sinus and AV node is textbook rather than contested. Same two tiers,
+  opposite wiring, per group. Harmonising either way breaks one of them: see
+  `test_the_two_label_gates_are_opposite_shapes_and_the_reason_is_written_down`.
+* **The tissue gate's default flips with the kind of evidence.** On the ATC gated row, no code means
+  no claim, because being let in by default is how amlodipine got in. On the four brain rows, no
+  exclusion row means the claim stands, because defaulting out would empty them. One gate, opposite
+  defaults, and the weaker half says in words that it is weaker.
+* **Tier 5 is the highest authority on meaning and has no vote on membership.** It is not above or
+  below the others in the usual sense. The others decide who is in; the paper decides what being in
+  says, and therefore who should never have been considered.
+
+* **"Never a number on a PD finding" needed a sharper edge than it had, and the code already has
+  it.** The D2 row's `claim` column reads "about 65 to 70% occupancy for the antipsychotic effect
+  and up to about 80% before extrapyramidal symptoms", and `lab-pd.js` prints it. Read as an
+  absolute, the rule says that is a breach. It is not, and the distinction is the one worth keeping:
+  **no number may ever describe the interaction, and a number may describe the evidence**, inside
+  the provenance layer, with its source beside it. The occupancy window is what PET measured in
+  people; it says nothing about what two drugs do to each other. The `says` column, which is the
+  sentence printed as the claim itself, carries no number anywhere and must not start.
+  `test_the_body_side_never_puts_a_number_on_the_finding_itself`.
+
+**The one rule that does not bend:** a tier may never borrow the powers of the one above it. No
+number about an interaction comes from anywhere but tier 1. No clinical claim rests on tier 3
+alone. Nothing on screen is sourced to tier 6 without saying so.
+
 ## Decisions already made
 * English interface, but **always European generic names (INN)**: rifampicin, paracetamol, ciclosporin.
   Never US names, never brand names. `halflife/names.py` maps the known US names.

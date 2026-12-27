@@ -44,6 +44,18 @@ every colour `DESIGN.md` names existing in `tokens.css` exactly as the spec writ
 
 ## CLAUDE.md
 
+### The evidence hierarchy
+
+| Rule | Mark | Where |
+|---|---|---|
+| Only FDA's structured table may carry a number about an interaction | **Tested, new** | `test_the_body_side_never_puts_a_number_on_the_finding_itself` holds the body half. The kinetic half is tier 1 by construction, the model reads the two FDA CSVs and nothing else |
+| A number may describe the evidence, never the interaction, and only with its source | **Tested, new** | `test_the_body_side_never_puts_a_number_on_the_finding_itself`: no quantity in `says`, a quantity in `claim` only with `source` and `source_url` |
+| A curated database never carries a clinical claim alone | Tested | `test_the_two_label_gates_are_opposite_shapes_and_the_reason_is_written_down` for QT. Conduction is target **or** label on purpose, so there is nothing to test there, which is the point of the next row |
+| Tier 2 does not uniformly outrank tier 3, and the two gates are opposite on purpose | Tested | `test_the_two_label_gates_are_opposite_shapes_and_the_reason_is_written_down` |
+| The tissue gate defaults out on ATC and in on the brain rows | Tested | `test_no_gated_row_lets_a_drug_in_because_we_failed_to_look`, `test_a_drug_only_joins_a_group_whose_evidence_would_have_covered_it` |
+| ATC is a gate and never words on screen | Care | `tissue_verdict` only ever reads a code, and nothing renders one as an argument. Nothing stops a future card printing one |
+| A web snippet can never reach a decision | Care | True by order of operations: `pipeline.completeness` is computed before `web_search.fill` runs. Cheap to test and not tested, which is the honest mark |
+
 ### Names, sources and facts
 
 | Rule | Mark | Where |

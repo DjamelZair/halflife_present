@@ -4220,3 +4220,58 @@ def test_every_answer_shape_is_reachable_without_typing_a_pair():
         f"app goes to some trouble to word well, and following links from the morning push there is "
         f"no way to see one. Add an example pair that lands on each, or accept that the only route "
         f"to it is knowing what to type.")
+
+
+def test_the_body_side_never_puts_a_number_on_the_finding_itself():
+    """CLAUDE.md: the body side is never quantified. The edge of that rule is what matters.
+
+    Read as an absolute it was already broken on 27 December 2026, because the D2 row's `claim`
+    says "about 65 to 70% occupancy ... up to about 80% before extrapyramidal symptoms" and
+    lab-pd.js prints it. That is not the bug the rule is about. The distinction the hierarchy in
+    CLAUDE.md now draws, and the one this test holds, is:
+
+      * `says` is the claim itself, the sentence printed as the finding. **No quantity, ever.**
+      * `claim` is the evidence behind it, printed in the provenance layer. A quantity is allowed
+        there, because describing what a study measured is not quantifying the interaction, but
+        only with a source and a link beside it.
+
+    A number that escapes from the second into the first is a body finding wearing a kinetic one's
+    clothes, and nothing else in the app would notice.
+    """
+    import pandas as pd
+
+    # a quantity, not any digit: D2, beta-1, 5-HT2a and CYP3A4 are names and must stay legal
+    quantity = re.compile(r"(?<![A-Za-z0-9-])\d+(?:\.\d+)?\s*(?:%|percent|fold|times|mg|ng|hours?)"
+                          r"|(?<![A-Za-z0-9-])\d+(?:\.\d+)?\s*(?:to|-|–)\s*\d+(?:\.\d+)?\s*%"
+                          r"|(?<![A-Za-z0-9-])\d+\.\d+(?![A-Za-z0-9-])")
+    effects = pd.read_csv(config.ROOT / "data/target_effects.csv", keep_default_na=False)
+
+    for row in effects.itertuples():
+        found = quantity.findall(str(row.says))
+        assert not found, (
+            f"the {row.target} row's `says` carries a quantity {found}. That sentence is printed as "
+            f"the finding, and a number there says the body side measured something. Move it to "
+            f"`claim`, which is the provenance layer and may carry one.")
+        if quantity.search(str(row.claim)):
+            assert str(row.source).strip() and str(row.source_url).strip(), (
+                f"the {row.target} row's `claim` carries a number and has no source. A number "
+                f"describing evidence is only allowed while the evidence is named.")
+
+    # and the rule the whole PD side rests on: nothing it generates offers a number of its own.
+    # by field name, not by searching the text, because "administration" contains "ratio" and a
+    # substring search over quoted label sentences finds it and calls that a regression
+    from halflife.interactions import pd as pd_side
+
+    def numeric_fields(node, trail=""):
+        if isinstance(node, dict):
+            for key, value in node.items():
+                here = f"{trail}.{key}"
+                if re.search(r"ratio|fold|percent|occupancy|dose", key, re.I):
+                    yield here
+                yield from numeric_fields(value, here)
+        elif isinstance(node, list):
+            for item in node:
+                yield from numeric_fields(item, trail + "[]")
+
+    grew = sorted(set(numeric_fields(pd_side.table_json())))
+    assert not grew, f"the body side grew a quantitative field: {grew}"
