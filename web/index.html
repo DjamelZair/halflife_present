@@ -159,18 +159,32 @@
        something the molecule of the day has no route at all from in here -->
   <p class="lab-back"><a class="text-link" id="lab-to-today" href="#today" hidden></a></p>
 
-  <!-- He uses the Lab as a loop: change one drug, look again. The fields are near the bottom because
-       the conclusion comes first and a body conclusion is long, so the loop was four and a half screens.
-       This bar is the same two fields reached in one tap rather than a second set of them: each name
-       focuses its own field and opens its picker, so "change one drug" is one touch from anywhere on
-       the page. It only appears once both drugs resolve, because until then the fields are the only
-       thing on screen anyway. -->
-  <div class="lab-bar" id="lab-bar" hidden>
-    <span class="lab-bar-label">Pair</span>
-    <button class="lab-bar-drug" id="lab-bar-a" type="button"></button>
-    <span class="lab-bar-plus" aria-hidden="true">+</span>
-    <button class="lab-bar-drug" id="lab-bar-b" type="button"></button>
-  </div>
+  <!-- He uses the Lab as a loop: change one drug, look again, and the fields used to sit at 88% of
+       the page because the conclusion comes first and a body conclusion runs to three screens.
+       The answer to that was a sticky bar of two name chips up here that focused the real fields
+       down there. It was a proxy for them, and it behaved like one: tapping a chip called focus()
+       on an element 3,400 px below, so the browser scrolled there, and you arrived at the bottom
+       of the page with your new answer entirely above you.
+       So these are the fields themselves, moved up. One control, in the place the control belongs,
+       sticky because the loop is change one drug and look again. The examples stayed at the
+       bottom, where rank 4 detail belongs. -->
+  <section class="lab-pick" id="lab-pick" aria-label="The pair">
+    <!-- our own dropdown, picker.js. every message sits under the field it is about -->
+    <div class="pickers">
+      <div class="field">
+        <label for="lab-a">First drug</label>
+        <input id="lab-a" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Search">
+        <p class="field-message" id="lab-message-a" role="status"></p>
+      </div>
+      <button class="button-quiet swap" id="lab-swap" type="button" aria-label="Swap the two drugs">Swap</button>
+      <div class="field">
+        <label for="lab-b">Second drug</label>
+        <input id="lab-b" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Search">
+        <p class="field-message" id="lab-message-b" role="status"></p>
+      </div>
+    </div>
+    <p class="status" id="lab-message" role="status"></p>
+  </section>
 
   <!-- Everything the pair concluded, in whatever order the findings put it.
        lab.js reorders these four by what was actually found rather than by kind: a finding leads and
@@ -281,27 +295,12 @@
     </section>
   </div>
 
-    <section class="story-pick" aria-label="Pick two drugs">
+    <section class="story-pick" aria-labelledby="examples-head">
       <!-- the heading is not decoration. six named pairs with nothing over them is a list of
            interactions we are putting forward, whatever we meant, and this lab does not make
            recommendations. it says what they are: a tour of the answers, not a ranking -->
       <h2 class="story-examples-head" id="examples-head">Examples of what this lab can answer</h2>
-      <div class="story-examples" id="examples" aria-labelledby="examples-head"></div>
-      <!-- our own dropdown, picker.js. every message sits under the field it is about -->
-      <div class="pickers">
-        <div class="field">
-          <label for="lab-a">First drug</label>
-          <input id="lab-a" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Search the FDA table">
-          <p class="field-message" id="lab-message-a" role="status"></p>
-        </div>
-        <button class="button-quiet swap" id="lab-swap" type="button" aria-label="Swap the two drugs">Swap</button>
-        <div class="field">
-          <label for="lab-b">Second drug</label>
-          <input id="lab-b" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Search the FDA table">
-          <p class="field-message" id="lab-message-b" role="status"></p>
-        </div>
-      </div>
-      <p class="status" id="lab-message" role="status"></p>
+      <div class="story-examples" id="examples"></div>
     </section>
 
     <details class="story-nerds" id="nerds">

@@ -88,13 +88,21 @@ are four of them in a row with no heading between them.
 **Second problem: the two drug fields are at the very bottom**, under everything. They are the
 control that changes the whole screen and they are eleven screenfuls from the top.
 
+> **Closed 27 December 2026.** The first attempt was a sticky bar of two name chips at the top
+> that focused the real fields, and it made the loop longer rather than shorter: tapping a chip
+> ran `scrollIntoView` and `focus()` on an element 3,400 px below, so the reader was thrown to
+> the bottom of the page with the answer they had just asked for entirely above them. A proxy for
+> a control goes where the control is. So the fields moved instead, the bar is deleted, and there
+> is one input per side again. Measured after: focusing a field from 2,766 px down moves the page
+> by 0 px, and the Lab is 3,610 px rather than 3,840.
+
 **Third: "For curiosity and learning" appears twice**, once in the bounded box and once at the end.
 
 ### The order it should read in
 
 | Rank | Lab | Note |
 |---|---|---|
-| 1 | The pair, and the two fields that change it | **moves to the top**, under the title |
+| 1 | The pair, and the two fields that change it | **done**, 27 December. Sticky once a pair resolves, 77 px tall; 258 px and not sticky while unresolved |
 | 1 | **What was found**, per finding, as a heading: "Both slow the heart's electrical conduction in the sinus and AV node" | the claim, nothing else |
 | 1 | The organ drawing for that finding | it is the claim restated, so it belongs at rank 1 |
 | 2 | **Why we say it**: each drug's route in, the target chip or the quoted label sentence | one block per drug, as now |
