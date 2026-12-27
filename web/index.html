@@ -282,7 +282,11 @@
   </div>
 
     <section class="story-pick" aria-label="Pick two drugs">
-      <div class="story-examples" id="examples"></div>
+      <!-- the heading is not decoration. six named pairs with nothing over them is a list of
+           interactions we are putting forward, whatever we meant, and this lab does not make
+           recommendations. it says what they are: a tour of the answers, not a ranking -->
+      <h2 class="story-examples-head" id="examples-head">Examples of what this lab can answer</h2>
+      <div class="story-examples" id="examples" aria-labelledby="examples-head"></div>
       <!-- our own dropdown, picker.js. every message sits under the field it is about -->
       <div class="pickers">
         <div class="field">

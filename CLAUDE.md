@@ -63,6 +63,17 @@ reading are at the bottom, and they are deliberate.
 number about an interaction comes from anywhere but tier 1. No clinical claim rests on tier 3
 alone. Nothing on screen is sourced to tier 6 without saying so.
 
+**And the rule about numbers, in the words it was finally settled in on 27 December 2026:**
+
+> No number may describe the interaction. A number may describe the evidence, in the provenance
+> layer, with its source.
+
+That is the whole of it, and it is sharper than "never a number on a PD finding", which was the
+earlier wording and which the D2 row already broke. An occupancy window measured by PET in people
+describes the evidence and belongs with its paper. A percentage, a fold or a ratio attached to
+what two drugs do to each other describes the interaction and there is no source for it, which is
+why there is never a combined three way ratio and never a number on a body finding.
+
 ## Decisions already made
 * English interface, but **always European generic names (INN)**: rifampicin, paracetamol, ciclosporin.
   Never US names, never brand names. `halflife/names.py` maps the known US names.
@@ -512,6 +523,12 @@ alone. Nothing on screen is sourced to tier 6 without saying so.
     otherwise to the library record. The "why" line is a fixed sentence about the EU process per kind.
   * CBG-MEB is not in yet: no machine readable feed found, the RSS link only exists in a JavaScript popup.
     Add it to Discovery below EMA once the owner pastes that link.
+  * **Farmanco, not EMA, is the shortage list he would actually work from** (recorded 27 December
+    2026, after Open-EMA's shortages were assessed and turned down). EMA's register is 87 records
+    kept since 2013, central authorisations only, so it is a register rather than a feed and it is
+    not the list on a Dutch hospital pharmacist's screen. Farmanco is the KNMP's Dutch shortage
+    monitor and is the right source if a shortage lane is ever wanted. Nothing is built, no feed
+    has been looked for, and this is here so the thought is not lost rather than as a plan.
   * Never work around a bot block. fda.gov only needs the honest `config.HTTP_HEADERS` user agent.
 * Out of scope for now: notes helper, case of the week, Dutch translation, brand names.
 
@@ -535,6 +552,27 @@ care, with the test named. Written on 26 December 2026, when the one dark accent
 have drifted for weeks because nothing was looking. Add a rule there when you add one here, and if it
 is cheap to check, add the test in the same commit. A test that cannot fail is a suggestion too, so
 break the rule on purpose once and watch it go red before you trust it.
+
+## The instrument is part of the code, and it has been the bug three times
+
+A measurement is written by the same hands as the thing it measures, and it is not reviewed,
+not tested and usually thrown away afterwards. So it is the least trustworthy code in the
+repository and it keeps producing confident, wrong numbers that then get acted on.
+
+* The conduction route check counted matches and never counted silences, and reported 100%
+  agreement where the truth was 10%.
+* A wire mask eroded to its core landed on the nodes, which are the thickest part of the wire, so
+  a figure labelled "wire" was reporting the lit cue.
+* The accessibility scanner read a translucent card background as if it were opaque and reported
+  white text on white: 35 contrast failures, every one of them invented. Fixed, it then called a
+  real improvement a regression, because the modern CSS srgb notation a browser hands back has
+  channels running 0 to 1, not 0 to 255, and a naive number-grab reads white as near black.
+
+**Composite the layers down to the page before measuring contrast, or you are measuring your own
+code.** And more generally, before believing any measurement you wrote this afternoon: feed it a
+case whose answer you already know and watch it get that one right. A ratio of exactly 1.00 for
+text on its own background is not a finding, it is a bug, and so is any figure that is suspiciously
+round, suspiciously extreme or suspiciously unanimous.
 
 ## A value used as a proxy for something it is not is a bug waiting on an unrelated edit
 

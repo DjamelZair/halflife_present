@@ -121,6 +121,22 @@ export const CLEARANCE_BOUNDARY = "This side is built from the drugs FDA uses as
   + "not from every drug a CYP clears, and both of its tables stop at the US market. Nothing here is "
   + "a clean bill of health.";
 
+// these are the only pair links that are on screen every single morning, so between them they have
+// to reach every answer the Lab can give. A crawl on 27 December found the first three are all
+// kinetic findings, which left the three silences and the body side reachable only by already
+// knowing what to type. The last three are each here for a shape rather than for flavour:
+// bisoprolol and diltiazem share no enzyme and both slow conduction, amiodarone and verapamil share
+// two and act on them the same way, carbamazepine and warfarin meet only in FDA's weak category.
+// test_every_answer_shape_is_reachable_without_typing_a_pair checks the coverage, not the list
+export const EXAMPLES = [["ceritinib", "rivaroxaban"], ["rifampicin", "midazolam"], ["probenecid", "methotrexate"],
+                  ["bisoprolol", "diltiazem"], ["amiodarone", "verapamil"], ["carbamazepine", "warfarin"]];
+
+/** The examples minus the pair already on screen, which used to be in its own list of suggestions. */
+export function examplePairs(onA, onB) {
+  const here = `${onA}|${onB}`;
+  return EXAMPLES.filter(([a, b]) => `${a}|${b}` !== here && `${b}|${a}` !== here);
+}
+
 // the FDA tables are examples, never a full list. this line goes under every one of the three answers
 export const EXAMPLES_LINE = "The FDA table holds examples, not every drug, so this does not rule out an interaction.";
 // a weak role is in the table because a pharmacist wants to see it, but it never makes a finding here

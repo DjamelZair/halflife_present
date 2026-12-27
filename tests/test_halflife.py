@@ -4194,12 +4194,12 @@ def test_every_answer_shape_is_reachable_without_typing_a_pair():
     import pandas as pd
     from halflife.interactions import pd as pd_side
 
-    source = (WEB / "js/lab-story.js").read_text()
+    source = (WEB / "js/lab-story-model.js").read_text()
     found = re.search(r"const EXAMPLES = (\[.*?\]);", source, re.S)
-    assert found, "lab-story.js no longer declares EXAMPLES, so this test is measuring nothing"
+    assert found, "lab-story-model.js no longer declares EXAMPLES, so this test is measuring nothing"
     examples = [[d.strip().strip('"') for d in pair.split(",")]
                 for pair in re.findall(r'\[([^\[\]]+)\]', found.group(1))]
-    assert examples, "no example pairs parsed out of lab-story.js"
+    assert examples, "no example pairs parsed out of lab-story-model.js"
 
     site = _build_site_module()
     rows = pd.read_csv(config.CYP_TABLE)[["drug", "enzyme", "role"]].to_dict(orient="records")
@@ -4408,3 +4408,117 @@ def test_a_jewel_fill_carries_the_text_colour_its_own_contrast_allows():
             assert ratio >= 4.5, (
                 f"{sheet.name}: {text} on {jewel} is {ratio:.2f}:1, under the 4.5 text needs")
     assert checked >= 2, "nothing matched, so this test stopped looking at anything"
+
+
+def test_the_public_page_never_claims_more_than_the_project_has():
+    """about.html is the only page a stranger sees, and it had drifted into three untruths.
+
+    Two numbers and a feature. "203 automatic tests passing" when there were 391, "170 CYP roles"
+    when the table holds 285, and step four still offered "sliders to play with", which came off
+    the front of the Lab on 6 November 2026. A heading reading "This morning's brief" sat over its
+    own subtitle naming a run from October, which is the same rot without a number in it.
+
+    A count on a static page is a claim with a date on it, so they are floors now. A floor stays
+    true while the project grows and this only fails if the page starts overstating, which is the
+    failure that actually matters. It does not fire on every commit that adds a test, which is
+    what would have got it deleted.
+    """
+    import csv
+    page = (WEB / "about.html").read_text()
+    claims = {label: floor for floor, label
+              in re.findall(r"<b>(\d+)\+</b><span>([^<]+)</span>", page)}
+    assert claims, "the stats lost their floors, so they are exact numbers again and will drift"
+
+    real = {
+        "CYP roles from the FDA table": len(list(csv.DictReader(
+            (config.ROOT / "data/cyp_reference.csv").open()))),
+        # the written tests. pytest reports more, because sixteen of them are parametrised, so
+        # this is already a floor under a floor and that is the safe direction
+        "automatic tests passing": sum(
+            len(re.findall(r"^def test_", path.read_text(), re.M))
+            for path in sorted((config.ROOT / "tests").glob("*.py"))),
+    }
+    for label, floor in claims.items():
+        assert label in real, f"about.html claims {label!r} and nothing here knows how to count it"
+        assert int(floor) <= real[label], (
+            f"about.html says {floor}+ {label} and there are {real[label]}. The page overstates.")
+
+    # the Lab's front has had no sliders since 6 November 2026
+    assert "sliders to play with" not in page
+    assert "For the nerds" in page, "the sliders are still in the app, behind the fold, so say so"
+    # a heading must not contradict the line under it
+    brief = page[page.index("One morning's brief"):]
+    assert "This morning" not in brief[:400], (
+        "the brief heading calls itself this morning's again, over a subtitle naming October")
+
+
+def test_the_pair_on_screen_is_never_in_its_own_list_of_examples():
+    """The examples were drawn once at setup, so the pair you were looking at suggested itself.
+
+    With three examples that was odd. With six, after the reachability crawl, it is a sixth of the
+    row and the control does nothing you can see when you tap it, which reads as a broken app in
+    exactly the way a silence does. The filter lives in lab-story-model.js rather than in the view
+    so that this can run it, and lab.js calls it at the one place that knows a pair resolved,
+    whatever kind of answer follows, rather than inside the kinetic story that only sometimes runs.
+
+    Does not cover whether the row looks right with five pairs instead of six, or what it does on
+    a narrow screen when one drops out. Those are for the eye.
+    """
+    asked = [["amiodarone", "verapamil"], ["verapamil", "amiodarone"],
+             ["rifampicin", "midazolam"], ["digoxin", "quinidine"], ["", ""]]
+    done = subprocess.run(["node", "tests/examples_check.mjs"], input=json.dumps(asked),
+                          capture_output=True, text=True, cwd=config.ROOT)
+    assert done.returncode == 0, done.stderr
+    result = json.loads(done.stdout)
+    every = {tuple(sorted(pair)) for pair in result["all"]}
+
+    for entry in result["offered"]:
+        a, b = entry["pair"]
+        shown = {tuple(sorted(pair)) for pair in entry["shown"]}
+        assert tuple(sorted((a, b))) not in shown, (
+            f"{a} + {b} is offered as a suggestion while it is the pair on screen")
+        # and nothing else vanished with it
+        expected = every - ({tuple(sorted((a, b)))} if tuple(sorted((a, b))) in every else set())
+        assert shown == expected, f"the list for {a} + {b} lost or gained a pair beyond the one on screen"
+
+    # the view has to ask at the moment a pair resolves, not once when the page is built
+    lab = (WEB / "js/lab.js").read_text()
+    assert "examplesBesides(a, b)" in lab, "nothing redraws the examples when the pair changes"
+    assert lab.index("showPairBar(a, b)") < lab.index("examplesBesides(a, b)") < lab.index(
+        "const findings = checkPair"), (
+        "the redraw moved out of the block that runs for every resolved pair")
+
+    # six named pairs under no heading is a list of interactions we are putting forward
+    page = (WEB / "index.html").read_text()
+    assert 'id="examples-head"' in page and "Examples of what this lab can answer" in page
+    assert page.index('id="examples-head"') < page.index('id="examples"')
+
+
+def test_the_clearance_fold_is_offered_whenever_it_holds_anything():
+    """A sentence the model built must never be dropped by a line of layout code.
+
+    When the bound was collapsed into a lead sentence and a fold on 27 December 2026, the fold was
+    withheld if the examples line was the only thing behind it, on the grounds that the lead says
+    much the same. That was a decision about what the app claims, taken inside a view, visible to
+    nobody, and tested by nothing: on the "apart" answer it removed the only sentence the reader
+    gets saying the silence does not rule an interaction out.
+
+    So the rule is structural rather than a list of sentences: every paragraph inside the fold has
+    to be one the fold's own visibility test looks at. Miss one and it can become the only thing
+    with text, and the fold hides it.
+    """
+    page = (WEB / "index.html").read_text()
+    fold = page[page.index('<details class="pd-basis nm-more"'):]
+    fold = fold[fold.index(">") + 1:fold.index("</details>")]   # past the <details> tag's own id
+    inside = re.findall(r'id="(nm-[a-z]+)"', fold)
+    assert len(inside) >= 4, f"the fold holds {inside}, which is fewer paragraphs than it used to"
+
+    view = (WEB / "js/never-meet.js").read_text()
+    test = re.search(r"const behind = \[(.*?)\]", view, re.S)
+    assert test, "never-meet.js no longer decides whether to offer the fold, so this sees nothing"
+    watched = test.group(1)
+    for paragraph in inside:
+        short = paragraph.removeprefix("nm-")
+        assert short in watched or paragraph in watched, (
+            f"{paragraph} sits inside the fold and the fold's visibility test does not look at it, "
+            f"so it is one edit away from being the only thing with text and never being shown")

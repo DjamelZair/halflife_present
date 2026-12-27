@@ -6,7 +6,7 @@ import { drawCurveChart, drawFmChart } from "./charts.js";
 import { createPicker } from "./picker.js";
 import { resolveMessage, resolveName } from "./resolve.js";
 import { showNoFinding } from "./never-meet.js";
-import { clearStory, openStory } from "./lab-story.js";
+import { clearStory, examplesBesides, openStory } from "./lab-story.js";
 import { clearPd, showPd } from "./lab-pd.js";
 
 const byId = (id) => document.getElementById(id);
@@ -199,6 +199,9 @@ function update({ keepSliders = false } = {}) {
 
   byId("pair-title").textContent = `${capitalise(a)} + ${b}`;
   showPairBar(a, b);
+  // the suggestions are drawn here rather than once at setup, so the pair on screen is never in
+  // its own list. this is the one place that knows a pair resolved, whatever kind of answer follows
+  examplesBesides(a, b);
   byId("lab-name-a").textContent = capitalise(a);
   byId("lab-name-b").textContent = capitalise(b);
   roleChips(a, byId("lab-roles-a"));

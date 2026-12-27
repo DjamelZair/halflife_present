@@ -1,18 +1,9 @@
 // the Lab: two drugs, three steps, one number. the sliders and charts are lab.js, folded away under "For the nerds".
 // app.js hands over the data and says when the Lab is open, the 3D only runs while it is
 
-import { buildStory, WEAK_LINE } from "./lab-story-model.js";
+import { buildStory, examplePairs, WEAK_LINE } from "./lab-story-model.js";
 
 const STRUCTURES = "lab-structures";
-// these are the only pair links that are on screen every single morning, so between them they have
-// to reach every answer the Lab can give. A crawl on 27 December found the first three are all
-// kinetic findings, which left the three silences and the body side reachable only by already
-// knowing what to type. The last three are each here for a shape rather than for flavour:
-// bisoprolol and diltiazem share no enzyme and both slow conduction, amiodarone and verapamil share
-// two and act on them the same way, carbamazepine and warfarin meet only in FDA's weak category.
-// test_every_answer_shape_is_reachable_without_typing_a_pair checks the coverage, not the list
-const EXAMPLES = [["ceritinib", "rivaroxaban"], ["rifampicin", "midazolam"], ["probenecid", "methotrexate"],
-                  ["bisoprolol", "diltiazem"], ["amiodarone", "verapamil"], ["carbamazepine", "warfarin"]];
 
 const byId = (id) => document.getElementById(id);
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -204,6 +195,7 @@ export function clearStory() {
   loadId++;
   byId("story").hidden = true;
   byId("story-facts").hidden = true;
+  showExamples("", "");   // no pair on screen, so none of them is the one you are looking at
 }
 
 export function setStoryActive(on) {
@@ -217,6 +209,32 @@ export function setStoryTheme(next) {
   if (!scene) return;
   scene.setTheme(next);
   if (story && stills()) showStills();
+}
+
+/* The six pairs offered under the fields, minus whichever one is already on screen.
+ *
+ * They were drawn once at setup, so the pair you were looking at sat in its own list of
+ * suggestions. With three examples that was odd; with six it is a quarter of the row. It also
+ * reads as a dead control, because tapping it does nothing you can see.
+ *
+ * These are examples of what this lab can answer, not a list of interactions we think matter.
+ * The heading says so in those words, because six named pairs with no heading is a recommendation
+ * whether we meant one or not, and the one thing this project is not allowed to do is imply a
+ * clinical claim it has not made.
+ */
+function showExamples(onA, onB) {
+  byId("examples").replaceChildren(...examplePairs(onA, onB)
+    .map(([a, b]) => {
+      const button = Object.assign(document.createElement("button"),
+        { type: "button", className: "button-quiet", textContent: `${cap(a)} + ${b}` });
+      button.addEventListener("click", () => setPair(a, b));
+      return button;
+    }));
+}
+
+/** lab.js calls this every time a pair resolves, because it is the only place that knows. */
+export function examplesBesides(a, b) {
+  showExamples(a, b);
 }
 
 function setPair(a, b) {
@@ -254,11 +272,7 @@ export function setupStory(cypData, modelData, briefData) {
     if (e.key === "ArrowRight") go(1);
     if (e.key === "ArrowLeft") go(-1);
   });
-  byId("examples").replaceChildren(...EXAMPLES.map(([a, b]) => {
-    const button = Object.assign(document.createElement("button"), { type: "button", className: "button-quiet", textContent: `${cap(a)} + ${b}` });
-    button.addEventListener("click", () => setPair(a, b));
-    return button;
-  }));
+  showExamples("", "");
   // the charts can't measure themselves while they are folded away, so they draw when it opens
   byId("nerds").addEventListener("toggle", () => {
     if (byId("nerds").open) byId("slider-fm").dispatchEvent(new Event("input"));

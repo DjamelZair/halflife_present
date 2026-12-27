@@ -601,3 +601,15 @@
 
 .nm-more { margin-top: var(--space-sm); }
 .nm-more > .note { margin-top: var(--space-sm); }
+
+/* The examples are labelled, because six named pairs under nothing read as six interactions we
+   are putting forward. Set as a quiet label rather than a section heading: it is rank 4 detail
+   on this page and must not compete with the finding above it. */
+.story-pick .story-examples-head {
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  margin: 0 0 var(--space-sm);
+}
