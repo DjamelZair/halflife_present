@@ -2,7 +2,7 @@
 // different answers: the two never touch the same gate, they touch it in the same role, or FDA calls the
 // effect weak. lab-story-model.js works out which one, this only draws it
 
-import { boundaryLine, buildNoFinding, noFindingWords, EXAMPLES_LINE, WEAK_LINE }
+import { boundaryLine, buildNoFinding, noFindingWords, CLEARANCE_BOUNDARY, EXAMPLES_LINE, WEAK_LINE }
   from "./lab-story-model.js";
 
 const byId = (id) => document.getElementById(id);
@@ -74,5 +74,22 @@ export function showNoFinding({ cyp, model, a, b }) {
   hint.textContent = words.hint === WEAK_LINE ? "" : words.hint;
   hint.hidden = !hint.textContent;
   byId("nm-examples").textContent = EXAMPLES_LINE;
+
+  // the one sentence that is always on screen, and the fold that holds the long version of each
+  // bound.
+  //
+  // The fold used to be withheld when the examples line was the only thing behind it, on the
+  // grounds that CLEARANCE_BOUNDARY above says much the same and the control should not open onto
+  // a sentence he has already read. That was me deciding, in a line of layout code, that a
+  // sentence the model built need not appear, and on the "apart" answer it is the only thing the
+  // reader gets about why a silence is not a clean bill of health. A sentence that is too close to
+  // another one is a writing problem and it gets solved in the words, never by quietly dropping
+  // one of them where nobody can see the decision. So the fold is offered whenever it holds
+  // anything, and nothing the model produces is left unrendered.
+  byId("nm-bound-lead").textContent = CLEARANCE_BOUNDARY;
+  const more = byId("nm-more");
+  const behind = [boundary, weak, hint, byId("nm-examples")].some((p) => !p.hidden && p.textContent);
+  more.hidden = !behind;
+  if (!behind) more.open = false;
   return result;
 }

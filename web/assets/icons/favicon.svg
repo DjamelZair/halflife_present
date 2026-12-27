@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#070D22"/>
+  <!-- the bowl of Hygieia knocked out of a rounded pharmacy cross. geometry is his, checked at
+       112, 64, 44, 32 and 20 in both themes, so it is used as given and not redrawn.
+       the cross is the only painted thing and the emblem is a hole in it, which is what makes the
+       mark one shape on any background: no second colour to go wrong on a wallpaper, and the page
+       shows through the bowl instead of a fill having to guess what is behind it -->
+  <defs>
+    <mask id="halflife-emblem">
+      <!-- white keeps, black cuts. so the cross is kept whole and the emblem is subtracted -->
+      <rect width="100" height="100" fill="#FFFFFF"/>
+      <g transform="translate(10 11) scale(.80)" fill="#000000">
+        <path d="M12 44 H88 C86 50 80 59 68 63 C63 65 57 66 50 66 C43 66 37 65 32 63
+                 C20 59 14 50 12 44 Z M46 66 H54 V79 H46 Z M31 86 C36 86 41 83 45 79 H55
+                 C59 83 64 86 69 86 Z"/>
+        <path d="M44 80 C34 76 30 66 34 57 C37 50 42 46 40 38 C38 30 40 22 48 18
+                 C54 15 61 16 64 21"
+              fill="none" stroke="#000000" stroke-width="5.6"
+              stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M64.5 20.5 C69 22 71 27 68 30.5 C66.5 32.5 63.5 33 61.5 31.5 L69 28.2
+                 L60.8 27.2 C60.6 23.8 62 19.6 64.5 20.5 Z"/>
+      </g>
+    </mask>
+  </defs>
+  <path d="M34 4 H66 A6 6 0 0 1 72 10 V28 A6 6 0 0 0 78 34 H90 A6 6 0 0 1 96 40 V60
+           A6 6 0 0 1 90 66 H78 A6 6 0 0 0 72 72 V90 A6 6 0 0 1 66 96 H34
+           A6 6 0 0 1 28 90 V72 A6 6 0 0 0 22 66 H10 A6 6 0 0 1 4 60 V40
+           A6 6 0 0 1 10 34 H22 A6 6 0 0 0 28 28 V10 A6 6 0 0 1 34 4 Z"
+        fill="#7FC4FF" mask="url(#halflife-emblem)"/>
+</svg>

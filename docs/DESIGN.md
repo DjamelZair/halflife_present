@@ -49,6 +49,7 @@ No charts on the home screen. Charts live behind "Open in the lab".
 | interaction card | `rgba(255,92,138,0.08)` + 1px `rgba(255,92,138,0.28)` | `#0B1F3A` (stays dark in light mode, it is the one dark accent) |
 | interaction number | `#FF8FAE` | `#FF8FAE` (on the dark card) |
 | button | white pill, navy text | white pill, navy text (on the dark card) |
+| app mark | `#7FC4FF` | `#2D5BE3` |
 
 Topic tags, same in both modes, dark text `#070D22` on a jewel fill:
 Interaction `#FF5C8A`, TDM `#FFB547`, Biologics `#8FD3FF`. Add new topics from the same jewel family
@@ -62,6 +63,25 @@ Lane tags, same in both modes and the same dark text, on top of the topic tags (
 | Toxicology | `#3D5BD9` cobalt, **white text** (dark text on cobalt is about 2.6:1, too low) | on a card about a new psychoactive substance: EUDA initial report, risk assessment, control decision or alert |
 
 Clinic cards carry no lane tag, only their topic tag. Each card in `brief.json` has a `lane` field.
+
+## The mark
+
+The bowl of Hygieia knocked out of a rounded pharmacy cross, `web/assets/mark/cross.svg`, decided
+27 December 2026 after a plain bowl read as a rope in a wine glass and a gaper was dropped because
+its traditional form is a racialised caricature.
+
+The cross is the only painted shape and the emblem is a **hole** in it. That is what makes it one
+shape on any background: there is no second fill to guess what sits behind it, so it works on a
+home screen wallpaper, a pale tab strip and our own page without a variant for each. Below about
+32 px the emblem closes up and it reads as a plain cross, which is accepted for a favicon.
+
+Its blue is `--mark` and not `--accent`, because a flat shape read at 20 px and a tint applied to
+text, chips and a 3D scene are different jobs that only looked like the same question.
+
+The icons are baked from it with `python scripts/build_mark_icons.py cross`, through Chrome rather
+than ImageMagick: see the script for why, and
+`test_the_app_mark_survives_being_rasterised_and_keeps_its_safe_zone` for the check.
+
 
 Type: **Space Grotesk** (logo, headings, card headlines, numbers) and **Inter** (everything else).
 Radius: cards 20 px, interaction card 22 px, pills fully round. Touch targets at least 44 px.

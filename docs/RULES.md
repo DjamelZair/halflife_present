@@ -44,6 +44,18 @@ every colour `DESIGN.md` names existing in `tokens.css` exactly as the spec writ
 
 ## CLAUDE.md
 
+### The evidence hierarchy
+
+| Rule | Mark | Where |
+|---|---|---|
+| Only FDA's structured table may carry a number about an interaction | **Tested, new** | `test_the_body_side_never_puts_a_number_on_the_finding_itself` holds the body half. The kinetic half is tier 1 by construction, the model reads the two FDA CSVs and nothing else |
+| A number may describe the evidence, never the interaction, and only with its source | **Tested, new** | `test_the_body_side_never_puts_a_number_on_the_finding_itself`: no quantity in `says`, a quantity in `claim` only with `source` and `source_url` |
+| A curated database never carries a clinical claim alone | Tested | `test_the_two_label_gates_are_opposite_shapes_and_the_reason_is_written_down` for QT. Conduction is target **or** label on purpose, so there is nothing to test there, which is the point of the next row |
+| Tier 2 does not uniformly outrank tier 3, and the two gates are opposite on purpose | Tested | `test_the_two_label_gates_are_opposite_shapes_and_the_reason_is_written_down` |
+| The tissue gate defaults out on ATC and in on the brain rows | Tested | `test_no_gated_row_lets_a_drug_in_because_we_failed_to_look`, `test_a_drug_only_joins_a_group_whose_evidence_would_have_covered_it` |
+| ATC is a gate and never words on screen | Care | `tissue_verdict` only ever reads a code, and nothing renders one as an argument. Nothing stops a future card printing one |
+| A web snippet can never reach a decision | Care | True by order of operations: `pipeline.completeness` is computed before `web_search.fill` runs. Cheap to test and not tested, which is the honest mark |
+
 ### Names, sources and facts
 
 | Rule | Mark | Where |
@@ -189,6 +201,13 @@ every colour `DESIGN.md` names existing in `tokens.css` exactly as the spec writ
 | A looked-up molecule always says where its shape came from | Tested | `test_lookup_keeps_the_molecule_and_its_inn`, `tests/lookup_check.mjs` |
 | New topic tags come from the jewel family | Open | The five jewels are tokens. Nothing stops a sixth being invented. A test that every topic colour used is a `--jewel-*` would be cheap |
 | Toxicology cobalt carries white text, because dark on cobalt is about 2.6:1 | Tested | `test_python_lane_colours_match_the_tokens_file`, and `--tag-text-on-cobalt` |
+| Every other jewel carries the dark tag text, and the cobalt token is read on cobalt only | **Tested, new** | `test_a_jewel_fill_carries_the_text_colour_its_own_contrast_allows`. Only sees a colour a rule states, not one it inherits |
+| about.html never claims more than the project has | **Tested, new** | `test_the_public_page_never_claims_more_than_the_project_has`. The counts are floors, so growth never fires it |
+| The pair on screen is never in its own list of examples, and the list says what it is | **Tested, new** | `test_the_pair_on_screen_is_never_in_its_own_list_of_examples`, `tests/examples_check.mjs` |
+| Nothing the no-finding model builds is dropped by the view | **Tested, new** | `test_the_clearance_fold_is_offered_whenever_it_holds_anything` |
+| No number describes the interaction; a number may describe the evidence, with its source | Tested | `test_the_body_side_never_puts_a_number_on_the_finding_itself`. Covers `says` and the PD table, not prose written anywhere else |
+| Composite translucent layers down to the page before measuring contrast | Care | It is a rule for whoever writes the next measurement, and no test can see an instrument that has not been written yet |
+| The mark's emblem is a hole in the cross, and it survives rasterising | **Tested, new** | `test_the_app_mark_survives_being_rasterised_and_keeps_its_safe_zone` |
 | Hydrogens hidden by default | Open | `app.js` sets `scene.hydrogens = false` for every new molecule. One assertion |
 | A molecule over 7 angstrom radius is cropped on Today, never shrunk | Open | The logic is in the scene. Needs a unit on the framing function |
 | Reduce motion starts paused and skips the entrance | Open | Honoured by `heart-scene.js`; the molecule scene's handling is not asserted anywhere |

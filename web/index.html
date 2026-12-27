@@ -5,7 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Halflife</title>
 <meta name="description" content="A morning dose of pharmacology: three picks, a molecule to spin and an interaction to think about.">
-<link rel="icon" href="data:,">
+<link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<!-- added to his home screen it launches standalone, with no address bar. the status bar is
+     translucent because the topbar already pads for env(safe-area-inset-top) -->
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Halflife">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script>
   // set the theme before the first paint so there is never a flash. dark unless he picked light
   try {
@@ -189,10 +198,17 @@
       <h3 id="nm-shared-title"></h3>
       <ul id="nm-shared-list"></ul>
     </div>
-    <p class="note" id="nm-boundary" hidden></p>
-    <p class="note" id="nm-weak" hidden></p>
-    <p class="note" id="nm-hint" hidden></p>
-    <p class="note" id="nm-examples"></p>
+    <!-- rank 3, what bounds the answer, as one sentence that is always on screen. the long version
+         of each bound folds away behind the same control the body side uses, because four
+         paragraphs of boundary at the weight of the finding was the worst thing on this screen -->
+    <p class="note nm-bound-lead" id="nm-bound-lead"></p>
+    <details class="pd-basis nm-more" id="nm-more">
+      <summary>Where the FDA table stops, in full</summary>
+      <p class="note" id="nm-boundary" hidden></p>
+      <p class="note" id="nm-weak" hidden></p>
+      <p class="note" id="nm-hint" hidden></p>
+      <p class="note" id="nm-examples"></p>
+    </details>
   </section>
 
     <section id="story-facts" hidden>
@@ -266,7 +282,11 @@
   </div>
 
     <section class="story-pick" aria-label="Pick two drugs">
-      <div class="story-examples" id="examples"></div>
+      <!-- the heading is not decoration. six named pairs with nothing over them is a list of
+           interactions we are putting forward, whatever we meant, and this lab does not make
+           recommendations. it says what they are: a tour of the answers, not a ranking -->
+      <h2 class="story-examples-head" id="examples-head">Examples of what this lab can answer</h2>
+      <div class="story-examples" id="examples" aria-labelledby="examples-head"></div>
       <!-- our own dropdown, picker.js. every message sits under the field it is about -->
       <div class="pickers">
         <div class="field">

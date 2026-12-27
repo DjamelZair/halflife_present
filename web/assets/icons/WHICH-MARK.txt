@@ -1,0 +1,3 @@
+cross
+
+Regenerate with: python scripts/build_mark_icons.py cross

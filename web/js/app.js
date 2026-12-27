@@ -26,10 +26,24 @@ let pauseReady = false;
 
 const currentTheme = () => (root.dataset.theme === "light" ? "light" : "dark");
 
+// the colour of the phone's own status bar when the app is launched from the home screen.
+// it reads the live --page token rather than carrying a copy, so it can never drift from the
+// theme, and the manifest's theme_color only has to cover the moment before any of this runs
+function paintStatusBar() {
+  let tag = document.querySelector('meta[name="theme-color"]');
+  if (!tag) {
+    tag = document.createElement("meta");
+    tag.name = "theme-color";
+    document.head.appendChild(tag);
+  }
+  tag.setAttribute("content", getComputedStyle(root).getPropertyValue("--page").trim());
+}
+
 function paintTheme() {
   const theme = currentTheme();
   const next = theme === "dark" ? "light" : "dark";
   document.getElementById("theme").setAttribute("aria-label", `Switch to ${next} mode`);
+  paintStatusBar();
   scene?.setTheme(theme);
   setStoryTheme(theme);
   // every organ card on the page, however many body findings the pair has. a card that misses this

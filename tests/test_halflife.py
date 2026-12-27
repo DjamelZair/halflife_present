@@ -4106,3 +4106,419 @@ def test_the_generated_target_docs_have_not_drifted_from_the_table():
                                          "docs/PD_TARGETS.md", "freshly generated", lineterm=""))
         raise AssertionError("docs/PD_TARGETS.md is not what the tables generate. Run "
                              "`python scripts/build_pd_docs.py`.\n" + "\n".join(diff[:40]))
+
+
+def test_the_home_screen_install_has_an_icon_a_name_and_its_own_window():
+    """The card tells him to add it to his home screen, so that has to be worth doing.
+
+    Before 27 December 2026 the only thing right about it was the name. `rel="icon"` was `data:,`
+    and there was no apple-touch-icon, so iOS generated a screenshot of the page as the icon and
+    Android a letter badge. There was no manifest, so both launched a browser tab with the address
+    bar still on screen, which feels like a bookmark and not an app. Each assert here is one of
+    those three failures, and the sizes are checked against the file rather than the declaration
+    because a manifest that promises a 512 and ships a 48 is the same bug with better manners.
+    """
+    from PIL import Image
+
+    manifest = json.loads((WEB / "manifest.webmanifest").read_text())
+    assert manifest["name"] == "Halflife"
+    assert manifest["display"] == "standalone", "launched from the home screen it must not be a browser tab"
+    for key in ("start_url", "scope"):
+        assert manifest[key].startswith("./"), (
+            f"{key} is {manifest[key]!r}. The site is served from a subpath on GitHub Pages, so an "
+            f"absolute one would send him to the wrong place.")
+
+    declared = {icon["src"]: icon for icon in manifest["icons"]}
+    assert any(i.get("purpose") == "maskable" for i in declared.values()), (
+        "Android crops the icon to its own shape, and without a maskable one it crops the mark")
+    for src, icon in declared.items():
+        path = WEB / src
+        assert path.exists(), f"the manifest promises {src} and it is not there"
+        want = int(icon["sizes"].split("x")[0])
+        assert Image.open(path).size == (want, want), f"{src} is not the {want}px it claims to be"
+
+    page = (WEB / "index.html").read_text()
+    assert 'rel="manifest"' in page, "nothing links the manifest, so nothing reads it"
+    assert 'data:,' not in page, "the empty favicon is back"
+    apple = WEB / "assets/icons/apple-touch-icon.png"
+    assert f'rel="apple-touch-icon" href="assets/icons/{apple.name}"' in page, (
+        "iOS reads this link and not the manifest's icons, so without it the icon is a screenshot")
+    assert Image.open(apple).size == (180, 180)
+    # iOS composites a transparent touch icon onto black, which would lose the navy and any dark ink
+    alpha = Image.open(apple).convert("RGBA").getchannel("A")
+    assert alpha.getextrema() == (255, 255), "the apple touch icon has transparency and iOS fills it with black"
+    for meta in ('name="apple-mobile-web-app-capable" content="yes"',
+                 'name="apple-mobile-web-app-title" content="Halflife"'):
+        assert meta in page, f"missing <meta {meta}>, so the name or the window is wrong on iPhone"
+
+
+def test_the_manifest_colours_are_the_tokens_rather_than_a_second_opinion():
+    """A manifest cannot read CSS, so it is the one place a colour is copied out of the tokens file.
+
+    That copy is exactly the shape of bug CLAUDE.md warns about: it agrees today and is wrong the
+    day somebody edits --page for a reason of its own. Nothing would look broken, the phone would
+    just paint last month's navy behind the app. So the copy is pinned here instead of trusted.
+    The running app never relies on it, `paintStatusBar` reads the live token.
+    """
+    _, dark, _ = _theme_tokens()
+    manifest = json.loads((WEB / "manifest.webmanifest").read_text())
+    for key in ("theme_color", "background_color"):
+        assert manifest[key].lower() == dark["--page"].lower(), (
+            f"the manifest's {key} is {manifest[key]} and --page is {dark['--page']}")
+
+    app = (WEB / "js/app.js").read_text()
+    assert 'getPropertyValue("--page")' in app, (
+        "paintStatusBar stopped reading the token, so the status bar is now a hardcoded guess")
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
+def test_every_answer_shape_is_reachable_without_typing_a_pair():
+    """Reachability, asked of the answer shapes rather than of a route, and it caught one.
+
+    A browser crawl on 27 December 2026 started at the root, clicked only what was actually on
+    screen and went three taps deep. It reached fifteen routes, and every Lab pair among them came
+    from exactly two places: the interaction of the day, and the three example pairs the Lab offers
+    under a finding. Nothing else on any screen links to a pair.
+
+    The interaction of the day changes daily and alternates kinetic with body, so it cannot be
+    relied on for any particular shape. That leaves the three examples as the only pair links that
+    are there every morning, which makes them the whole guaranteed surface, and all three of them
+    were kinetic findings. So the three silences, which are the answer for most pairs a pharmacist
+    would actually try, could not be reached by following links at all. You had to already know to
+    type a pair that produces one.
+
+    This is the fifth reachability failure and the first found by a crawl rather than by accident.
+    The shapes are classified by the Lab's own code through tests/reach_check.mjs, not by a copy of
+    its rules here, because a copy would agree with the screen only until someone edited one of them.
+    """
+    import pandas as pd
+    from halflife.interactions import pd as pd_side
+
+    source = (WEB / "js/lab-story-model.js").read_text()
+    found = re.search(r"const EXAMPLES = (\[.*?\]);", source, re.S)
+    assert found, "lab-story-model.js no longer declares EXAMPLES, so this test is measuring nothing"
+    examples = [[d.strip().strip('"') for d in pair.split(",")]
+                for pair in re.findall(r'\[([^\[\]]+)\]', found.group(1))]
+    assert examples, "no example pairs parsed out of lab-story-model.js"
+
+    site = _build_site_module()
+    rows = pd.read_csv(config.CYP_TABLE)[["drug", "enzyme", "role"]].to_dict(orient="records")
+    transporters = pd.read_csv(config.TRANSPORTER_TABLE, keep_default_na=False)[
+        ["drug", "transporter", "role", "note"]].to_dict(orient="records")
+    payload = {"pairs": examples, "rows": rows, "transporters": transporters, "model": site.model_json()}
+    run = subprocess.run(["node", str(config.ROOT / "tests/reach_check.mjs")],
+                         input=json.dumps(payload), capture_output=True, text=True, check=True)
+    shapes = {entry["shape"] for entry in json.loads(run.stdout)["shapes"]}
+    # a body finding rides along on whichever examples have one, and is checked the same way
+    if any(pd_side.findings(a, b) for a, b in examples):
+        shapes.add("body")
+
+    wanted = {"pk", "body", "apart", "same-role", "weak"}
+    missing = sorted(wanted - shapes)
+    assert not missing, (
+        f"the Lab's example pairs reach {sorted(shapes)} and never {missing}. Those are answers the "
+        f"app goes to some trouble to word well, and following links from the morning push there is "
+        f"no way to see one. Add an example pair that lands on each, or accept that the only route "
+        f"to it is knowing what to type.")
+
+
+def test_the_body_side_never_puts_a_number_on_the_finding_itself():
+    """CLAUDE.md: the body side is never quantified. The edge of that rule is what matters.
+
+    Read as an absolute it was already broken on 27 December 2026, because the D2 row's `claim`
+    says "about 65 to 70% occupancy ... up to about 80% before extrapyramidal symptoms" and
+    lab-pd.js prints it. That is not the bug the rule is about. The distinction the hierarchy in
+    CLAUDE.md now draws, and the one this test holds, is:
+
+      * `says` is the claim itself, the sentence printed as the finding. **No quantity, ever.**
+      * `claim` is the evidence behind it, printed in the provenance layer. A quantity is allowed
+        there, because describing what a study measured is not quantifying the interaction, but
+        only with a source and a link beside it.
+
+    A number that escapes from the second into the first is a body finding wearing a kinetic one's
+    clothes, and nothing else in the app would notice.
+    """
+    import pandas as pd
+
+    # a quantity, not any digit: D2, beta-1, 5-HT2a and CYP3A4 are names and must stay legal
+    quantity = re.compile(r"(?<![A-Za-z0-9-])\d+(?:\.\d+)?\s*(?:%|percent|fold|times|mg|ng|hours?)"
+                          r"|(?<![A-Za-z0-9-])\d+(?:\.\d+)?\s*(?:to|-|–)\s*\d+(?:\.\d+)?\s*%"
+                          r"|(?<![A-Za-z0-9-])\d+\.\d+(?![A-Za-z0-9-])")
+    effects = pd.read_csv(config.ROOT / "data/target_effects.csv", keep_default_na=False)
+
+    for row in effects.itertuples():
+        found = quantity.findall(str(row.says))
+        assert not found, (
+            f"the {row.target} row's `says` carries a quantity {found}. That sentence is printed as "
+            f"the finding, and a number there says the body side measured something. Move it to "
+            f"`claim`, which is the provenance layer and may carry one.")
+        if quantity.search(str(row.claim)):
+            assert str(row.source).strip() and str(row.source_url).strip(), (
+                f"the {row.target} row's `claim` carries a number and has no source. A number "
+                f"describing evidence is only allowed while the evidence is named.")
+
+    # and the rule the whole PD side rests on: nothing it generates offers a number of its own.
+    # by field name, not by searching the text, because "administration" contains "ratio" and a
+    # substring search over quoted label sentences finds it and calls that a regression
+    from halflife.interactions import pd as pd_side
+
+    def numeric_fields(node, trail=""):
+        if isinstance(node, dict):
+            for key, value in node.items():
+                here = f"{trail}.{key}"
+                if re.search(r"ratio|fold|percent|occupancy|dose", key, re.I):
+                    yield here
+                yield from numeric_fields(value, here)
+        elif isinstance(node, list):
+            for item in node:
+                yield from numeric_fields(item, trail + "[]")
+
+    grew = sorted(set(numeric_fields(pd_side.table_json())))
+    assert not grew, f"the body side grew a quantitative field: {grew}"
+
+
+def test_the_clearance_bound_is_one_sentence_on_screen_and_the_rest_is_folded():
+    """Layering, not cutting. The bound stays visible, the long version goes one tap away.
+
+    On 27 December 2026 a clearance answer ended in four paragraphs of boundary printed one after
+    another at the weight of the finding they followed, which was the worst thing on the Lab. They
+    are all still there, word for word, behind the body side's own disclosure control. What changed
+    is rank: one sentence is always on screen, and it is the one that tells him how to read a
+    silence.
+
+    The failure this guards is the easy one: somebody folds the lead sentence away too, and the app
+    quietly stops saying where it stops. Or somebody unfolds the four again and we are back.
+    """
+    page = (WEB / "index.html").read_text()
+    section = page[page.index('id="no-story"'):page.index('id="story-facts"')]
+
+    lead = re.search(r'<p class="note nm-bound-lead" id="nm-bound-lead">', section)
+    assert lead, "the always-visible bound sentence is gone from the never-meet section"
+    fold = re.search(r'<details[^>]*id="nm-more"[^>]*>(.*?)</details>', section, re.S)
+    assert fold, "the boundary detail is no longer behind a disclosure"
+    assert lead.start() < fold.start(), "the bound must be read before the fold that expands it"
+
+    for wanted in ("nm-boundary", "nm-weak", "nm-hint", "nm-examples"):
+        assert wanted in fold.group(1), f"{wanted} escaped the fold and is at body rank again"
+    # one control, not a second pattern: it reuses the body side's disclosure class
+    assert "pd-basis" in fold.group(0), (
+        "the fold stopped using the pd-basis control, which is how a second accordion style starts")
+
+    model = (WEB / "js/lab-story-model.js").read_text()
+    sentence = re.search(r'export const CLEARANCE_BOUNDARY = (.*?);\n', model, re.S).group(1)
+    assert "US market" in sentence, "the bound no longer says the clearance sources stop at the US"
+    assert "clinical examples" in sentence, "the bound no longer says the table is examples"
+    assert not re.search(r"\d", sentence), (
+        "the bound grew a number. The counts move with every FDA rebuild, which is why they live in "
+        "boundaryLine and are built from the table rather than typed into this sentence.")
+
+
+def test_the_app_mark_survives_being_rasterised_and_keeps_its_safe_zone():
+    """The emblem is a hole in the cross, and a hole is the thing a rasteriser quietly drops.
+
+    ImageMagick is what built the icons until 27 December 2026. Its svg delegate here is
+    rsvg-convert, which is not installed, so it falls back to its own MSVG renderer, and that
+    renderer ignores <mask> without a word. Every icon came out a solid cross with no bowl in it,
+    at every size, and nothing failed: the files existed, they were the right sizes, and the
+    manifest was happy. So the check is not "did a png appear", it is "is the emblem still a hole",
+    which is the only question the silent failure answers differently.
+
+    Flood fill from the border, then look for page colour the fill could not reach. A solid cross
+    has none. A cross with the bowl knocked out of it has exactly the bowl.
+    """
+    from PIL import Image, ImageDraw
+
+    mark = (WEB / "assets/icons/WHICH-MARK.txt").read_text().split("\n")[0].strip()
+    assert (WEB / f"assets/mark/{mark}.svg").exists(), (
+        f"the icons say they are the {mark} mark and that drawing is not in the repo")
+    _, dark, _ = _theme_tokens()
+    page = tuple(int(dark["--page"].lstrip("#")[i:i + 2], 16) for i in (0, 2, 4))
+
+    for name in ("icon-512.png", "icon-192.png", "apple-touch-icon.png"):
+        image = Image.open(WEB / f"assets/icons/{name}").convert("RGB")
+        side = image.size[0]
+        # anything that is not the page colour is painted mark
+        tally = dict((colour, count) for count, colour in image.getcolors(side * side))
+        painted = sum(count for colour, count in tally.items() if colour != page)
+        assert painted, f"{name} is blank"
+        reachable = image.copy()
+        ImageDraw.floodfill(reachable, (0, 0), (255, 0, 255), thresh=20)
+        trapped = dict((colour, count)
+                       for count, colour in reachable.getcolors(side * side)).get(page, 0)
+        assert trapped > side * side * 0.02, (
+            f"{name} has {trapped} px of page colour the mark encloses, which is too few for the "
+            f"emblem to be in it. The mask was dropped and this is a solid shape.")
+
+    # Android crops a maskable icon to a shape of its choosing and only promises the middle 80%
+    maskable = Image.open(WEB / "assets/icons/icon-maskable-512.png").convert("RGB")
+    side = maskable.size[0]
+    columns = [x for x in range(side)
+               if any(maskable.getpixel((x, y)) != page for y in range(side))]
+    rows = [y for y in range(side)
+            if any(maskable.getpixel((x, y)) != page for x in range(side))]
+    for axis, found in (("columns", columns), ("rows", rows)):
+        assert found, f"the maskable icon is blank along its {axis}"
+        low, high = found[0] / side, found[-1] / side
+        assert low >= 0.10 and high <= 0.90, (
+            f"the maskable icon paints {axis} {low:.1%} to {high:.1%}, outside the middle 80% "
+            f"Android promises to keep, so a round crop would cut the mark")
+
+
+def test_a_jewel_fill_carries_the_text_colour_its_own_contrast_allows():
+    """DESIGN.md: dark ink `#070D22` on a jewel fill, with cobalt the one stated exception.
+
+    Found 27 December 2026 as a contrast failure and it turned out to be a naming failure.
+    `--tag-text-on-cobalt` exists because dark ink on cobalt is about 2.6:1, so that one tag needs
+    white. The Lab's kind badge was reading it on the plum, where white is 3.86:1 and the dark ink
+    it was overriding is 4.99:1. The token means "the text the cobalt tag needs" and was being
+    used to decide "the text a tag needs", which is the proxy bug CLAUDE.md names, and the fix is
+    not a new plum: it is to stop asking that token a question it is not the answer to.
+
+    Does not cover a colour a block inherits rather than states, which is most of the tag rules in
+    app.css, nor about.html, which carries its own palette. Those are read by eye and by the
+    accessibility pass.
+    """
+    base, _, _ = _theme_tokens()
+
+    def luminance(value):
+        value = value.lstrip("#")
+        channels = [int(value[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+        linear = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
+        return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+
+    def contrast(one, other):
+        a, b = sorted((luminance(one), luminance(other)))
+        return (b + 0.05) / (a + 0.05)
+
+    block = re.compile(r"\{([^{}]*)\}")
+    fill = re.compile(r"background(?:-color)?:\s*var\((--jewel-[a-z]+)\)")
+    ink = re.compile(r"(?<!-)color:\s*var\((--tag-text[a-z-]*)\)")
+    checked = 0
+    for sheet in sorted((WEB / "css").glob("*.css")):
+        for body in block.findall(_without_comments(sheet.read_text(), css=True)):
+            jewel, text = fill.search(body), ink.search(body)
+            if not (jewel and text):
+                continue
+            jewel, text = jewel.group(1), text.group(1)
+            checked += 1
+            assert (text == "--tag-text-on-cobalt") == (jewel == "--jewel-cobalt"), (
+                f"{sheet.name} puts {text} on {jewel}. That token is named for the one jewel dark "
+                f"ink cannot sit on, so reading it anywhere else is borrowing an answer.")
+            ratio = contrast(base[text], base[jewel])
+            assert ratio >= 4.5, (
+                f"{sheet.name}: {text} on {jewel} is {ratio:.2f}:1, under the 4.5 text needs")
+    assert checked >= 2, "nothing matched, so this test stopped looking at anything"
+
+
+def test_the_public_page_never_claims_more_than_the_project_has():
+    """about.html is the only page a stranger sees, and it had drifted into three untruths.
+
+    Two numbers and a feature. "203 automatic tests passing" when there were 391, "170 CYP roles"
+    when the table holds 285, and step four still offered "sliders to play with", which came off
+    the front of the Lab on 6 November 2026. A heading reading "This morning's brief" sat over its
+    own subtitle naming a run from October, which is the same rot without a number in it.
+
+    A count on a static page is a claim with a date on it, so they are floors now. A floor stays
+    true while the project grows and this only fails if the page starts overstating, which is the
+    failure that actually matters. It does not fire on every commit that adds a test, which is
+    what would have got it deleted.
+    """
+    import csv
+    page = (WEB / "about.html").read_text()
+    claims = {label: floor for floor, label
+              in re.findall(r"<b>(\d+)\+</b><span>([^<]+)</span>", page)}
+    assert claims, "the stats lost their floors, so they are exact numbers again and will drift"
+
+    real = {
+        "CYP roles from the FDA table": len(list(csv.DictReader(
+            (config.ROOT / "data/cyp_reference.csv").open()))),
+        # the written tests. pytest reports more, because sixteen of them are parametrised, so
+        # this is already a floor under a floor and that is the safe direction
+        "automatic tests passing": sum(
+            len(re.findall(r"^def test_", path.read_text(), re.M))
+            for path in sorted((config.ROOT / "tests").glob("*.py"))),
+    }
+    for label, floor in claims.items():
+        assert label in real, f"about.html claims {label!r} and nothing here knows how to count it"
+        assert int(floor) <= real[label], (
+            f"about.html says {floor}+ {label} and there are {real[label]}. The page overstates.")
+
+    # the Lab's front has had no sliders since 6 November 2026
+    assert "sliders to play with" not in page
+    assert "For the nerds" in page, "the sliders are still in the app, behind the fold, so say so"
+    # a heading must not contradict the line under it
+    brief = page[page.index("One morning's brief"):]
+    assert "This morning" not in brief[:400], (
+        "the brief heading calls itself this morning's again, over a subtitle naming October")
+
+
+def test_the_pair_on_screen_is_never_in_its_own_list_of_examples():
+    """The examples were drawn once at setup, so the pair you were looking at suggested itself.
+
+    With three examples that was odd. With six, after the reachability crawl, it is a sixth of the
+    row and the control does nothing you can see when you tap it, which reads as a broken app in
+    exactly the way a silence does. The filter lives in lab-story-model.js rather than in the view
+    so that this can run it, and lab.js calls it at the one place that knows a pair resolved,
+    whatever kind of answer follows, rather than inside the kinetic story that only sometimes runs.
+
+    Does not cover whether the row looks right with five pairs instead of six, or what it does on
+    a narrow screen when one drops out. Those are for the eye.
+    """
+    asked = [["amiodarone", "verapamil"], ["verapamil", "amiodarone"],
+             ["rifampicin", "midazolam"], ["digoxin", "quinidine"], ["", ""]]
+    done = subprocess.run(["node", "tests/examples_check.mjs"], input=json.dumps(asked),
+                          capture_output=True, text=True, cwd=config.ROOT)
+    assert done.returncode == 0, done.stderr
+    result = json.loads(done.stdout)
+    every = {tuple(sorted(pair)) for pair in result["all"]}
+
+    for entry in result["offered"]:
+        a, b = entry["pair"]
+        shown = {tuple(sorted(pair)) for pair in entry["shown"]}
+        assert tuple(sorted((a, b))) not in shown, (
+            f"{a} + {b} is offered as a suggestion while it is the pair on screen")
+        # and nothing else vanished with it
+        expected = every - ({tuple(sorted((a, b)))} if tuple(sorted((a, b))) in every else set())
+        assert shown == expected, f"the list for {a} + {b} lost or gained a pair beyond the one on screen"
+
+    # the view has to ask at the moment a pair resolves, not once when the page is built
+    lab = (WEB / "js/lab.js").read_text()
+    assert "examplesBesides(a, b)" in lab, "nothing redraws the examples when the pair changes"
+    assert lab.index("showPairBar(a, b)") < lab.index("examplesBesides(a, b)") < lab.index(
+        "const findings = checkPair"), (
+        "the redraw moved out of the block that runs for every resolved pair")
+
+    # six named pairs under no heading is a list of interactions we are putting forward
+    page = (WEB / "index.html").read_text()
+    assert 'id="examples-head"' in page and "Examples of what this lab can answer" in page
+    assert page.index('id="examples-head"') < page.index('id="examples"')
+
+
+def test_the_clearance_fold_is_offered_whenever_it_holds_anything():
+    """A sentence the model built must never be dropped by a line of layout code.
+
+    When the bound was collapsed into a lead sentence and a fold on 27 December 2026, the fold was
+    withheld if the examples line was the only thing behind it, on the grounds that the lead says
+    much the same. That was a decision about what the app claims, taken inside a view, visible to
+    nobody, and tested by nothing: on the "apart" answer it removed the only sentence the reader
+    gets saying the silence does not rule an interaction out.
+
+    So the rule is structural rather than a list of sentences: every paragraph inside the fold has
+    to be one the fold's own visibility test looks at. Miss one and it can become the only thing
+    with text, and the fold hides it.
+    """
+    page = (WEB / "index.html").read_text()
+    fold = page[page.index('<details class="pd-basis nm-more"'):]
+    fold = fold[fold.index(">") + 1:fold.index("</details>")]   # past the <details> tag's own id
+    inside = re.findall(r'id="(nm-[a-z]+)"', fold)
+    assert len(inside) >= 4, f"the fold holds {inside}, which is fewer paragraphs than it used to"
+
+    view = (WEB / "js/never-meet.js").read_text()
+    test = re.search(r"const behind = \[(.*?)\]", view, re.S)
+    assert test, "never-meet.js no longer decides whether to offer the fold, so this sees nothing"
+    watched = test.group(1)
+    for paragraph in inside:
+        short = paragraph.removeprefix("nm-")
+        assert short in watched or paragraph in watched, (
+            f"{paragraph} sits inside the fold and the fold's visibility test does not look at it, "
+            f"so it is one edit away from being the only thing with text and never being shown")

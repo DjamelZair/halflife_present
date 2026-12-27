@@ -30,7 +30,7 @@ svg.organ-svg { display: block; width: 100%; aspect-ratio: 440 / 340; }
 .organ-hint {
   position: absolute; left: 14px; bottom: 12px;
   font: inherit; font-size: var(--text-xs); letter-spacing: .09em; text-transform: uppercase;
-  color: var(--faint); background: color-mix(in srgb, var(--panel) 72%, transparent);
+  color: var(--muted); background: color-mix(in srgb, var(--panel) 72%, transparent);
   border: 1px solid var(--line); border-radius: 999px;
   /* 44 px of target, with the ring still reading as a small pill. The padding does the work and the
      text stays the size it was, because a bigger pill on top of the drawing covers the drawing. */
@@ -46,7 +46,11 @@ canvas.organ-trace {
   display: block; width: 100%; height: 116px;
   background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
 }
-.organ-tracenote, .organ-drawn { font-size: var(--text-xs); color: var(--faint); line-height: 1.5; }
+/* --muted, not --faint. These two carry the caveats, "schematic, not a real ECG" and which
+   structures are drawn, so they are text somebody has to be able to read rather than decoration.
+   --faint measured 3.73:1 in dark and 2.91:1 in light against the surface they sit on, both under
+   the 4.5 a 12 px line needs. --faint stays what it is and keeps its decorative uses. */
+.organ-tracenote, .organ-drawn { font-size: var(--text-xs); color: var(--muted); line-height: 1.5; }
 .organ-tracenote { margin: 8px 2px 12px; }
 .organ-drawn { padding: 11px 15px; border-top: 1px solid var(--line); background: var(--tray); margin: 0; }
 

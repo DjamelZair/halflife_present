@@ -110,6 +110,33 @@ export function buildNoFinding({ cyp, model, a, b }) {
   return { reason, drugs: { a, b }, gates, shared, weak, inTable, sharedNames: sorted.length ? list(sorted) : "" };
 }
 
+/* Rank 3 on every clearance answer: one sentence, always on screen, saying where this side stops.
+   It is deliberately short and deliberately first, because the long version of the same thing used
+   to be four paragraphs printed after the finding at the weight of the finding, and nobody reads a
+   bound they have to wade to. Two facts and one instruction for reading a silence, nothing else.
+
+   No number in it. The counts move with every FDA rebuild and they live in boundaryLine, which is
+   built from the table at build time and now sits behind the disclosure where there is room. */
+export const CLEARANCE_BOUNDARY = "This side is built from the drugs FDA uses as clinical examples, "
+  + "not from every drug a CYP clears, and both of its tables stop at the US market. Nothing here is "
+  + "a clean bill of health.";
+
+// these are the only pair links that are on screen every single morning, so between them they have
+// to reach every answer the Lab can give. A crawl on 27 December found the first three are all
+// kinetic findings, which left the three silences and the body side reachable only by already
+// knowing what to type. The last three are each here for a shape rather than for flavour:
+// bisoprolol and diltiazem share no enzyme and both slow conduction, amiodarone and verapamil share
+// two and act on them the same way, carbamazepine and warfarin meet only in FDA's weak category.
+// test_every_answer_shape_is_reachable_without_typing_a_pair checks the coverage, not the list
+export const EXAMPLES = [["ceritinib", "rivaroxaban"], ["rifampicin", "midazolam"], ["probenecid", "methotrexate"],
+                  ["bisoprolol", "diltiazem"], ["amiodarone", "verapamil"], ["carbamazepine", "warfarin"]];
+
+/** The examples minus the pair already on screen, which used to be in its own list of suggestions. */
+export function examplePairs(onA, onB) {
+  const here = `${onA}|${onB}`;
+  return EXAMPLES.filter(([a, b]) => `${a}|${b}` !== here && `${b}|${a}` !== here);
+}
+
 // the FDA tables are examples, never a full list. this line goes under every one of the three answers
 export const EXAMPLES_LINE = "The FDA table holds examples, not every drug, so this does not rule out an interaction.";
 // a weak role is in the table because a pharmacist wants to see it, but it never makes a finding here
