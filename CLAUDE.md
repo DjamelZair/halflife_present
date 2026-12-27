@@ -111,6 +111,29 @@ why there is never a combined three way ratio and never a number on a body findi
   that opens with an unknown mechanism shows "Mechanism not fully understood (FDA label)". A Discovery drug with a structure and at
   least 2 of the 3 fields is the molecule. Otherwise the most complete of today's drugs, the FDA table only gets a look when that one is sparse.
   No text of our own, brand names swapped for the INN.
+* **Article 57, and the one sentence it is allowed to say** (27 December 2026,
+  `scripts/update_ema_products.py`, `data/eu_authorised.csv`). Our clearance sources are
+  American, so the Lab had never heard of drugs that are ordinary in a Dutch hospital and said
+  "not in the FDA table", which reads as a verdict on the drug. EMA's own Article 57 extract,
+  one spreadsheet, one request, 165,316 product rows folded to **4,339 active moieties**, lets
+  that one message say the true thing instead: **"X is authorised in the EU. Our clearance
+  sources are American and do not cover it."** That is a statement about our coverage.
+  **It appears in exactly one place: where we have never heard of a drug at all.** Never beside
+  a pair result, never beside a silence about a pair, never softening either, because a
+  marketing authorisation is not evidence that an interaction exists and printed next to a
+  silence it reads as "so there might be something here".
+  `test_the_authorisation_fact_lives_in_exactly_one_place`. It also drops the "did you mean"
+  guess, because offering fentanyl under fenprocoumon is worse than offering nothing.
+  **Absence is never a claim.** A name the extract did not yield is not a drug we say is
+  unauthorised, and nothing anywhere states that negative. The list has holes by construction:
+  EMA writes phenprocoumon where the Netherlands writes fenprocoumon, so that one misses and
+  falls back to the plainer sentence, which is also true. That is the only direction this is
+  allowed to fail in. Salts are folded at both ends, because the file says verapamil
+  hydrochloride and sodium valproate. **The file carries pharmacovigilance names, emails and
+  phone numbers and we read column B only**, which a test checks on the script and on the table.
+  Loaded by the browser only when a typed name cannot be placed, so an ordinary visit never
+  fetches it. Open-EMA was assessed first and turned down for this: 1,140 paged requests to a
+  compiler against one request to the regulator, see `docs/EMA-OPTIONS.md`.
 * The last fallback for those two fields is a web search (`molecules/web_search.py`, SerpAPI, secret `SERPAPI_KEY`): only when the
   other sources really looked and have nothing, only trusted domains, one whole sentence from the snippet with source and link, at most one
   search a day, cached per drug in `outputs/web_search.json`, a gap is asked again after 30 days. It only fills gaps in the molecule

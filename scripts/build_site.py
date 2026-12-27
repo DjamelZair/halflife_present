@@ -5,6 +5,7 @@
 """
 
 import argparse
+import csv
 import json
 import shutil
 import sys
@@ -85,6 +86,19 @@ def cyp_json() -> dict:
             "victimless": cyp.victimless()}
 
 
+def eu_authorised() -> list:
+    """EMA's Article 57 substances, for the one message that may mention an authorisation.
+
+    Rebuilt by hand with scripts/update_ema_products.py. Missing file is not fatal: the Lab
+    falls back to the plainer sentence, which is also true.
+    """
+    path = config.ROOT / "data" / "eu_authorised.csv"
+    if not path.exists():
+        return []
+    with path.open(encoding="utf-8") as handle:
+        return sorted(row["substance"] for row in csv.DictReader(handle))
+
+
 def pd_json() -> dict:
     """The pharmacodynamic side. Every decision is made in halflife/interactions/pd.py, this only adds
     which drugs the FDA table has never heard of, so the Lab can say why one kind of finding is missing."""
@@ -114,7 +128,10 @@ def build(src: Path, site: Path) -> None:
     shutil.copytree(ROOT / "web", site, ignore=shutil.ignore_patterns("molecule-lab*", "lab-story-data"))  # only for trying on my phone
     (site / "data").mkdir()
     brief = brief_json(src)
-    files = {"brief": brief, "cyp": cyp_json(), "model": model_json(), "pd": pd_json()}
+    files = {"brief": brief, "cyp": cyp_json(), "model": model_json(), "pd": pd_json(),
+             # names only, no counts: the sentence it feeds carries no number, and the file is
+             # fetched by the browser only when a typed name cannot be placed
+             "eu_authorised": eu_authorised()}
     molecule = molecule_json(src, brief)
     if molecule:
         files["molecule"] = molecule

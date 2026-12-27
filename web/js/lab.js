@@ -4,6 +4,7 @@
 import { aucRatio, category, checkPair, checkTransporters, concentrationCurve, illustrativeInputs, sentence, transporterSentence } from "./m12.js";
 import { drawCurveChart, drawFmChart } from "./charts.js";
 import { createPicker } from "./picker.js";
+import { euNames, loadEu } from "./eu.js";
 import { resolveMessage, resolveName } from "./resolve.js";
 import { showNoFinding } from "./never-meet.js";
 import { clearStory, examplesBesides, openStory } from "./lab-story.js";
@@ -100,6 +101,7 @@ function roleChips(name, target) {
 /** Nothing downstream of the two fields stays on screen while a field is unresolved. */
 function clearConclusion() {
   byId("lab-pick").classList.remove("has-pair");
+  byId("lab-disclaimer").hidden = false;
   byId("lab-results").hidden = true;
   byId("lab-model").hidden = true;
   byId("no-story").hidden = true;
@@ -163,8 +165,13 @@ function orderConclusion(present) {
 
 function update({ keepSliders = false } = {}) {
   const { a: ra, b: rb } = readPair();
-  byId("lab-message-a").textContent = resolveMessage(ra);
-  byId("lab-message-b").textContent = resolveMessage(rb);
+  // the EU list is fetched only when a name fails to place, which is rare, so a normal visit
+  // never pays for it. Until it lands the field says the plainer thing, which is also true
+  const eu = euNames();
+  const inEu = (r) => Boolean(eu && (eu.has(r.typed) || eu.has(r.inn)));
+  byId("lab-message-a").textContent = resolveMessage(ra, inEu(ra));
+  byId("lab-message-b").textContent = resolveMessage(rb, inEu(rb));
+  if (!eu && (ra.state === "none" || rb.state === "none")) loadEu().then((set) => { if (set) update({ keepSliders }); });
   const message = byId("lab-message");
   clearConclusion();
 
@@ -212,6 +219,16 @@ function update({ keepSliders = false } = {}) {
   // exactly one of the two: the three step story, or the picture of why there is no finding
   const built = openStory(a, b);
   byId("no-story").hidden = built;
+  // open when it is the only answer, folded when the body side already answered. the heading is
+  // the summary either way, so the page still says what the clearance answer was
+  byId("no-story").open = !pdCount;
+  // one curiosity line per screen, and exactly one. The body finding carries a louder one of
+  // its own, so the screen level line steps aside for it and comes back when it is not there.
+  // Read off pdCount and not off #pd-disclaimer.hidden: that attribute is never set, the
+  // element is hidden by an ancestor, so it answered "is this element's own flag up" where the
+  // question was "is this sentence on screen". Two sentences, and the first silent pair proved
+  // it by showing no curiosity line at all.
+  byId("lab-disclaimer").hidden = pdCount > 0;
   orderConclusion({ "pk finding": built, "body finding": pdCount > 0, "pk absence": !built,
                     "body absence": !byId("pd-none").hidden });
   if (!built) {

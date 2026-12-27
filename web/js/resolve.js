@@ -37,21 +37,29 @@ export function nearest(typed, drugs) {
  */
 export function resolveName(typed, drugs, names = {}) {
   const key = clean(typed ?? "");
-  if (!key) return { state: "empty", typed: "", drug: null, matches: [], suggestion: null };
+  if (!key) return { state: "empty", typed: "", inn: "", drug: null, matches: [], suggestion: null };
   const inn = names[key] ?? key; // somebody may still type rifampin, the table says rifampicin
+  // every state carries inn as well as typed, because a caller asking an outside list about
+  // this name has to ask about the one we looked up, not the one that was keyed in
   const exact = drugs.find((d) => d.toLowerCase() === inn);
-  if (exact) return { state: "exact", typed: key, drug: exact, matches: [], suggestion: null };
+  if (exact) return { state: "exact", typed: key, inn, drug: exact, matches: [], suggestion: null };
   // only the start of a name resolves by itself. a letter in the middle is a coincidence, "x" is in
   // oseltamivir carboxylate and nobody typing it meant that
   const starts = drugs.filter((d) => d.toLowerCase().startsWith(inn));
-  if (starts.length === 1) return { state: "exact", typed: key, drug: starts[0], matches: [], suggestion: null };
+  if (starts.length === 1) return { state: "exact", typed: key, inn, drug: starts[0], matches: [], suggestion: null };
   const matches = starts.length ? starts : drugs.filter((d) => d.toLowerCase().includes(inn));
-  if (matches.length) return { state: "many", typed: key, drug: null, matches, suggestion: null };
-  return { state: "none", typed: key, drug: null, matches: [], suggestion: nearest(inn, drugs) };
+  if (matches.length) return { state: "many", typed: key, inn, drug: null, matches, suggestion: null };
+  return { state: "none", typed: key, inn, drug: null, matches: [], suggestion: nearest(inn, drugs) };
 }
 
-/** What to say under the field, or an empty string when there is nothing to say. */
-export function resolveMessage(result) {
+/**
+ * What to say under the field, or an empty string when there is nothing to say.
+ *
+ * `inEu` is the one place the authorisation fact is allowed to appear: a name we have never heard
+ * of, which EMA's Article 57 extract says is an EU substance. There the honest sentence is about
+ * our own coverage rather than about the drug. It never reaches a pair result or a silence.
+ */
+export function resolveMessage(result, inEu = false) {
   if (result.state === "many") {
     const n = result.matches.length;
     const shown = result.matches.slice(0, 3).join(", ");
@@ -59,6 +67,12 @@ export function resolveMessage(result) {
     return `${count} "${result.typed}": ${shown}${n > 3 ? " and more" : ""}. Pick one.`;
   }
   if (result.state === "none") {
+    // the nearest name is a guess at a typo, and it is the wrong offer for a real drug we simply
+    // do not hold: "did you mean fentanyl" under fenprocoumon is worse than saying nothing
+    if (inEu) {
+      return `"${result.typed}" is authorised in the EU. Our clearance sources are American `
+        + "and do not cover it.";
+    }
     return `"${result.typed}" is not in the FDA table.` + (result.suggestion ? ` Did you mean ${result.suggestion}?` : "");
   }
   return "";

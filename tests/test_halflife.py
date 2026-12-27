@@ -4,6 +4,7 @@ import difflib
 import json
 import logging
 import os
+import csv
 import re
 import shutil
 import subprocess
@@ -4610,3 +4611,145 @@ def test_a_link_that_leaves_the_app_says_so_and_the_icons_are_one_family():
         assert f"{control} summary::marker" in sheet, (
             f"{control} still shows the browser's marker as well as ours")
         assert f"{control}[open] summary::before" in sheet, f"{control}'s triangle does not turn"
+
+
+def test_the_lab_shows_exactly_one_curiosity_line_whatever_the_answer():
+    """Never two, never none.
+
+    The body finding carries a louder copy inside itself, because that is where the clinical
+    judgement sits, so the screen level line steps aside for it and comes back when it is absent.
+    The first version read `#pd-disclaimer`'s own hidden attribute, which is never set because the
+    element is hidden by an ancestor, so every silent pair showed no curiosity line at all. That
+    is the proxy shape again: "is this element's own flag up" answering "is this sentence on
+    screen". It reads `pdCount` now, which is the question.
+
+    Reaches: the two assignments and that neither names the other element's flag. Does not reach:
+    what is actually painted, which needs a browser the suite does not have.
+    """
+    lab = (WEB / "js/lab.js").read_text()
+    page = (WEB / "index.html").read_text()
+    assert 'id="lab-disclaimer"' in page, "the screen level curiosity line has no id to switch"
+    assert 'byId("lab-disclaimer").hidden = pdCount > 0;' in lab, (
+        "the screen level line is not switched by the body count")
+    assert 'byId("lab-disclaimer").hidden = false;' in lab, (
+        "clearing the pair must bring the line back, or an unresolved Lab carries no caveat")
+    assert '"pd-disclaimer").hidden' not in lab, (
+        "lab.js is reading an element's own hidden flag as a proxy for being on screen again")
+    # and both copies still exist, because the rule is one of them and not none of them
+    assert page.count("For curiosity and learning, not for clinical decisions") >= 2
+
+
+def test_the_clearance_silence_folds_only_when_the_body_side_answered():
+    """736 px of "and the other kind of answer is this shape" is worth having and is not the lead.
+
+    With a body finding on screen the clearance silence folds to its own heading. With no body
+    finding it is the whole answer and it is open. Nothing leaves the page, only the scroll.
+
+    Reaches: that it is a disclosure, that its heading is the summary so folding hides no claim,
+    and that `open` is computed from the body count. Does not reach: the rendered height, or
+    whether a reader notices the control.
+    """
+    page = (WEB / "index.html").read_text()
+    lab = (WEB / "js/lab.js").read_text()
+    story = (WEB / "css/lab-story.css").read_text()
+
+    block = page[page.index('id="no-story"') :]
+    block = block[: block.index("</details>", block.index("nm-examples"))]
+    assert '<details class="never-meet" id="no-story"' in page, (
+        "the clearance silence is not a disclosure, so it cannot fold")
+    assert '<summary><h2 id="nm-title"></h2></summary>' in block, (
+        "the silence's own heading is not its summary, so folding it hides what it concluded")
+    assert 'byId("no-story").open = !pdCount;' in lab, (
+        "the fold is not decided by whether the body side answered")
+    # the same triangle every other disclosure in this app draws
+    assert "#no-story > summary::before" in story and "#no-story > summary::marker" in story
+    assert "#no-story[open] > summary::before" in story, "the triangle does not turn"
+
+
+def test_a_suggestion_row_is_one_row_and_still_reaches_every_suggestion():
+    """Five pairs, five full width buttons, 256 px. They are a tour, not a menu.
+
+    At 390 px a label like "Carbamazepine + warfarin" fills the width by itself, so wrapping gave
+    each suggestion its own line. One scrolling row costs 48 px and offers the same five. The
+    touch floor stays, the labels stop breaking mid word, and focus scrolls the row so the
+    keyboard still reaches the ones off screen.
+
+    Reaches: the layout rules and the touch floor. Does not reach: whether the chip peeking at
+    the edge actually reads as "there is more", which is a judgement and is in the screenshots.
+    """
+    story = (WEB / "css/lab-story.css").read_text()
+    block = story[story.index(".story-examples {") : story.index(".story-progress")]
+    assert "flex-wrap: nowrap" in block and "overflow-x: auto" in block, (
+        "the suggestions wrap again, so each one takes a line of its own at phone width")
+    assert "min-height: var(--touch)" in block, "a suggestion dropped below the touch floor"
+    assert "white-space: nowrap" in block, "a suggestion can break mid label again"
+    assert "overflow-wrap: anywhere" not in block, (
+        "the wrapping rule is still there and will fight the scrolling one")
+
+
+def test_the_authorisation_fact_lives_in_exactly_one_place():
+    """A marketing authorisation is not evidence that an interaction exists.
+
+    Printed next to a pair result or next to a silence, "authorised in the EU" reads as "so there
+    might be something here", which is a pharmacological claim nobody made. So it appears in one
+    place and one only: where the Lab has never heard of a drug at all. There the sentence stops
+    being about the drug and becomes about our coverage, which is the true thing to say.
+
+    Absence is never a claim either. A name missing from the extract means the extract did not
+    yield it, not that the drug is unauthorised, so nothing anywhere may say a drug is not
+    authorised.
+    """
+    js = {path.name: path.read_text() for path in (WEB / "js").glob("*.js")}
+    sentence = "authorised in the EU"
+
+    carriers = sorted(name for name, body in js.items() if sentence in body)
+    assert carriers == ["resolve.js"], (
+        f"the authorisation fact has spread to {carriers}; one file holds it, and inside that "
+        "file one branch")
+
+    # and inside resolve.js it is inside the branch for a name we could not place at all
+    body = js["resolve.js"]
+    branch = body[body.index('if (result.state === "none")') :]
+    branch = branch[: branch.index("\n  }")]
+    assert sentence in branch, "the sentence left the unresolved branch"
+    for other in ('result.state === "many"', "result.matches"):
+        before = body[: body.index('if (result.state === "none")')]
+        assert sentence not in before, f"the sentence appears before the unresolved branch, near {other}"
+
+    # nothing anywhere states the negative, which the extract cannot support
+    for name, text in {**js, "index.html": (WEB / "index.html").read_text()}.items():
+        for negative in ("not authorised in", "unauthorised in the EU", "no EU authorisation"):
+            assert negative not in text, f"{name} states a negative the Article 57 extract cannot support"
+
+    # the data is fetched lazily, so a normal visit never pays for a file it will not use
+    assert 'loadEu().then' in js["lab.js"] and "state === \"none\"" in js["lab.js"], (
+        "the EU list is not loaded on the unresolved path only")
+    assert "eu_authorised" not in (WEB / "index.html").read_text(), (
+        "the EU list is linked from the page, so every visit downloads it")
+
+
+def test_the_eu_substance_table_is_moieties_and_carries_no_contact_details():
+    """EMA's file holds pharmacovigilance names, emails and phone numbers. We read column B only.
+
+    And the salts are folded, because the extract says "verapamil hydrochloride" and a pharmacist
+    types verapamil. Both ends: "sodium valproate" is the same substance as valproate.
+    """
+    path = config.ROOT / "data" / "eu_authorised.csv"
+    assert path.exists(), "the EU substance table is missing, so the better sentence never fires"
+    rows = list(csv.DictReader(path.open(encoding="utf-8")))
+    assert len(rows) > 4000, f"only {len(rows)} substances, so the parser probably lost most of them"
+    names = {row["substance"] for row in rows}
+
+    text = path.read_text(encoding="utf-8")
+    assert "@" not in text, "an email address reached the substance table"
+    assert not re.search(r"\+\d[\d ()-]{7,}", text), "a phone number reached the substance table"
+
+    # the fold did its job at both ends
+    for moiety in ("verapamil", "amiodarone", "ciclosporin", "valproate", "metformin"):
+        assert moiety in names, f"{moiety} is missing, so the salt fold is not working"
+    for salt in ("verapamil hydrochloride", "sodium valproate"):
+        assert salt not in names, f"{salt} is in the table unfolded"
+
+    script = (config.ROOT / "scripts" / "update_ema_products.py").read_text()
+    assert 'column not in ("A", "B")' in script, (
+        "the rebuild reads columns beyond A and B, which is where the contact details are")
