@@ -17,7 +17,7 @@ generic shape: `/v1/{entity}`, `/v1/{entity}/{id}`, `/v1/{entity}/_mapping`, plu
 
 | collection | records | documents | with text |
 |---|---:|---:|---:|
-| authorisedProducts | 113,929 | 0 | 0 |
+| authorised_products | 113,929 | 0 | 0 |
 | medicines (EPAR) | 2,778 | 26,844 | 26,841 |
 | news | 3,828 | 1,705 | 1,705 |
 | psusas | 2,779 | 3,536 | 3,536 |
@@ -36,10 +36,17 @@ or the EU", which settles how we would have to name them: both, always.
 
 ## 1. The universe boundary, Article 57
 
-**Feasible, and it does what you want.** `authorisedProducts` holds **113,929** records, which is
+**Feasible, and it does what you want.** `authorised_products` holds **113,929** records, which is
 your figure exactly. One record per product name plus active substance plus marketing-authorisation
 holder, carrying `countries`, `routes`, and `authorisation_type` separating centralised from
 **nationally authorised** products, which is the part our two American sources cannot see at all.
+
+**Two corrections to this file, written 27 December 2026 after building the thing it compares
+against.** The entity is `authorised_products` with an underscore, not camelCase, which is how
+this file first recorded it and is the kind of error that costs an hour to a reader who trusts a
+document. And `pageSize` caps at **100**, while `facet` and `aggregate` are not parameters
+Open-EMA knows, which together are what turned 113,929 records into 1,140 paged requests and
+decided the whole question in favour of EMA's own spreadsheet.
 
 The join key is `substance_keys`, which EMA's extract folds to the active moiety so salts collapse
 onto their parent. Tested today, `query.substance_keys=`:

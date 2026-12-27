@@ -5,6 +5,32 @@ Halflife, a Christmas 2026 present for a hospital pharmacist in the Netherlands.
 morning, opens a web app with three news cards, a 3D molecule and an interaction lab.
 The person building it (the repo owner) wants the **easiest version** first.
 
+## What the app rests on
+
+Every claim on screen, and where it comes from. Written 27 December 2026, because it had to be
+reconstructed from the commit history once and nobody should have to do that again. The next
+section says what a *kind* of source is allowed to do; this one says which actual sources feed
+which part of the app.
+
+| What the screen says | What it rests on | File |
+|---|---|---|
+| **Clearance**, the PK side: who is a substrate, inhibitor or inducer, and the ICH M12 ratio | **FDA's own interaction tables** and **FDA's own labels** through openFDA. Both American, which is the geographic bound the whole app admits to | `data/cyp_reference.csv`, `data/transporter_reference.csv`, `scripts/update_fda_tables.py`, `web/js/label-interactions.js` |
+| **Body effects**, the PD side: two drugs pushing the same way | **ChEMBL** mechanisms of action, mapped onto **our own hand-checked effect table with a published paper on every row**, through three gates: direction, tissue, and a label gate for QT and for conduction | `data/pd_targets.csv`, `data/target_aliases.csv`, `data/target_effects.csv`, `data/qt_labels.csv`, `data/conduction_labels.csv`, `data/tissue_access.csv` |
+| **ATC codes**, used as a gate and never printed as an argument | **ChEMBL, then EMA, then the WHO index, then NLM** (RxClass for the class, RxNorm for the code), in that order | `data/atc_reference.csv`, `molecules/who_atc.py`, `scripts/update_atc.py` |
+| **The molecule**: structure, properties, what it is used for, how it works | **PubChem** for the structure and properties, then **ChEMBL, EMA, FDA's novel approvals table and the openFDA label** for the words, with a **web search of trusted domains** as the last fallback for a gap | `molecules/drug_info.py`, `web/js/lookup.js`, `molecules/web_search.py` |
+| **The three morning cards** | **PubMed, bioRxiv, medRxiv, ClinicalTrials.gov, Lareb** for Clinic, **EMA and FDA** for Discovery, **EUDA through the HRB library** for the toxicology lane | `sources/` |
+| **"X is authorised in the EU"**, in the one place we have never heard of a drug | **EMA's Article 57 extract**, folded to active moieties. **Coverage only, never evidence**: it says something about us and nothing about the drug, and it never appears beside a finding or a silence | `data/eu_authorised.csv`, `web/js/eu.js` |
+| Nothing on screen | **The Guide to Pharmacology.** Key in hand, assessed, approved as *additive and never a replacement*, and **not built** | measured in this file, under the PD source note |
+
+Two things that are deliberately not in that table.
+
+* **No paid API and no language model at runtime.** Mistral 7B words the cards when the nightly
+  job can reach it and the plain rules do it when it cannot. Nothing in the browser calls a model.
+* **No interaction compiler, ever.** DDInter, RxNav's interaction API and DrugBank's interaction
+  set were each looked at and turned down, and the licence was never the reason: a row that says
+  Major without saying why cannot be checked, which is the one thing everything else here can be.
+  `docs/SOURCES-ASSESSED.md` has what each one actually holds.
+
 ## The evidence hierarchy
 
 What a source is allowed to do, highest first. Written 27 December 2026, after checking it against
