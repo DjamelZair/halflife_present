@@ -4,6 +4,7 @@
 import { aucRatio, category, checkPair, checkTransporters, concentrationCurve, illustrativeInputs, sentence, transporterSentence } from "./m12.js";
 import { drawCurveChart, drawFmChart } from "./charts.js";
 import { createPicker } from "./picker.js";
+import { euNames, loadEu } from "./eu.js";
 import { resolveMessage, resolveName } from "./resolve.js";
 import { showNoFinding } from "./never-meet.js";
 import { clearStory, examplesBesides, openStory } from "./lab-story.js";
@@ -164,8 +165,12 @@ function orderConclusion(present) {
 
 function update({ keepSliders = false } = {}) {
   const { a: ra, b: rb } = readPair();
-  byId("lab-message-a").textContent = resolveMessage(ra);
-  byId("lab-message-b").textContent = resolveMessage(rb);
+  // the EU list is fetched only when a name fails to place, which is rare, so a normal visit
+  // never pays for it. Until it lands the field says the plainer thing, which is also true
+  const eu = euNames();
+  byId("lab-message-a").textContent = resolveMessage(ra, eu?.has(ra.typed) ?? false);
+  byId("lab-message-b").textContent = resolveMessage(rb, eu?.has(rb.typed) ?? false);
+  if (!eu && (ra.state === "none" || rb.state === "none")) loadEu().then((set) => { if (set) update({ keepSliders }); });
   const message = byId("lab-message");
   clearConclusion();
 

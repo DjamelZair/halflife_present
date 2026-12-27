@@ -4,6 +4,7 @@ import difflib
 import json
 import logging
 import os
+import csv
 import re
 import shutil
 import subprocess
@@ -4684,3 +4685,71 @@ def test_a_suggestion_row_is_one_row_and_still_reaches_every_suggestion():
     assert "white-space: nowrap" in block, "a suggestion can break mid label again"
     assert "overflow-wrap: anywhere" not in block, (
         "the wrapping rule is still there and will fight the scrolling one")
+
+
+def test_the_authorisation_fact_lives_in_exactly_one_place():
+    """A marketing authorisation is not evidence that an interaction exists.
+
+    Printed next to a pair result or next to a silence, "authorised in the EU" reads as "so there
+    might be something here", which is a pharmacological claim nobody made. So it appears in one
+    place and one only: where the Lab has never heard of a drug at all. There the sentence stops
+    being about the drug and becomes about our coverage, which is the true thing to say.
+
+    Absence is never a claim either. A name missing from the extract means the extract did not
+    yield it, not that the drug is unauthorised, so nothing anywhere may say a drug is not
+    authorised.
+    """
+    js = {path.name: path.read_text() for path in (WEB / "js").glob("*.js")}
+    sentence = "authorised in the EU"
+
+    carriers = sorted(name for name, body in js.items() if sentence in body)
+    assert carriers == ["resolve.js"], (
+        f"the authorisation fact has spread to {carriers}; one file holds it, and inside that "
+        "file one branch")
+
+    # and inside resolve.js it is inside the branch for a name we could not place at all
+    body = js["resolve.js"]
+    branch = body[body.index('if (result.state === "none")') :]
+    branch = branch[: branch.index("\n  }")]
+    assert sentence in branch, "the sentence left the unresolved branch"
+    for other in ('result.state === "many"', "result.matches"):
+        before = body[: body.index('if (result.state === "none")')]
+        assert sentence not in before, f"the sentence appears before the unresolved branch, near {other}"
+
+    # nothing anywhere states the negative, which the extract cannot support
+    for name, text in {**js, "index.html": (WEB / "index.html").read_text()}.items():
+        for negative in ("not authorised in", "unauthorised in the EU", "no EU authorisation"):
+            assert negative not in text, f"{name} states a negative the Article 57 extract cannot support"
+
+    # the data is fetched lazily, so a normal visit never pays for a file it will not use
+    assert 'loadEu().then' in js["lab.js"] and "state === \"none\"" in js["lab.js"], (
+        "the EU list is not loaded on the unresolved path only")
+    assert "eu_authorised" not in (WEB / "index.html").read_text(), (
+        "the EU list is linked from the page, so every visit downloads it")
+
+
+def test_the_eu_substance_table_is_moieties_and_carries_no_contact_details():
+    """EMA's file holds pharmacovigilance names, emails and phone numbers. We read column B only.
+
+    And the salts are folded, because the extract says "verapamil hydrochloride" and a pharmacist
+    types verapamil. Both ends: "sodium valproate" is the same substance as valproate.
+    """
+    path = config.ROOT / "data" / "eu_authorised.csv"
+    assert path.exists(), "the EU substance table is missing, so the better sentence never fires"
+    rows = list(csv.DictReader(path.open(encoding="utf-8")))
+    assert len(rows) > 4000, f"only {len(rows)} substances, so the parser probably lost most of them"
+    names = {row["substance"] for row in rows}
+
+    text = path.read_text(encoding="utf-8")
+    assert "@" not in text, "an email address reached the substance table"
+    assert not re.search(r"\+\d[\d ()-]{7,}", text), "a phone number reached the substance table"
+
+    # the fold did its job at both ends
+    for moiety in ("verapamil", "amiodarone", "ciclosporin", "valproate", "metformin"):
+        assert moiety in names, f"{moiety} is missing, so the salt fold is not working"
+    for salt in ("verapamil hydrochloride", "sodium valproate"):
+        assert salt not in names, f"{salt} is in the table unfolded"
+
+    script = (config.ROOT / "scripts" / "update_ema_products.py").read_text()
+    assert 'column not in ("A", "B")' in script, (
+        "the rebuild reads columns beyond A and B, which is where the contact details are")

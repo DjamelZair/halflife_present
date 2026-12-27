@@ -50,8 +50,14 @@ export function resolveName(typed, drugs, names = {}) {
   return { state: "none", typed: key, drug: null, matches: [], suggestion: nearest(inn, drugs) };
 }
 
-/** What to say under the field, or an empty string when there is nothing to say. */
-export function resolveMessage(result) {
+/**
+ * What to say under the field, or an empty string when there is nothing to say.
+ *
+ * `inEu` is the one place the authorisation fact is allowed to appear: a name we have never heard
+ * of, which EMA's Article 57 extract says is an EU substance. There the honest sentence is about
+ * our own coverage rather than about the drug. It never reaches a pair result or a silence.
+ */
+export function resolveMessage(result, inEu = false) {
   if (result.state === "many") {
     const n = result.matches.length;
     const shown = result.matches.slice(0, 3).join(", ");
@@ -59,6 +65,12 @@ export function resolveMessage(result) {
     return `${count} "${result.typed}": ${shown}${n > 3 ? " and more" : ""}. Pick one.`;
   }
   if (result.state === "none") {
+    // the nearest name is a guess at a typo, and it is the wrong offer for a real drug we simply
+    // do not hold: "did you mean fentanyl" under fenprocoumon is worse than saying nothing
+    if (inEu) {
+      return `"${result.typed}" is authorised in the EU. Our clearance sources are American `
+        + "and do not cover it.";
+    }
     return `"${result.typed}" is not in the FDA table.` + (result.suggestion ? ` Did you mean ${result.suggestion}?` : "");
   }
   return "";
