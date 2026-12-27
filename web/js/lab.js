@@ -168,8 +168,9 @@ function update({ keepSliders = false } = {}) {
   // the EU list is fetched only when a name fails to place, which is rare, so a normal visit
   // never pays for it. Until it lands the field says the plainer thing, which is also true
   const eu = euNames();
-  byId("lab-message-a").textContent = resolveMessage(ra, eu?.has(ra.typed) ?? false);
-  byId("lab-message-b").textContent = resolveMessage(rb, eu?.has(rb.typed) ?? false);
+  const inEu = (r) => Boolean(eu && (eu.has(r.typed) || eu.has(r.inn)));
+  byId("lab-message-a").textContent = resolveMessage(ra, inEu(ra));
+  byId("lab-message-b").textContent = resolveMessage(rb, inEu(rb));
   if (!eu && (ra.state === "none" || rb.state === "none")) loadEu().then((set) => { if (set) update({ keepSliders }); });
   const message = byId("lab-message");
   clearConclusion();

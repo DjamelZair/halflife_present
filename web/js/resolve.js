@@ -37,17 +37,19 @@ export function nearest(typed, drugs) {
  */
 export function resolveName(typed, drugs, names = {}) {
   const key = clean(typed ?? "");
-  if (!key) return { state: "empty", typed: "", drug: null, matches: [], suggestion: null };
+  if (!key) return { state: "empty", typed: "", inn: "", drug: null, matches: [], suggestion: null };
   const inn = names[key] ?? key; // somebody may still type rifampin, the table says rifampicin
+  // every state carries inn as well as typed, because a caller asking an outside list about
+  // this name has to ask about the one we looked up, not the one that was keyed in
   const exact = drugs.find((d) => d.toLowerCase() === inn);
-  if (exact) return { state: "exact", typed: key, drug: exact, matches: [], suggestion: null };
+  if (exact) return { state: "exact", typed: key, inn, drug: exact, matches: [], suggestion: null };
   // only the start of a name resolves by itself. a letter in the middle is a coincidence, "x" is in
   // oseltamivir carboxylate and nobody typing it meant that
   const starts = drugs.filter((d) => d.toLowerCase().startsWith(inn));
-  if (starts.length === 1) return { state: "exact", typed: key, drug: starts[0], matches: [], suggestion: null };
+  if (starts.length === 1) return { state: "exact", typed: key, inn, drug: starts[0], matches: [], suggestion: null };
   const matches = starts.length ? starts : drugs.filter((d) => d.toLowerCase().includes(inn));
-  if (matches.length) return { state: "many", typed: key, drug: null, matches, suggestion: null };
-  return { state: "none", typed: key, drug: null, matches: [], suggestion: nearest(inn, drugs) };
+  if (matches.length) return { state: "many", typed: key, inn, drug: null, matches, suggestion: null };
+  return { state: "none", typed: key, inn, drug: null, matches: [], suggestion: nearest(inn, drugs) };
 }
 
 /**
