@@ -122,13 +122,27 @@ why there is never a combined three way ratio and never a number on a body findi
   a pair result, never beside a silence about a pair, never softening either, because a
   marketing authorisation is not evidence that an interaction exists and printed next to a
   silence it reads as "so there might be something here".
-  `test_the_authorisation_fact_lives_in_exactly_one_place`. It also drops the "did you mean"
-  guess, because offering fentanyl under fenprocoumon is worse than offering nothing.
+  `test_the_authorisation_fact_never_appears_beside_a_finding_or_a_silence`. **One kind of
+  moment, not one file**: the Lab's unresolved field and the Molecule screen's failed lookup are
+  the same moment and both have it. In the Lab it drops the "did you mean" guess, because
+  offering fentanyl under fenprocoumon is worse than offering nothing. On the Molecule screen it
+  can do better than assert coverage, because the fold below knows the spelling EMA uses, so it
+  names the word to search for.
   **Absence is never a claim.** A name the extract did not yield is not a drug we say is
-  unauthorised, and nothing anywhere states that negative. The list has holes by construction:
-  EMA writes phenprocoumon where the Netherlands writes fenprocoumon, so that one misses and
-  falls back to the plainer sentence, which is also true. That is the only direction this is
-  allowed to fail in. Salts are folded at both ends, because the file says verapamil
+  unauthorised, and nothing anywhere states that negative. That is the only direction this is
+  allowed to fail in.
+  **ph and f are the same letter across this border, and it is folded, not special cased**
+  (`euKey` in `web/js/eu.js`). The Netherlands writes fenprocoumon, fenobarbital and morfine, and
+  the first of those is the standard vitamin K antagonist there, dispensed daily, so it was not
+  an acceptable miss. Folded on both sides it works whichever spelling is typed. Measured on
+  revision 92: it makes **238** EU substances reachable from their Dutch spelling, morfine,
+  buprenorfine, methylfenidate, cyclofosfamide and difenhydramine among them, and it collides
+  exactly **two** pairs, both of which are one substance written twice (alpha and alfa
+  tocopheryl, sulphate and sulfate), so it loses nothing. **It does not reach the other Dutch
+  endings**, `-ine` for `-in`, `-zuur` for acid, `oo` for `o`: ciprofloxacine, mycofenolzuur and
+  chloorfenamine are still misses and are pinned as expected misses in the test, so closing that
+  second difference is a deliberate decision rather than a drift. Fenytoine is already rescued by
+  a different route, the edit-distance suggester, which offers phenytoin. Salts are folded at both ends, because the file says verapamil
   hydrochloride and sodium valproate. **The file carries pharmacovigilance names, emails and
   phone numbers and we read column B only**, which a test checks on the script and on the table.
   Loaded by the browser only when a typed name cannot be placed, so an ordinary visit never

@@ -4,6 +4,7 @@ import { renderToday, renderTodayError } from "./today.js";
 import { renderMoleculeScreen, showHydrogensInLegend } from "./molecule-screen.js";
 import { labUnavailable, openFromHash, setupLab } from "./lab.js";
 import { setStoryActive, setStoryTheme, setupStory } from "./lab-story.js";
+import { euMatch, loadEu } from "./eu.js";
 import { displayName, findCompound, moleculeCard, structureFor, suggestions } from "./lookup.js";
 import { repaintOrgans } from "./organ-card.js";
 
@@ -198,9 +199,22 @@ async function showLookup(query, view) {
   } catch (e) {
     if (id !== lookupId) return;
     console.warn("Lookup failed:", e);
-    lookupStatus(e.kind === "unknown"
-      ? `PubChem does not know "${query}". Try the generic name.`
-      : "PubChem could not be reached. Check the connection and try again.");
+    if (e.kind !== "unknown") {
+      lookupStatus("PubChem could not be reached. Check the connection and try again.");
+      return;
+    }
+    lookupStatus(`PubChem does not know "${query}". Try the generic name.`);
+    // the same moment as the Lab's unresolved field: a drug we have simply never heard of. Here
+    // the fold can do better than assert coverage, because it knows the spelling EMA uses, and
+    // a dead end that names the word to type is worth more than one that does not
+    await loadEu();
+    if (id !== lookupId) return;
+    const eu = euMatch(query);
+    if (!eu) return;
+    lookupStatus(eu.toLowerCase() === query.trim().toLowerCase()
+      ? `"${query}" is authorised in the EU, but PubChem does not know that name.`
+      : `"${query}" is authorised in the EU, spelled ${eu}. PubChem does not know the other `
+        + "spelling, so search for that one.");
   }
 }
 

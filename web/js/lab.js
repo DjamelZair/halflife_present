@@ -4,7 +4,7 @@
 import { aucRatio, category, checkPair, checkTransporters, concentrationCurve, illustrativeInputs, sentence, transporterSentence } from "./m12.js";
 import { drawCurveChart, drawFmChart } from "./charts.js";
 import { createPicker } from "./picker.js";
-import { euNames, loadEu } from "./eu.js";
+import { euMatch, euNames, loadEu } from "./eu.js";
 import { resolveMessage, resolveName } from "./resolve.js";
 import { showNoFinding } from "./never-meet.js";
 import { clearStory, examplesBesides, openStory } from "./lab-story.js";
@@ -168,7 +168,7 @@ function update({ keepSliders = false } = {}) {
   // the EU list is fetched only when a name fails to place, which is rare, so a normal visit
   // never pays for it. Until it lands the field says the plainer thing, which is also true
   const eu = euNames();
-  const inEu = (r) => Boolean(eu && (eu.has(r.typed) || eu.has(r.inn)));
+  const inEu = (r) => Boolean(eu && (euMatch(r.typed) || euMatch(r.inn)));
   byId("lab-message-a").textContent = resolveMessage(ra, inEu(ra));
   byId("lab-message-b").textContent = resolveMessage(rb, inEu(rb));
   if (!eu && (ra.state === "none" || rb.state === "none")) loadEu().then((set) => { if (set) update({ keepSliders }); });

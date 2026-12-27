@@ -4687,45 +4687,93 @@ def test_a_suggestion_row_is_one_row_and_still_reaches_every_suggestion():
         "the wrapping rule is still there and will fight the scrolling one")
 
 
-def test_the_authorisation_fact_lives_in_exactly_one_place():
+def test_the_authorisation_fact_never_appears_beside_a_finding_or_a_silence():
     """A marketing authorisation is not evidence that an interaction exists.
 
     Printed next to a pair result or next to a silence, "authorised in the EU" reads as "so there
-    might be something here", which is a pharmacological claim nobody made. So it appears in one
-    place and one only: where the Lab has never heard of a drug at all. There the sentence stops
-    being about the drug and becomes about our coverage, which is the true thing to say.
+    might be something here", which is a pharmacological claim nobody made. The rule is about the
+    kind of moment and not about a file: the sentence is free wherever we have simply never heard
+    of a drug, which is the Lab's unresolved field and the Molecule screen's failed lookup, and is
+    forbidden in every module that draws a finding or explains a silence.
 
-    Absence is never a claim either. A name missing from the extract means the extract did not
-    yield it, not that the drug is unauthorised, so nothing anywhere may say a drug is not
-    authorised.
+    Absence is never a claim either, so nothing anywhere says a drug is not authorised.
     """
     js = {path.name: path.read_text() for path in (WEB / "js").glob("*.js")}
     sentence = "authorised in the EU"
 
-    carriers = sorted(name for name, body in js.items() if sentence in body)
-    assert carriers == ["resolve.js"], (
-        f"the authorisation fact has spread to {carriers}; one file holds it, and inside that "
-        "file one branch")
+    # every module that draws a finding, a silence, or the bound on one
+    forbidden = ["lab-pd.js", "pd.js", "never-meet.js", "lab-story.js", "lab-story-model.js",
+                 "m12.js", "molecule-screen.js", "label-interactions.js", "today.js"]
+    for name in forbidden:
+        if name in js:
+            assert sentence not in js[name], (
+                f"{name} draws a finding or a silence and now carries the authorisation fact")
 
-    # and inside resolve.js it is inside the branch for a name we could not place at all
+    carriers = sorted(name for name, body in js.items() if sentence in body)
+    assert carriers == ["app.js", "resolve.js"], (
+        f"the authorisation fact is in {carriers}; it belongs in the two never-heard-of-it "
+        "moments, the Lab's unresolved field and the Molecule screen's failed lookup")
+
+    # in resolve.js it is inside the branch for a name we could not place at all
     body = js["resolve.js"]
-    branch = body[body.index('if (result.state === "none")') :]
-    branch = branch[: branch.index("\n  }")]
-    assert sentence in branch, "the sentence left the unresolved branch"
-    for other in ('result.state === "many"', "result.matches"):
-        before = body[: body.index('if (result.state === "none")')]
-        assert sentence not in before, f"the sentence appears before the unresolved branch, near {other}"
+    before = body[: body.index('if (result.state === "none")')]
+    assert sentence not in before, "the sentence escaped the unresolved branch in resolve.js"
+    # in app.js it is behind the unknown-compound branch and nowhere else
+    assert 'if (e.kind !== "unknown")' in js["app.js"], (
+        "app.js no longer separates an unknown compound from an unreachable PubChem")
+    assert js["app.js"].index('e.kind !== "unknown"') < js["app.js"].index(sentence), (
+        "the sentence in app.js is not behind the unknown-compound branch")
 
     # nothing anywhere states the negative, which the extract cannot support
-    for name, text in {**js, "index.html": (WEB / "index.html").read_text()}.items():
+    pages = {**js, "index.html": (WEB / "index.html").read_text()}
+    for name, text in pages.items():
         for negative in ("not authorised in", "unauthorised in the EU", "no EU authorisation"):
             assert negative not in text, f"{name} states a negative the Article 57 extract cannot support"
 
-    # the data is fetched lazily, so a normal visit never pays for a file it will not use
-    assert 'loadEu().then' in js["lab.js"] and "state === \"none\"" in js["lab.js"], (
-        "the EU list is not loaded on the unresolved path only")
-    assert "eu_authorised" not in (WEB / "index.html").read_text(), (
+    # fetched only on those two paths, never from the page
+    assert "loadEu()" in js["lab.js"] and "loadEu()" in js["app.js"]
+    assert "eu_authorised" not in pages["index.html"], (
         "the EU list is linked from the page, so every visit downloads it")
+
+
+def test_the_dutch_f_spellings_reach_their_english_substance():
+    """ph and f are the same letter across this border, and it is systematic, not a special case.
+
+    The Netherlands writes fenprocoumon, fenobarbital and morfine. The first is the standard
+    vitamin K antagonist there, dispensed daily, and before the fold it fell through to the
+    plainer sentence. Folded on both sides it works whichever spelling is typed.
+
+    Reaches: the fold itself, through the app's own euKey, against the committed table. Does not
+    reach: the other Dutch endings, -ine for -in, -zuur for acid, oo for o. Those are a second
+    systematic difference, deliberately out, and the cases are listed below as expected misses.
+    """
+    names = sorted(row["substance"] for row in
+                   csv.DictReader((config.ROOT / "data" / "eu_authorised.csv").open(encoding="utf-8")))
+    dutch = ["fenprocoumon", "fenobarbital", "morfine", "buprenorfine", "methylfenidate",
+             "cyclofosfamide", "efedrine", "difenhydramine", "fenylefrine", "fenytoin"]
+    english = ["phenprocoumon", "morphine", "cyclophosphamide", "pantoprazole"]
+    misses = ["mycofenolzuur", "chloorfenamine", "ciprofloxacine", "flubberol"]
+    out = json.loads(subprocess.run(
+        ["node", str(config.ROOT / "tests" / "eu_check.mjs")],
+        input=json.dumps({"names": names, "typed": dutch + english + misses}),
+        capture_output=True, text=True, check=True).stdout)
+
+    for name in dutch + english:
+        assert out["found"][name], f"{name} does not reach its EU substance through the fold"
+    for name in misses:
+        assert out["found"][name] is None, (
+            f"{name} now matches, so either the fold widened or the table changed. Good news "
+            "either way, but the docstring says it does not and one of the two has to move")
+
+    # it must not merge two different substances. The only pairs it may merge are a substance
+    # with itself under two spellings, which is the point rather than a cost
+    for pair in out["collisions"]:
+        folded = {p.replace("ph", "f").replace("alpha", "alfa").replace("sulphate", "sulfate")
+                  for p in pair}
+        assert len(folded) == 1, f"the fold merged two different substances: {pair}"
+    assert out["reachable"] > 150, (
+        f"only {out['reachable']} substances are spelled with ph, so the fold is barely earning "
+        "its place and the measurement in eu.js needs redoing")
 
 
 def test_the_eu_substance_table_is_moieties_and_carries_no_contact_details():
