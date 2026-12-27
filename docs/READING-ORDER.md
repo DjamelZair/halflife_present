@@ -31,10 +31,12 @@ Now, in order: hero molecule, MOLECULE OF THE DAY + name, why it is here, Intera
 box, Today + three cards, ATC chip, USED FOR, HOW IT WORKS, Full text and properties, the
 curiosity line.
 
-**Keep.** The one change is rank discipline in the molecule facts at the bottom: `USED FOR` and
-`HOW IT WORKS` are two label-and-paragraph pairs at the same rank as each other, which is correct,
-but their sources (`MedlinePlus, web search snippet`, `ChEMBL`) are rank 2 evidence printed at the
-same weight as the claim. They become source marks, not sentences.
+**Keep.** This paragraph used to call for one change and the change was not needed. Measured on
+the live page on 27 December: the fact sources are already 12 px in `--text-secondary` against a
+14 px white claim, which is rank 2 against rank 1, exactly as it should be. What made them look
+heavy in a screenshot is the 44 px touch target every link carries, which is an accessibility
+floor and not a rank. Read off a picture, corrected by a measurement. The one thing they were
+missing is that nothing said they leave the app, and that is now the external-link mark.
 
 | Rank | Today |
 |---|---|
@@ -64,8 +66,8 @@ Not the European SmPC.") is three lines of rank 2 sitting at body weight.
 | 1 | Drug interactions on the label: the quote itself | unchanged |
 | 2 | Which source each role came from; the label's own sentence | unchanged |
 | 3 | The weak-role sentence; "not the European SmPC"; and the new boundary sentence (section 7 of the brief) | one line each, visible |
-| 4 | Full provenance of the label quote, version and route; Properties table; **Atom colours** | folded into "For the nerds" |
-| 1 | See X in the Lab | stays a button, moves directly under the chips it follows from |
+| 4 | Full provenance of the label quote, version and route; Properties table; **Atom colours** | **done**, 27 December. One `For the nerds`, the same control the Lab uses |
+| 1 | See X in the Lab | **done**, 27 December. Above the weak sentence, which is rank 3 |
 
 ---
 

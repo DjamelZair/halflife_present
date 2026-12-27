@@ -4564,3 +4564,49 @@ def test_the_clearance_fold_is_offered_whenever_it_holds_anything():
         assert short in watched or paragraph in watched, (
             f"{paragraph} sits inside the fold and the fold's visibility test does not look at it, "
             f"so it is one edit away from being the only thing with text and never being shown")
+
+
+def test_a_link_that_leaves_the_app_says_so_and_the_icons_are_one_family():
+    """One icon family, icons that replace words, never an icon alone.
+
+    Applied honestly to this app the brief rules almost everything out. A lane tag cannot become a
+    picture, a source has to be named in words because naming it is the attribution we owe, and a
+    chip saying "weak" is already the shortest true form of itself. What was left was the places
+    the app says nothing and should: a link that leaves it, and two disclosures that opened the
+    same way and announced themselves differently.
+
+    The rule is in the selector rather than in a class somebody remembers to add, so a new
+    outbound link cannot be silent. The family rules are five and they are checked here, because
+    "one family" is only true while the second icon obeys the first one's geometry.
+    """
+    app = (WEB / "css/app.css").read_text()
+    story = (WEB / "css/lab-story.css").read_text()
+
+    # keyed off target, so it cannot be forgotten on a new link
+    assert '.text-link[target="_blank"]::after' in app
+    for selector in ('.fact-source[target="_blank"]::after', '.atc-source[target="_blank"]::after'):
+        assert selector in app, f"{selector} is missing, so that kind of outbound link is silent"
+
+    # never alone: it is an ::after on a link that already has its own words
+    assert "::before" not in app[app.index("--icon-leaves"):], (
+        "an icon moved in front of its link's words, which is a step towards it standing alone")
+
+    # the family's five rules, so the second icon cannot quietly be a different hand
+    icons = re.findall(r"--icon-[a-z]+: url\('data:image/svg\+xml;utf8,(.*?)'\);", app, re.S)
+    assert icons, "no icon in the family, so this test is watching nothing"
+    for svg in icons:
+        assert 'viewBox="0 0 16 16"' in svg, "an icon is not on the family's 16 unit box"
+        assert 'stroke-width="1.8"' in svg, "an icon is not the family's stroke"
+        assert 'stroke-linecap="round"' in svg and 'stroke-linejoin="round"' in svg
+        assert "fill=\"none\"" in svg, "an icon is filled, and this family is drawn in line"
+    # carried as a mask, so it is always the colour of the text beside it and cannot drift
+    assert "background-color: currentColor" in app and "mask-image: var(--icon-leaves)" in app
+    loose = _chromatic_literals(_without_comments(app, css=True))
+    assert not loose, f"the icon brought a colour of its own: {loose}"
+
+    # one disclosure indicator, not two. both draw the same triangle and hide the browser's marker
+    for sheet, control in ((story, ".pd-basis"), (story, ".story-nerds")):
+        assert f"{control} summary::before" in sheet, f"{control} has no indicator of its own"
+        assert f"{control} summary::marker" in sheet, (
+            f"{control} still shows the browser's marker as well as ours")
+        assert f"{control}[open] summary::before" in sheet, f"{control}'s triangle does not turn"

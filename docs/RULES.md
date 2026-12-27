@@ -207,6 +207,10 @@ every colour `DESIGN.md` names existing in `tokens.css` exactly as the spec writ
 | Nothing the no-finding model builds is dropped by the view | **Tested, new** | `test_the_clearance_fold_is_offered_whenever_it_holds_anything` |
 | The pair is changed from the top of the Lab, and there is one input per side | **Tested, new** | `test_the_pair_can_be_changed_without_scrolling_to_the_bottom`, rewritten. It checks the shape; the 0 px measurement is in the commit |
 | Nothing scrolls a drug field into view | **Tested, new** | Same test. Two exceptions are named: the picker's highlighted row and the keyboard lift |
+| One icon family: 16 unit box, 1.8 stroke, round caps and joins, drawn in line, carried as a mask | **Tested, new** | `test_a_link_that_leaves_the_app_says_so_and_the_icons_are_one_family` |
+| A link that leaves the app says so, and an icon is never alone | **Tested, new** | Same test. The selector keys off `target`, so a new outbound link cannot be silent |
+| One disclosure indicator, not two | **Tested, new** | Same test. `.pd-basis` and `.story-nerds` draw the same triangle and both hide the browser's marker |
+| No heading level is skipped on any screen | Care | It needs a rendered DOM, and the jump that was there, h1 to h3 on Molecule, only existed once JavaScript had drawn the facts. A static check would have missed it exactly as my scanner did |
 | No number describes the interaction; a number may describe the evidence, with its source | Tested | `test_the_body_side_never_puts_a_number_on_the_finding_itself`. Covers `says` and the PD table, not prose written anywhere else |
 | Composite translucent layers down to the page before measuring contrast | Care | It is a rule for whoever writes the next measurement, and no test can see an instrument that has not been written yet |
 | The mark's emblem is a hole in the cross, and it survives rasterising | **Tested, new** | `test_the_app_mark_survives_being_rasterised_and_keeps_its_safe_zone` |

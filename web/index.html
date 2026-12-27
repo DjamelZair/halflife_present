@@ -119,32 +119,51 @@
     <p class="status" id="molecule-no-3d" hidden>No 3D structure today, the properties are all here.</p>
     <p class="hint">Drag to turn it, pinch to zoom.</p>
     <p class="why-today" id="molecule-why"></p>
-    <section class="drug-info" id="drug-info-full" aria-label="About this molecule"></section>
+    <!-- the heading is read out and not drawn. Without it the facts' own h3s follow the h1
+         straight on, which is a level jump, and on this screen there is no h2 before them the way
+         there is on Today. The reading order does not want a visible heading here, so it gets one
+         that is only in the accessibility tree. -->
+    <section class="drug-info" id="drug-info-full" aria-labelledby="drug-info-full-title">
+      <h2 class="visually-hidden" id="drug-info-full-title">About this molecule</h2>
+    </section>
 
     <!-- the FDA example table: a role per enzyme and transporter, and a way into the Lab with this drug in place -->
     <section class="fda-roles" id="molecule-fda" aria-labelledby="molecule-fda-title">
       <h2 id="molecule-fda-title">FDA interaction table</h2>
       <ul class="chips" id="molecule-roles"></ul>
       <p class="note" id="molecule-no-roles" hidden></p>
-      <p class="note" id="molecule-weak" hidden></p>
+      <!-- the way into the Lab is rank 1 and follows straight from the chips, so it goes above
+           the weak sentence, which is rank 3 and bounds what the chips mean -->
       <button class="button-quiet" id="molecule-to-lab" type="button" hidden></button>
+      <p class="note" id="molecule-weak" hidden></p>
     </section>
 
     <!-- FDA's own words from the label, quoted, kept apart from the table above -->
     <section class="label-interactions" id="molecule-label" hidden>
       <h2>Drug interactions on the label</h2>
       <blockquote id="molecule-label-quote"></blockquote>
-      <p class="note" id="molecule-label-source"></p>
+      <!-- rank 3. Which regulator wrote this is the bound on the quote above, and it is one line
+           and always on screen. The version, the route and the link to the label are rank 4 and
+           live in the fold below, because they say where it came from rather than what it covers -->
+      <p class="note" id="molecule-label-bound"></p>
     </section>
 
-    <h2>Properties</h2>
-    <dl class="properties" id="molecule-properties"></dl>
-    <p class="note" id="molecule-props-note">Calculated with RDKit from the structure.</p>
-    <p class="note" id="molecule-structure" hidden></p>
-    <a class="text-link" id="molecule-source" target="_blank" rel="noopener"></a>
-    <h2>Atom colours</h2>
-    <ul class="legend" id="molecule-legend" aria-label="Atom colours"></ul>
-    <p class="note" id="molecule-hydrogens-note">Hydrogens are hidden.</p>
+    <!-- rank 4, and the same control the Lab uses rather than a second accordion. Properties and
+         the atom legend were two h2 sections at the weight of the findings above them: a table of
+         calculated numbers and a colour key are what a curious person digs for, not what the
+         screen is about -->
+    <details class="story-nerds" id="molecule-nerds">
+      <summary><span class="nerds-title">For the nerds</span><span class="nerds-sub">· properties, colours, provenance</span></summary>
+      <p class="note" id="molecule-label-source"></p>
+      <h3>Properties</h3>
+      <dl class="properties" id="molecule-properties"></dl>
+      <p class="note" id="molecule-props-note">Calculated with RDKit from the structure.</p>
+      <p class="note" id="molecule-structure" hidden></p>
+      <a class="text-link" id="molecule-source" target="_blank" rel="noopener"></a>
+      <h3>Atom colours</h3>
+      <ul class="legend" id="molecule-legend" aria-label="Atom colours"></ul>
+      <p class="note" id="molecule-hydrogens-note">Hydrogens are hidden.</p>
+    </details>
     <p class="disclaimer">For curiosity and learning, not for clinical decisions.</p>
   </div>
   <div class="column placeholder" id="molecule-empty" hidden>
@@ -304,7 +323,7 @@
     </section>
 
     <details class="story-nerds" id="nerds">
-      <summary>For the nerds<span class="nerds-sub" id="nerds-sub"></span></summary>
+      <summary><span class="nerds-title">For the nerds</span><span class="nerds-sub" id="nerds-sub"></span></summary>
       <p class="note" id="nerds-about">The sliders and the two charts behind the illustrative AUC ratio: the ICH M12 static model, with fm, I/Ki and induction to play with.</p>
       <p class="note" id="nerds-transporter" hidden>A transporter interaction, so no ratio here. The static model in this lab covers enzymes.</p>
       <p class="note" id="nerds-empty" hidden></p>
