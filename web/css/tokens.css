@@ -73,6 +73,10 @@
   --text: #FFFFFF;
   --text-secondary: #A3B1CC;
   --accent: #8FD3FF;
+  /* the app mark, which is its own blue and not --accent. the mark is a flat shape read at 20 px
+     on a tab strip and at 112 on a home screen, where --accent is a tint applied to text, chips
+     and a 3D scene, so the two have different jobs and only looked like the same question */
+  --mark: #7FC4FF;
   --card-bg: rgba(255, 255, 255, 0.05);
   --card-line: rgba(255, 255, 255, 0.09);
   --card-shadow: none;
@@ -166,6 +170,7 @@
   --text: #0B1F3A;
   --text-secondary: #4A5875;
   --accent: #2F55C8;
+  --mark: #2D5BE3;
   --card-bg: #FFFFFF;
   --card-line: #E3E9F2;
   --card-shadow: 0 10px 30px rgba(11, 31, 58, 0.07);

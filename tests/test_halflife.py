@@ -4311,3 +4311,54 @@ def test_the_clearance_bound_is_one_sentence_on_screen_and_the_rest_is_folded():
     assert not re.search(r"\d", sentence), (
         "the bound grew a number. The counts move with every FDA rebuild, which is why they live in "
         "boundaryLine and are built from the table rather than typed into this sentence.")
+
+
+def test_the_app_mark_survives_being_rasterised_and_keeps_its_safe_zone():
+    """The emblem is a hole in the cross, and a hole is the thing a rasteriser quietly drops.
+
+    ImageMagick is what built the icons until 27 December 2026. Its svg delegate here is
+    rsvg-convert, which is not installed, so it falls back to its own MSVG renderer, and that
+    renderer ignores <mask> without a word. Every icon came out a solid cross with no bowl in it,
+    at every size, and nothing failed: the files existed, they were the right sizes, and the
+    manifest was happy. So the check is not "did a png appear", it is "is the emblem still a hole",
+    which is the only question the silent failure answers differently.
+
+    Flood fill from the border, then look for page colour the fill could not reach. A solid cross
+    has none. A cross with the bowl knocked out of it has exactly the bowl.
+    """
+    from PIL import Image, ImageDraw
+
+    mark = (WEB / "assets/icons/WHICH-MARK.txt").read_text().split("\n")[0].strip()
+    assert (WEB / f"assets/mark/{mark}.svg").exists(), (
+        f"the icons say they are the {mark} mark and that drawing is not in the repo")
+    _, dark, _ = _theme_tokens()
+    page = tuple(int(dark["--page"].lstrip("#")[i:i + 2], 16) for i in (0, 2, 4))
+
+    for name in ("icon-512.png", "icon-192.png", "apple-touch-icon.png"):
+        image = Image.open(WEB / f"assets/icons/{name}").convert("RGB")
+        side = image.size[0]
+        # anything that is not the page colour is painted mark
+        tally = dict((colour, count) for count, colour in image.getcolors(side * side))
+        painted = sum(count for colour, count in tally.items() if colour != page)
+        assert painted, f"{name} is blank"
+        reachable = image.copy()
+        ImageDraw.floodfill(reachable, (0, 0), (255, 0, 255), thresh=20)
+        trapped = dict((colour, count)
+                       for count, colour in reachable.getcolors(side * side)).get(page, 0)
+        assert trapped > side * side * 0.02, (
+            f"{name} has {trapped} px of page colour the mark encloses, which is too few for the "
+            f"emblem to be in it. The mask was dropped and this is a solid shape.")
+
+    # Android crops a maskable icon to a shape of its choosing and only promises the middle 80%
+    maskable = Image.open(WEB / "assets/icons/icon-maskable-512.png").convert("RGB")
+    side = maskable.size[0]
+    columns = [x for x in range(side)
+               if any(maskable.getpixel((x, y)) != page for y in range(side))]
+    rows = [y for y in range(side)
+            if any(maskable.getpixel((x, y)) != page for x in range(side))]
+    for axis, found in (("columns", columns), ("rows", rows)):
+        assert found, f"the maskable icon is blank along its {axis}"
+        low, high = found[0] / side, found[-1] / side
+        assert low >= 0.10 and high <= 0.90, (
+            f"the maskable icon paints {axis} {low:.1%} to {high:.1%}, outside the middle 80% "
+            f"Android promises to keep, so a round crop would cut the mark")
