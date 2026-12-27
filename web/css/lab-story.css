@@ -453,7 +453,12 @@
   padding: var(--space-xs) var(--space-md);
   border-radius: var(--radius-pill);
   background: var(--jewel-plum);
-  color: var(--tag-text-on-cobalt);
+  /* --tag-text, not --tag-text-on-cobalt. That token means "the text the cobalt tag needs",
+     cobalt being the one jewel dark ink cannot sit on at 2.6:1, and it was being read here as
+     if it meant "the text a tag needs". On plum it is white at 3.86:1, under the 4.5 this badge
+     needs, where the dark ink DESIGN.md actually specifies measures 4.99. Same shape as the
+     glow bug: a value asked a question it was not the answer to. */
+  color: var(--tag-text);
   font-size: var(--text-xs);
   font-weight: 600;
   letter-spacing: 0.02em;

@@ -201,6 +201,8 @@ every colour `DESIGN.md` names existing in `tokens.css` exactly as the spec writ
 | A looked-up molecule always says where its shape came from | Tested | `test_lookup_keeps_the_molecule_and_its_inn`, `tests/lookup_check.mjs` |
 | New topic tags come from the jewel family | Open | The five jewels are tokens. Nothing stops a sixth being invented. A test that every topic colour used is a `--jewel-*` would be cheap |
 | Toxicology cobalt carries white text, because dark on cobalt is about 2.6:1 | Tested | `test_python_lane_colours_match_the_tokens_file`, and `--tag-text-on-cobalt` |
+| Every other jewel carries the dark tag text, and the cobalt token is read on cobalt only | **Tested, new** | `test_a_jewel_fill_carries_the_text_colour_its_own_contrast_allows`. Only sees a colour a rule states, not one it inherits |
+| The mark's emblem is a hole in the cross, and it survives rasterising | **Tested, new** | `test_the_app_mark_survives_being_rasterised_and_keeps_its_safe_zone` |
 | Hydrogens hidden by default | Open | `app.js` sets `scene.hydrogens = false` for every new molecule. One assertion |
 | A molecule over 7 angstrom radius is cropped on Today, never shrunk | Open | The logic is in the scene. Needs a unit on the framing function |
 | Reduce motion starts paused and skips the entrance | Open | Honoured by `heart-scene.js`; the molecule scene's handling is not asserted anywhere |

@@ -4362,3 +4362,49 @@ def test_the_app_mark_survives_being_rasterised_and_keeps_its_safe_zone():
         assert low >= 0.10 and high <= 0.90, (
             f"the maskable icon paints {axis} {low:.1%} to {high:.1%}, outside the middle 80% "
             f"Android promises to keep, so a round crop would cut the mark")
+
+
+def test_a_jewel_fill_carries_the_text_colour_its_own_contrast_allows():
+    """DESIGN.md: dark ink `#070D22` on a jewel fill, with cobalt the one stated exception.
+
+    Found 27 December 2026 as a contrast failure and it turned out to be a naming failure.
+    `--tag-text-on-cobalt` exists because dark ink on cobalt is about 2.6:1, so that one tag needs
+    white. The Lab's kind badge was reading it on the plum, where white is 3.86:1 and the dark ink
+    it was overriding is 4.99:1. The token means "the text the cobalt tag needs" and was being
+    used to decide "the text a tag needs", which is the proxy bug CLAUDE.md names, and the fix is
+    not a new plum: it is to stop asking that token a question it is not the answer to.
+
+    Does not cover a colour a block inherits rather than states, which is most of the tag rules in
+    app.css, nor about.html, which carries its own palette. Those are read by eye and by the
+    accessibility pass.
+    """
+    base, _, _ = _theme_tokens()
+
+    def luminance(value):
+        value = value.lstrip("#")
+        channels = [int(value[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+        linear = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
+        return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+
+    def contrast(one, other):
+        a, b = sorted((luminance(one), luminance(other)))
+        return (b + 0.05) / (a + 0.05)
+
+    block = re.compile(r"\{([^{}]*)\}")
+    fill = re.compile(r"background(?:-color)?:\s*var\((--jewel-[a-z]+)\)")
+    ink = re.compile(r"(?<!-)color:\s*var\((--tag-text[a-z-]*)\)")
+    checked = 0
+    for sheet in sorted((WEB / "css").glob("*.css")):
+        for body in block.findall(_without_comments(sheet.read_text(), css=True)):
+            jewel, text = fill.search(body), ink.search(body)
+            if not (jewel and text):
+                continue
+            jewel, text = jewel.group(1), text.group(1)
+            checked += 1
+            assert (text == "--tag-text-on-cobalt") == (jewel == "--jewel-cobalt"), (
+                f"{sheet.name} puts {text} on {jewel}. That token is named for the one jewel dark "
+                f"ink cannot sit on, so reading it anywhere else is borrowing an answer.")
+            ratio = contrast(base[text], base[jewel])
+            assert ratio >= 4.5, (
+                f"{sheet.name}: {text} on {jewel} is {ratio:.2f}:1, under the 4.5 text needs")
+    assert checked >= 2, "nothing matched, so this test stopped looking at anything"
