@@ -380,14 +380,19 @@ The person building it (the repo owner) wants the **easiest version** first.
 
     | | tissue saturation | conduction tube | lit node |
     |---|---|---|---|
-    | dark, before | 0.421 | 2.32:1 | 3.17:1 |
-    | dark, after | 0.647 | 2.16:1 | 5.41:1 |
+    | dark, unchanged | 0.421 | 2.32:1 | 3.17:1 |
     | light, before | 0.096 | 1.11:1 | 1.75:1 |
     | light, after | 0.532 | 2.20:1 | 2.04:1 |
 
-    The wire reading 2.16 in dark and 2.20 in light is the result worth having: the gap was the
-    whole job. **Dark's tube is 0.16 down on where it was, and that is the one number this change
-    made worse.** The closed card is pixel identical in both themes, 0 of 59125.
+    **The far wall is a pale page's fix and dark does not get one.** It was given to both themes
+    for a few hours on 27 December, and dark went from a deep wine organ with atmosphere to a
+    brighter glossier cherry that had lost the Midnight lab mood. The number said so too: dark's
+    tube was the only measurement that went down, 2.32 to 2.16. The fault was never in dark. The
+    x ray only fails over white, so only the pale page needs a wall behind the cavity, and
+    `farWall` now comes off the same `--page` probe as `glow`. **This is one question asked once
+    and read twice, which is the opposite of the `--heart-recede` bug, where one value stood in
+    for a question it was not about.** Dark is pixel identical to where it started, 0 of 59125,
+    and so is light to the version that was signed off. The closed card is identical in both.
     **Did not measure**: the QT card like for like. Its lit cue in light measures 2.06:1 mean and
     3.28:1 at its core against the unlit tissue on the same card, but CLAUDE.md's 6.50:1 came from
     differencing against the resting card, which is a different instrument, so those two numbers
@@ -472,6 +477,28 @@ care, with the test named. Written on 26 December 2026, when the one dark accent
 have drifted for weeks because nothing was looking. Add a rule there when you add one here, and if it
 is cheap to check, add the test in the same commit. A test that cannot fail is a suggestion too, so
 break the rule on purpose once and watch it go red before you trust it.
+
+## A value used as a proxy for something it is not is a bug waiting on an unrelated edit
+
+That is the whole rule. It does not announce itself, because while the proxy and the real thing
+agree, nothing is visibly wrong, and the bug is only created later by an edit that had no reason
+to think about it.
+
+The case that named it: `glow`, which decides whether the heart's emissive helps or bleaches, read
+its answer off `--heart-recede`. That worked for weeks, because the light recede tone happened to
+be a pale wash and "the recede tone is pale" happened to coincide with "the page is pale". Then
+the recede tone had to become a mid tissue colour for a reason of its own, and the emissive
+switched back on in light and blew the nodes out, in a commit that was about something else
+entirely. The token was never asked the question it was answering.
+
+The tell is that you can say what a value **means** and what it is being **used to decide**, and
+they are two different sentences. When they are, name the real question and compute it once.
+`farWall` and `glow` both come off `--page` now, and that is fine: that is one question asked
+once and read twice, which is the opposite shape.
+
+Two more of these are already recorded below. The conduction route check used "matches found" as
+a proxy for "agreement", and a wire mask's eroded core as a proxy for the wire, when it was
+actually the nodes.
 
 ## When you fix by measuring, write down what you did not measure
 

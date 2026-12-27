@@ -129,14 +129,11 @@
   --heart-muscle: #6B1F33;
   --heart-inner: #C0495F;
   --heart-sheen: #C98A99;
-  /* the same value as light, and that is the point rather than a shortcut: the conduction system
-     is drawn on the muscle and the muscle is deep wine in both themes, so the thing the wire has
-     to be found against does not change when the page does. #E9CB92 measured 2.00:1 against the
-     tissue once the far wall made that tissue denser, and this measures 2.16:1, against 2.20:1 in
-     light. The two themes agreeing is the result worth having here: the wire used to be 2.32:1 in
-     dark and 1.11:1 in light, and the whole job was that gap. Dark is 0.16 down on where it was,
-     which is the one number this change made worse. */
-  --heart-wire: #F0D9A8;
+  /* unchanged, and it stays unchanged. For a few hours on 27 December this was the pale light
+     value, because the far wall had been given to both themes and dark's tissue had brightened
+     under it. The far wall is a pale page's problem, so dark does not get one, and with the x ray
+     back this is the tone that was always right here: 2.32:1 against the tissue. */
+  --heart-wire: #E9CB92;
   --heart-lit: #8FD3FF;
   --heart-recede: #24142A;
   /* the great vessels, tinted a touch cooler and darker than muscle so they read as another
@@ -218,15 +215,17 @@
   --heart-muscle: #8E3049;
   --heart-inner: #D4697E;
   --heart-sheen: #E8B3BE;
-  /* pale, and the same direction as dark, because the heart is now a dark organ in both themes.
-     The conduction system is drawn on the muscle, not on the page, so what it has to be found
-     against is the tissue, and the tissue is deep wine whichever theme is on. At #A8761F, a mid
-     ochre, the wire measured 1.11:1 against the tissue round it. This measures 2.20:1. */
+  /* pale, where dark's is pale too, but for its own reason rather than a shared one. In light the
+     cavity has an opaque far wall, so the wire is drawn on dense tissue instead of on paper seen
+     through a veil, and a mid ochre vanishes on it: #A8761F measured 1.11:1 against the tissue
+     round it. This measures 2.20:1, which is the first time the wire reads the same in both
+     themes. The two values being close is a result and not a rule, and they are free to move
+     apart, because the surfaces underneath them are no longer the same surface. */
   --heart-wire: #F0D9A8;
   /* Still ink, and more of it than before. This was #16388C, the synapse's light lit tone, and
      the two organs shared it on the grounds that they are the same cue in the same app. They are,
      but they are no longer read against the same thing: the synapse's cue sits on the page, and
-     the heart's sits inside a body that is dark in both themes now. One value cannot serve both
+     the heart's sits inside a body with an opaque far wall behind it. One value cannot serve both
      backgrounds. In dark they still share #8FD3FF, where the backgrounds do agree. Measured at the
      node: #16388C gave 1.51:1 against the new tissue, this gives 2.04:1. */
   --heart-lit: #0A1A4A;

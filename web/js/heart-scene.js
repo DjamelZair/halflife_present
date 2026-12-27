@@ -84,7 +84,7 @@ export function createHeartScene(canvas, { gltf, marks }, options = {}) {
     muscle: new THREE.Color(read("--heart-muscle", "#6B1F33")),
     inner: new THREE.Color(read("--heart-inner", "#C0495F")),
     sheen: new THREE.Color(read("--heart-sheen", "#C98A99")),
-    wire: new THREE.Color(read("--heart-wire", "#F0D9A8")),
+    wire: new THREE.Color(read("--heart-wire", "#E9CB92")),
     lit: new THREE.Color(read("--heart-lit", "#8FD3FF")),
     // the great vessels, a touch cooler and darker than muscle
     vessel: new THREE.Color(read("--heart-vessel", "#4A4668")),
@@ -215,12 +215,13 @@ export function createHeartScene(canvas, { gltf, marks }, options = {}) {
   // Read off the recede tone instead of a theme name, so a third theme gets this right without
   // anybody having to remember it: full emissive below 0.12 luminance, none above 0.30.
   let glow = 1;
+  let farWall = false;  // the opaque back wall of the cavity, see setTheme
 
   function setTheme() {
     palette.muscle.set(read("--heart-muscle", "#6B1F33"));
     palette.inner.set(read("--heart-inner", "#C0495F"));
     palette.sheen.set(read("--heart-sheen", "#C98A99"));
-    palette.wire.set(read("--heart-wire", "#F0D9A8"));
+    palette.wire.set(read("--heart-wire", "#E9CB92"));
     palette.lit.set(read("--heart-lit", "#8FD3FF"));
     palette.vessel.set(read("--heart-vessel", "#4A4668"));
     renderer.toneMappingExposure = parseFloat(read("--heart-exposure", "1")) || 1;
@@ -231,9 +232,22 @@ export function createHeartScene(canvas, { gltf, marks }, options = {}) {
     // a mid tissue colour so a receded structure stayed visible, the glow came back on in light
     // and blew the nodes out again. --page is the thing the question was always about
     const behind = read("--page", "#070D22");
+    const pale = /^#[0-9a-f]{6}$/i.test(behind) ? luminance(behind) > 0.5 : false;
     glow = /^#[0-9a-f]{6}$/i.test(behind)
       ? Math.max(0, Math.min(1, (0.3 - luminance(behind)) / 0.18))
       : 1;
+    // the far wall and the emissive are the same question answered from opposite sides, which is
+    // why they share one probe rather than each guessing. On a dark page added light is the whole
+    // signal and the x ray works, because compositing over black keeps a colour's saturation. On a
+    // pale page added light bleaches and the same x ray washes the organ out, so the cue has to be
+    // ink and the cavity has to have a wall behind it.
+    //
+    // This is not the same shape as the --heart-recede bug above. There, one value was standing in
+    // for a question it was not about. Here there is one question, asked once, and two things read
+    // the answer. Dark never needed the wall: it was given one on 27 December because the fix was
+    // applied to both themes when the fault was only ever in one, and it cost dark its mood and
+    // 0.16 of the only number that went down.
+    farWall = pale;
     insideAlpha = parseFloat(read("--heart-inside-alpha", "0.28")) || 0.28;
     for (const { mesh, shell } of parts.values()) {
       if (!VESSELS.includes(mesh.name)) mesh.material.color.copy(palette.muscle);
@@ -325,11 +339,12 @@ export function createHeartScene(canvas, { gltf, marks }, options = {}) {
       // structures down, exactly as asked, and the lit one just keeps its own tone.
       material.opacity = 1 - inside * (1 - insideAlpha);
       material.depthWrite = inside < 0.5;
-      // front faces only now. the back faces are the shell, drawn opaque, so this mesh is purely
-      // the window and insideAlpha means one thing instead of two
-      material.side = THREE.FrontSide;
+      // with a far wall, front faces only, so this mesh is purely the window and insideAlpha
+      // means one thing instead of two. without one, both faces as before: on a dark page the
+      // x ray is the effect, not the bug
+      material.side = farWall ? THREE.FrontSide : (inside > 0.5 ? THREE.DoubleSide : THREE.FrontSide);
       if (part.shell) {
-        part.shell.visible = inside > 0.06;
+        part.shell.visible = farWall && inside > 0.06;
         part.shell.material.opacity = 1;
         part.shell.material.depthWrite = true;
         part.shell.material.roughness = material.roughness;
@@ -414,7 +429,7 @@ export function createHeartScene(canvas, { gltf, marks }, options = {}) {
       // opaque that hid the whole conduction system on the first try. the wire is always inside,
       // so painting it over the shell and letting the front window blend on top is the true order
       mesh.material.transparent = false;
-      mesh.material.depthTest = false;
+      mesh.material.depthTest = !farWall;
       mesh.renderOrder = 0;
       mesh.visible = blend > 0.06;
     }
