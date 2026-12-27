@@ -596,6 +596,15 @@ Two more of these are already recorded below. The conduction route check used "m
 a proxy for "agreement", and a wire mask's eroded core as a proxy for the wire, when it was
 actually the nodes.
 
+**And the tell, sharpened on 27 December 2026, because the rule was already written here and it
+happened again anyway: if you can write the token's meaning as two sentences, it is two tokens.**
+`--tag-text-on-cobalt` means "white, because cobalt is the one jewel dark ink cannot sit on at
+2.6:1". It was being read on plum, where it was deciding "the text a tag needs". Two sentences,
+two tokens, and the second one already existed: `--tag-text`. The cost was a badge at 3.86:1
+under a rule that wants 4.5. `--heart-recede` was the same shape and the fix was the same shape:
+name the real question, compute it once, read it everywhere. A token whose name contains the
+word it is conditioned on is the easiest case to spot, and it is still the one that got through.
+
 ## When you fix by measuring, write down what you did not measure
 
 Four times now a measurement has been right and the problem has moved to the thing beside it.
@@ -623,6 +632,16 @@ you are about to leave out is usually already obvious once you have to name it.
 
 A test gets the same treatment, and the name is part of it: a test named after one of its cases only
 guards that case. Name it after the rule.
+
+**And the name is a promise, not a label** (27 December 2026). A test named for an outcome must
+assert the outcome. If the outcome is out of reach, name the test for the mechanism it actually
+checks, so nobody is reassured by the title.
+`test_the_pair_can_be_changed_without_scrolling_to_the_bottom` asserted that the stylesheet
+contained `position: sticky` and that lab.js contained `field.focus()`. Five assertions, all
+green, every one about the mechanism, and **the mechanism was the bug**: `field.focus()` on a
+field near the end of a 3,840 px page is the call that scrolls you to the bottom. The title said
+the outcome was guarded and nothing was looking at it. That is worse than a test named after one
+of its cases, because a narrow name at least tells the truth about its own reach.
 
 ## Reachability, a standing review step
 

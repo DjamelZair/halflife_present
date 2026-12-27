@@ -210,6 +210,8 @@ every colour `DESIGN.md` names existing in `tokens.css` exactly as the spec writ
 | One icon family: 16 unit box, 1.8 stroke, round caps and joins, drawn in line, carried as a mask | **Tested, new** | `test_a_link_that_leaves_the_app_says_so_and_the_icons_are_one_family` |
 | A link that leaves the app says so, and an icon is never alone | **Tested, new** | Same test. The selector keys off `target`, so a new outbound link cannot be silent |
 | One disclosure indicator, not two | **Tested, new** | Same test. `.pd-basis` and `.story-nerds` draw the same triangle and both hide the browser's marker |
+| If a token's meaning takes two sentences, it is two tokens | Care | It is a reading of a name, not a string a test can find. It has now been broken twice, `--heart-recede` and `--tag-text-on-cobalt`, and the second time the rule was already written down |
+| A test named for an outcome asserts the outcome, or is renamed for its mechanism | Care | Nothing can check what a name promises. It is here so a reviewer asks it, and the case that earned it is in CLAUDE.md |
 | No heading level is skipped on any screen | Care | It needs a rendered DOM, and the jump that was there, h1 to h3 on Molecule, only existed once JavaScript had drawn the facts. A static check would have missed it exactly as my scanner did |
 | No number describes the interaction; a number may describe the evidence, with its source | Tested | `test_the_body_side_never_puts_a_number_on_the_finding_itself`. Covers `says` and the PD table, not prose written anywhere else |
 | Composite translucent layers down to the page before measuring contrast | Care | It is a rule for whoever writes the next measurement, and no test can see an instrument that has not been written yet |
