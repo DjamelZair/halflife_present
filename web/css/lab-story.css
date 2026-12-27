@@ -225,13 +225,30 @@
   padding-top: var(--space-md);
 }
 
+/* The same triangle .pd-basis draws, because two disclosures in one app that open the same way
+   should not announce themselves two different ways. display:flex is what reaches 44 px and it
+   also drops the browser's own marker, which belongs to display:list-item, so without drawing one
+   back the control stops looking like a control. */
 .story-nerds summary {
   min-height: var(--touch);
   display: flex;
   align-items: center;
+  /* wraps rather than squeezing. the Molecule screen's subtitle is longer than the Lab's and it
+     was crushing "For the nerds" onto two lines to make room for itself */
+  flex-wrap: wrap;
+  gap: 0 var(--space-sm);
   font: 600 var(--text-md) var(--font-display);
   cursor: pointer;
 }
+.story-nerds .nerds-title { flex: none; }
+.story-nerds summary::marker, .story-nerds summary::-webkit-details-marker { content: none; display: none; }
+.story-nerds summary::before {
+  content: ""; flex: none; width: 0; height: 0;
+  border-left: 5px solid currentColor;
+  border-top: 4px solid transparent; border-bottom: 4px solid transparent;
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+.story-nerds[open] summary::before { transform: rotate(90deg); }
 
 /* lab.js shows this list, the story already says the same above */
 .story-nerds #lab-results { display: none; }
@@ -549,43 +566,60 @@
   line-height: 1.5;
 }
 
-/* The pair bar. The conclusion comes first on this page and a body conclusion runs to three
-   screens, so the two fields sit a long way down. This is not a second set of fields, it is a
-   one tap route to the ones that exist: each name focuses its own field and opens its picker.
-   It sticks because the loop he actually runs is change one drug, look again. */
-.lab-bar {
-  position: sticky;
-  top: 0;
-  z-index: 5;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin: 0 0 18px;
-  padding: 8px 0;
+/* The pair control: the two real fields, at the top of the page and sticky.
+ *
+ * What was here before was a bar of two name chips that focused the fields, which sat at 88% of
+ * the page. It was a proxy for them and it behaved like one: tapping a chip ran scrollIntoView
+ * and focus() on an element 3,400 px below, so the page went there, and you landed at the bottom
+ * with the answer you had just asked for entirely above you. The loop it was built to shorten,
+ * change one drug and look again, got longer.
+ *
+ * So the fields moved instead. One control, one source of truth, in the place the reading order
+ * already said it belonged. It is sticky because that was the one thing the bar got right.
+ */
+.lab-pick {
+  margin: 0 0 var(--space-lg);
+  padding: var(--space-sm) 0;
   background: var(--page);
   border-bottom: 1px solid var(--line);
 }
-.lab-bar-label {
-  font-size: var(--text-xs);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
+
+/* With a pair resolved this is a subject line over an answer, not the thing you came to fill in,
+   so the two fields go side by side and the labels stop taking a line of their own. They are
+   still read out, because "first" and "second" is the difference between perpetrator and victim
+   and a screen reader has no other way to know which box is which. */
+/* Sticky only once there is a pair. Unresolved it is 258 px tall, there is nothing below it to
+   scroll past, and a header that deep pinned to the top is just a header that has stopped
+   scrolling. With a pair it is 77 px, which is a subject line. */
+.lab-pick.has-pair {
+  position: sticky;
+  top: 0;
+  z-index: 5;
 }
-.lab-bar-plus { color: var(--muted); }
-.lab-bar-drug {
-  min-height: 44px;
-  padding: 8px 14px;
-  border-radius: 999px;
-  border: 1px solid var(--chip-line);
-  background: var(--chip-bg);
-  color: var(--text);
-  font: inherit;
-  font-size: var(--text-sm);
-  cursor: pointer;
+
+.lab-pick.has-pair .pickers {
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-xs);
+  margin-top: 0;
 }
-.lab-bar-drug:hover { border-color: var(--accent); }
-.lab-bar-drug:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.lab-pick.has-pair .pickers .field label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.lab-pick.has-pair .swap {
+  justify-self: center;
+  padding-inline: var(--space-sm);
+}
+
 
 /* Rank 3, the bound, on a clearance answer. It is one sentence and it is always on screen, so it
    is set a step above the notes that used to crowd round it: body size rather than extra small,

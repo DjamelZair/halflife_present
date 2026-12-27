@@ -998,3 +998,53 @@ h2 {
   width: fit-content;
   text-decoration: none;
 }
+
+/* Read out, not drawn. For a heading a screen reader needs and the layout does not: clip rather
+   than display:none, because display:none takes it out of the accessibility tree as well. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The icon family, such as it is.
+ *
+ * The brief asks for icons that replace words rather than decorate them, one family, and never an
+ * icon alone where the meaning has to be guessed. Applied honestly to this app that rules almost
+ * everything out: a lane tag cannot become a picture, a source has to be named in words because
+ * naming it is the attribution, and a role chip saying "weak" is already the shortest true form of
+ * itself. What is left is the places where we say nothing and should.
+ *
+ * The family: a 16 unit box, 1.8 stroke, round caps and joins, currentColor, drawn in the same
+ * geometric hand as the mark. Carried as a mask rather than a fill so it is always the colour of
+ * the text beside it and can never drift from the theme. Any icon added later follows those five
+ * rules or it is not in the family.
+ */
+:root {
+  --icon-leaves: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="black" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3H3.6A1.6 1.6 0 0 0 2 4.6v7.8A1.6 1.6 0 0 0 3.6 14h7.8a1.6 1.6 0 0 0 1.6-1.6V9.5"/><path d="M9.5 2.5H13.5V6.5"/><path d="M13.5 2.5 7.6 8.4"/></svg>');
+}
+
+/* Every link that leaves the app says so, and the selector is the rule: it keys off target rather
+   than off a class somebody has to remember to add, so a new outbound link cannot be silent. It is
+   never alone, always after the link's own words, which is the other half of the brief. */
+.text-link[target="_blank"]::after,
+.fact-source[target="_blank"]::after,
+.atc-source[target="_blank"]::after {
+  content: "";
+  display: inline-block;
+  width: 0.78em;
+  height: 0.78em;
+  margin-left: 0.4em;
+  vertical-align: -0.08em;
+  flex: none;
+  background-color: currentColor;
+  mask-image: var(--icon-leaves);
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
+}

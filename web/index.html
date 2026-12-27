@@ -119,32 +119,51 @@
     <p class="status" id="molecule-no-3d" hidden>No 3D structure today, the properties are all here.</p>
     <p class="hint">Drag to turn it, pinch to zoom.</p>
     <p class="why-today" id="molecule-why"></p>
-    <section class="drug-info" id="drug-info-full" aria-label="About this molecule"></section>
+    <!-- the heading is read out and not drawn. Without it the facts' own h3s follow the h1
+         straight on, which is a level jump, and on this screen there is no h2 before them the way
+         there is on Today. The reading order does not want a visible heading here, so it gets one
+         that is only in the accessibility tree. -->
+    <section class="drug-info" id="drug-info-full" aria-labelledby="drug-info-full-title">
+      <h2 class="visually-hidden" id="drug-info-full-title">About this molecule</h2>
+    </section>
 
     <!-- the FDA example table: a role per enzyme and transporter, and a way into the Lab with this drug in place -->
     <section class="fda-roles" id="molecule-fda" aria-labelledby="molecule-fda-title">
       <h2 id="molecule-fda-title">FDA interaction table</h2>
       <ul class="chips" id="molecule-roles"></ul>
       <p class="note" id="molecule-no-roles" hidden></p>
-      <p class="note" id="molecule-weak" hidden></p>
+      <!-- the way into the Lab is rank 1 and follows straight from the chips, so it goes above
+           the weak sentence, which is rank 3 and bounds what the chips mean -->
       <button class="button-quiet" id="molecule-to-lab" type="button" hidden></button>
+      <p class="note" id="molecule-weak" hidden></p>
     </section>
 
     <!-- FDA's own words from the label, quoted, kept apart from the table above -->
     <section class="label-interactions" id="molecule-label" hidden>
       <h2>Drug interactions on the label</h2>
       <blockquote id="molecule-label-quote"></blockquote>
-      <p class="note" id="molecule-label-source"></p>
+      <!-- rank 3. Which regulator wrote this is the bound on the quote above, and it is one line
+           and always on screen. The version, the route and the link to the label are rank 4 and
+           live in the fold below, because they say where it came from rather than what it covers -->
+      <p class="note" id="molecule-label-bound"></p>
     </section>
 
-    <h2>Properties</h2>
-    <dl class="properties" id="molecule-properties"></dl>
-    <p class="note" id="molecule-props-note">Calculated with RDKit from the structure.</p>
-    <p class="note" id="molecule-structure" hidden></p>
-    <a class="text-link" id="molecule-source" target="_blank" rel="noopener"></a>
-    <h2>Atom colours</h2>
-    <ul class="legend" id="molecule-legend" aria-label="Atom colours"></ul>
-    <p class="note" id="molecule-hydrogens-note">Hydrogens are hidden.</p>
+    <!-- rank 4, and the same control the Lab uses rather than a second accordion. Properties and
+         the atom legend were two h2 sections at the weight of the findings above them: a table of
+         calculated numbers and a colour key are what a curious person digs for, not what the
+         screen is about -->
+    <details class="story-nerds" id="molecule-nerds">
+      <summary><span class="nerds-title">For the nerds</span><span class="nerds-sub">· properties, colours, provenance</span></summary>
+      <p class="note" id="molecule-label-source"></p>
+      <h3>Properties</h3>
+      <dl class="properties" id="molecule-properties"></dl>
+      <p class="note" id="molecule-props-note">Calculated with RDKit from the structure.</p>
+      <p class="note" id="molecule-structure" hidden></p>
+      <a class="text-link" id="molecule-source" target="_blank" rel="noopener"></a>
+      <h3>Atom colours</h3>
+      <ul class="legend" id="molecule-legend" aria-label="Atom colours"></ul>
+      <p class="note" id="molecule-hydrogens-note">Hydrogens are hidden.</p>
+    </details>
     <p class="disclaimer">For curiosity and learning, not for clinical decisions.</p>
   </div>
   <div class="column placeholder" id="molecule-empty" hidden>
@@ -159,18 +178,32 @@
        something the molecule of the day has no route at all from in here -->
   <p class="lab-back"><a class="text-link" id="lab-to-today" href="#today" hidden></a></p>
 
-  <!-- He uses the Lab as a loop: change one drug, look again. The fields are near the bottom because
-       the conclusion comes first and a body conclusion is long, so the loop was four and a half screens.
-       This bar is the same two fields reached in one tap rather than a second set of them: each name
-       focuses its own field and opens its picker, so "change one drug" is one touch from anywhere on
-       the page. It only appears once both drugs resolve, because until then the fields are the only
-       thing on screen anyway. -->
-  <div class="lab-bar" id="lab-bar" hidden>
-    <span class="lab-bar-label">Pair</span>
-    <button class="lab-bar-drug" id="lab-bar-a" type="button"></button>
-    <span class="lab-bar-plus" aria-hidden="true">+</span>
-    <button class="lab-bar-drug" id="lab-bar-b" type="button"></button>
-  </div>
+  <!-- He uses the Lab as a loop: change one drug, look again, and the fields used to sit at 88% of
+       the page because the conclusion comes first and a body conclusion runs to three screens.
+       The answer to that was a sticky bar of two name chips up here that focused the real fields
+       down there. It was a proxy for them, and it behaved like one: tapping a chip called focus()
+       on an element 3,400 px below, so the browser scrolled there, and you arrived at the bottom
+       of the page with your new answer entirely above you.
+       So these are the fields themselves, moved up. One control, in the place the control belongs,
+       sticky because the loop is change one drug and look again. The examples stayed at the
+       bottom, where rank 4 detail belongs. -->
+  <section class="lab-pick" id="lab-pick" aria-label="The pair">
+    <!-- our own dropdown, picker.js. every message sits under the field it is about -->
+    <div class="pickers">
+      <div class="field">
+        <label for="lab-a">First drug</label>
+        <input id="lab-a" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Search">
+        <p class="field-message" id="lab-message-a" role="status"></p>
+      </div>
+      <button class="button-quiet swap" id="lab-swap" type="button" aria-label="Swap the two drugs">Swap</button>
+      <div class="field">
+        <label for="lab-b">Second drug</label>
+        <input id="lab-b" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Search">
+        <p class="field-message" id="lab-message-b" role="status"></p>
+      </div>
+    </div>
+    <p class="status" id="lab-message" role="status"></p>
+  </section>
 
   <!-- Everything the pair concluded, in whatever order the findings put it.
        lab.js reorders these four by what was actually found rather than by kind: a finding leads and
@@ -281,31 +314,16 @@
     </section>
   </div>
 
-    <section class="story-pick" aria-label="Pick two drugs">
+    <section class="story-pick" aria-labelledby="examples-head">
       <!-- the heading is not decoration. six named pairs with nothing over them is a list of
            interactions we are putting forward, whatever we meant, and this lab does not make
            recommendations. it says what they are: a tour of the answers, not a ranking -->
       <h2 class="story-examples-head" id="examples-head">Examples of what this lab can answer</h2>
-      <div class="story-examples" id="examples" aria-labelledby="examples-head"></div>
-      <!-- our own dropdown, picker.js. every message sits under the field it is about -->
-      <div class="pickers">
-        <div class="field">
-          <label for="lab-a">First drug</label>
-          <input id="lab-a" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Search the FDA table">
-          <p class="field-message" id="lab-message-a" role="status"></p>
-        </div>
-        <button class="button-quiet swap" id="lab-swap" type="button" aria-label="Swap the two drugs">Swap</button>
-        <div class="field">
-          <label for="lab-b">Second drug</label>
-          <input id="lab-b" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Search the FDA table">
-          <p class="field-message" id="lab-message-b" role="status"></p>
-        </div>
-      </div>
-      <p class="status" id="lab-message" role="status"></p>
+      <div class="story-examples" id="examples"></div>
     </section>
 
     <details class="story-nerds" id="nerds">
-      <summary>For the nerds<span class="nerds-sub" id="nerds-sub"></span></summary>
+      <summary><span class="nerds-title">For the nerds</span><span class="nerds-sub" id="nerds-sub"></span></summary>
       <p class="note" id="nerds-about">The sliders and the two charts behind the illustrative AUC ratio: the ICH M12 static model, with fm, I/Ki and induction to play with.</p>
       <p class="note" id="nerds-transporter" hidden>A transporter interaction, so no ratio here. The static model in this lab covers enzymes.</p>
       <p class="note" id="nerds-empty" hidden></p>

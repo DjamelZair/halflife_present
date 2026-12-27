@@ -98,19 +98,8 @@ function roleChips(name, target) {
 }
 
 /** Nothing downstream of the two fields stays on screen while a field is unresolved. */
-/** The bar is the pair, so it is only there when there is one. */
-function showPairBar(a, b) {
-  const bar = byId("lab-bar");
-  bar.hidden = !(a && b);
-  if (bar.hidden) return;
-  byId("lab-bar-a").textContent = capitalise(a);
-  byId("lab-bar-b").textContent = b;
-  byId("lab-bar-a").setAttribute("aria-label", `Change the first drug, now ${a}`);
-  byId("lab-bar-b").setAttribute("aria-label", `Change the second drug, now ${b}`);
-}
-
 function clearConclusion() {
-  byId("lab-bar").hidden = true;
+  byId("lab-pick").classList.remove("has-pair");
   byId("lab-results").hidden = true;
   byId("lab-model").hidden = true;
   byId("no-story").hidden = true;
@@ -198,7 +187,9 @@ function update({ keepSliders = false } = {}) {
   history.replaceState(null, "", `#lab?a=${encodeURIComponent(a)}&b=${encodeURIComponent(b)}`);
 
   byId("pair-title").textContent = `${capitalise(a)} + ${b}`;
-  showPairBar(a, b);
+  // the pair control is compact once there is a pair, because then it is a subject line over an
+  // answer rather than the thing you came to fill in. same two fields either way, restyled
+  byId("lab-pick").classList.add("has-pair");
   // the suggestions are drawn here rather than once at setup, so the pair on screen is never in
   // its own list. this is the one place that knows a pair resolved, whatever kind of answer follows
   examplesBesides(a, b);
@@ -306,16 +297,6 @@ export function setupLab(cypData, modelData, pdTable = null) {
   }
   for (const id of Object.keys(SLIDERS)) byId(`slider-${id}`).addEventListener("input", refreshModel);
   byId("lab-reset").addEventListener("click", () => update());
-  // the pair bar: one tap from anywhere on the page to the field for that drug. it scrolls the real
-  // field into view and focuses it, which is what opens its picker, so there is only ever one input
-  for (const side of ["a", "b"]) {
-    byId(`lab-bar-${side}`).addEventListener("click", () => {
-      const field = byId(`lab-${side}`);
-      field.scrollIntoView({ block: "center", behavior: "smooth" });
-      field.focus();
-      field.select();
-    });
-  }
   byId("lab-swap").addEventListener("click", () => {
     const a = byId("lab-a").value;
     byId("lab-a").value = byId("lab-b").value;

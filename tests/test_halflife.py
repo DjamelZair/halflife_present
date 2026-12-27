@@ -2854,25 +2854,67 @@ def test_two_findings_that_share_a_drawing_are_still_telling_themselves_apart():
 
 
 def test_the_pair_can_be_changed_without_scrolling_to_the_bottom():
-    """The conclusion comes first and a body conclusion runs to three screens, so the two fields sit at
-    86% of the page. He uses this as a loop, change one drug and look again, and that loop was four and
-    a half screens long. The bar is not a second set of fields, which would be two sources of truth: it
-    focuses the real field, so there is still only one input."""
-    html = (config.ROOT / "web/index.html").read_text()
+    """The name of this test is the rule, and for a fortnight the test did not check it.
+
+    What it asserted was that a bar existed above the conclusion, that the stylesheet contained
+    "position: sticky", that lab.js contained "field.focus()", and that the two chips were
+    <button>s. Every one of those passed. Every one of them is about the mechanism, and the
+    mechanism was the bug: the chips called scrollIntoView and focus() on fields sitting at 88% of
+    a 3,840 px page, so tapping one at the top threw the reader 3,015 px down, measured in a
+    browser on 27 December 2026. You arrived at the bottom with your new answer entirely above
+    you, which is longer than the loop the bar was built to shorten. "position: sticky is in the
+    CSS" was standing in for "the pair can be changed without scrolling to the bottom", and those
+    are two different sentences, which is the tell.
+
+    The fix is not a better proxy, it is to stop having one: the fields themselves moved to the
+    top and the bar is deleted. So what is checked here is the shape that makes the rule true.
+    One input per side in the whole page, above the conclusion, sticky once there is a pair, and
+    nothing anywhere that scrolls a field into view.
+
+    What this cannot see, and what was measured in a browser instead: from 2,766 px down, focusing
+    the first field now moves the page by 0 px and the picker opens 56 px from the top of the
+    viewport. A test in this suite has no layout engine, so that number is in the commit and not
+    in here.
+    """
+    page = (config.ROOT / "web/index.html").read_text()
     css = (config.ROOT / "web/css/lab-story.css").read_text()
     js = (config.ROOT / "web/js/lab.js").read_text()
 
-    # it is above the conclusion, so it is reachable before anything else on the page
-    assert html.index('id="lab-bar"') < html.index('id="lab-conclusion"')
-    # and it stays reachable from the bottom of a three screen answer
-    bar = css[css.index(".lab-bar {"):]
-    assert "position: sticky" in bar[:bar.index("}")]
-    # one input, not two: the bar's buttons drive the real fields
-    assert 'byId(`lab-${side}`)' in js and "field.focus()" in js
+    # one control, not a control and a proxy for it. this is the assertion the old test needed
     for side in ("a", "b"):
-        assert f'id="lab-bar-{side}"' in html
-    # a button, so it is a touch target and reachable by keyboard, not a styled span
-    assert '<button class="lab-bar-drug" id="lab-bar-a" type="button">' in html
+        assert page.count(f'id="lab-{side}"') == 1, (
+            f"there is more than one input for drug {side}, so there are two sources of truth "
+            f"about what the pair is")
+    assert "lab-bar" not in page and "lab-bar" not in js and "lab-bar" not in css, (
+        "the chip bar is back. It was a second widget standing for the fields, and standing for "
+        "them is what let it scroll somewhere they were not.")
+
+    # the fields are above the answer, not at the foot of it
+    assert page.index('id="lab-pick"') < page.index('id="lab-conclusion"')
+    assert page.index('id="lab-a"') < page.index('id="lab-conclusion"')
+
+    # and they stay reachable from the bottom of a three screen answer, once there is a pair.
+    # unresolved it is 258 px tall and there is nothing below it to scroll past
+    pinned = css[css.index(".lab-pick.has-pair {"):]
+    assert "position: sticky" in pinned[:pinned.index("}")]
+    assert 'byId("lab-pick").classList.add("has-pair")' in js
+    assert 'byId("lab-pick").classList.remove("has-pair")' in js
+
+    # nothing may drag the page to a field. this is the line that caused it
+    for name in ("lab.js", "lab-story.js", "picker.js"):
+        source = (config.ROOT / "web/js" / name).read_text()
+        for hit in re.findall(r"^.*scrollIntoView.*$", source, re.M):
+            assert "list.children[at]" in hit or "input.scrollIntoView" in hit, (
+                f"{name} scrolls something into view: {hit.strip()}. The only two allowed are the "
+                f"picker keeping its highlighted row visible, and the picker lifting a field clear "
+                f"of the phone keyboard when there is no room under it.")
+
+    # the labels survive being hidden, because first and second is perpetrator and victim
+    for side, which in (("a", "First"), ("b", "Second")):
+        assert f'<label for="lab-{side}">{which} drug</label>' in page
+    assert "clip-path: inset(50%)" in css, (
+        "the compact labels are display:none or gone, so a screen reader cannot tell the two "
+        "fields apart and first versus second is the difference between perpetrator and victim")
 
 
 def test_the_story_is_in_the_app_with_its_structures(tmp_path):
@@ -4484,7 +4526,7 @@ def test_the_pair_on_screen_is_never_in_its_own_list_of_examples():
     # the view has to ask at the moment a pair resolves, not once when the page is built
     lab = (WEB / "js/lab.js").read_text()
     assert "examplesBesides(a, b)" in lab, "nothing redraws the examples when the pair changes"
-    assert lab.index("showPairBar(a, b)") < lab.index("examplesBesides(a, b)") < lab.index(
+    assert lab.index('classList.add("has-pair")') < lab.index("examplesBesides(a, b)") < lab.index(
         "const findings = checkPair"), (
         "the redraw moved out of the block that runs for every resolved pair")
 
@@ -4522,3 +4564,49 @@ def test_the_clearance_fold_is_offered_whenever_it_holds_anything():
         assert short in watched or paragraph in watched, (
             f"{paragraph} sits inside the fold and the fold's visibility test does not look at it, "
             f"so it is one edit away from being the only thing with text and never being shown")
+
+
+def test_a_link_that_leaves_the_app_says_so_and_the_icons_are_one_family():
+    """One icon family, icons that replace words, never an icon alone.
+
+    Applied honestly to this app the brief rules almost everything out. A lane tag cannot become a
+    picture, a source has to be named in words because naming it is the attribution we owe, and a
+    chip saying "weak" is already the shortest true form of itself. What was left was the places
+    the app says nothing and should: a link that leaves it, and two disclosures that opened the
+    same way and announced themselves differently.
+
+    The rule is in the selector rather than in a class somebody remembers to add, so a new
+    outbound link cannot be silent. The family rules are five and they are checked here, because
+    "one family" is only true while the second icon obeys the first one's geometry.
+    """
+    app = (WEB / "css/app.css").read_text()
+    story = (WEB / "css/lab-story.css").read_text()
+
+    # keyed off target, so it cannot be forgotten on a new link
+    assert '.text-link[target="_blank"]::after' in app
+    for selector in ('.fact-source[target="_blank"]::after', '.atc-source[target="_blank"]::after'):
+        assert selector in app, f"{selector} is missing, so that kind of outbound link is silent"
+
+    # never alone: it is an ::after on a link that already has its own words
+    assert "::before" not in app[app.index("--icon-leaves"):], (
+        "an icon moved in front of its link's words, which is a step towards it standing alone")
+
+    # the family's five rules, so the second icon cannot quietly be a different hand
+    icons = re.findall(r"--icon-[a-z]+: url\('data:image/svg\+xml;utf8,(.*?)'\);", app, re.S)
+    assert icons, "no icon in the family, so this test is watching nothing"
+    for svg in icons:
+        assert 'viewBox="0 0 16 16"' in svg, "an icon is not on the family's 16 unit box"
+        assert 'stroke-width="1.8"' in svg, "an icon is not the family's stroke"
+        assert 'stroke-linecap="round"' in svg and 'stroke-linejoin="round"' in svg
+        assert "fill=\"none\"" in svg, "an icon is filled, and this family is drawn in line"
+    # carried as a mask, so it is always the colour of the text beside it and cannot drift
+    assert "background-color: currentColor" in app and "mask-image: var(--icon-leaves)" in app
+    loose = _chromatic_literals(_without_comments(app, css=True))
+    assert not loose, f"the icon brought a colour of its own: {loose}"
+
+    # one disclosure indicator, not two. both draw the same triangle and hide the browser's marker
+    for sheet, control in ((story, ".pd-basis"), (story, ".story-nerds")):
+        assert f"{control} summary::before" in sheet, f"{control} has no indicator of its own"
+        assert f"{control} summary::marker" in sheet, (
+            f"{control} still shows the browser's marker as well as ours")
+        assert f"{control}[open] summary::before" in sheet, f"{control}'s triangle does not turn"

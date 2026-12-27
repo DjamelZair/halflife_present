@@ -117,23 +117,32 @@ async function renderLabel(name, names) {
   const section = byId("molecule-label");
   section.hidden = true;
   byId("molecule-label-quote").textContent = "";
+  byId("molecule-label-bound").textContent = "";
   const found = await labelInteractions(name, names);
   if (id !== labelAt || !found) return;
   const quote = byId("molecule-label-quote");
   if (found.reason === "combination") {
-    // say it, because a drug that shows nothing at all looks like the app is broken
+    // say it, because a drug that shows nothing at all looks like the app is broken. this is the
+    // whole answer rather than a bound on one, so it goes in the visible line and not in the fold
     quote.hidden = true;
-    byId("molecule-label-source").textContent =
+    byId("molecule-label-bound").textContent =
       "No single-ingredient FDA label with an interactions section. The ones openFDA has for this drug are all "
       + "combination products, and another product's interactions are not this drug's.";
+    byId("molecule-label-source").textContent = "";
     section.hidden = false;
     return;
   }
   quote.hidden = false;
   quote.textContent = found.text;
+  /* The provenance used to be one paragraph at body weight under the quote, and it was three
+     different kinds of thing in a row. Which regulator wrote it bounds what the quote covers, and
+     a Dutch pharmacist reading an American interaction section needs that sentence whether or not
+     he opens anything. The version, the route in and the link say where the file came from, which
+     is what a fold is for. So the bound stays and the rest goes down into "For the nerds". */
+  byId("molecule-label-bound").textContent = "FDA's own words, not the European SmPC.";
   byId("molecule-label-source").replaceChildren(
     document.createTextNode(`Quoted from the US prescribing information for ${found.generic}`
-      + `${found.effective ? `, version of ${found.effective}` : ""}, through openFDA. Not the European SmPC. `),
+      + `${found.effective ? `, version of ${found.effective}` : ""}, through openFDA. `),
     Object.assign(document.createElement("a"), { className: "text-link", href: found.url, target: "_blank",
                                                  rel: "noopener", textContent: "Read the label" }),
   );

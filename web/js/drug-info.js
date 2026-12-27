@@ -79,7 +79,10 @@ export function renderDrugInfo(target, mol, { clamp = false } = {}) {
   if (mol.mechanisms?.length) {
     parts.push(fact("How it works", mol.mechanisms.map((m) => m.text).join(". "), mol.mechanisms[0].source, mol.mechanisms[0].url));
   }
-  target.replaceChildren(...parts);
+  // the Molecule screen's copy of this section carries a heading that is read out and not drawn,
+  // because without it the facts' h3s follow the h1 straight on. it has to survive the redraw
+  const heading = target.querySelector(":scope > h2");
+  target.replaceChildren(...(heading ? [heading] : []), ...parts);
   target.hidden = !parts.length;
   return parts.length;
 }
