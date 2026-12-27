@@ -110,6 +110,17 @@ export function buildNoFinding({ cyp, model, a, b }) {
   return { reason, drugs: { a, b }, gates, shared, weak, inTable, sharedNames: sorted.length ? list(sorted) : "" };
 }
 
+/* Rank 3 on every clearance answer: one sentence, always on screen, saying where this side stops.
+   It is deliberately short and deliberately first, because the long version of the same thing used
+   to be four paragraphs printed after the finding at the weight of the finding, and nobody reads a
+   bound they have to wade to. Two facts and one instruction for reading a silence, nothing else.
+
+   No number in it. The counts move with every FDA rebuild and they live in boundaryLine, which is
+   built from the table at build time and now sits behind the disclosure where there is room. */
+export const CLEARANCE_BOUNDARY = "This side is built from the drugs FDA uses as clinical examples, "
+  + "not from every drug a CYP clears, and both of its tables stop at the US market. Nothing here is "
+  + "a clean bill of health.";
+
 // the FDA tables are examples, never a full list. this line goes under every one of the three answers
 export const EXAMPLES_LINE = "The FDA table holds examples, not every drug, so this does not rule out an interaction.";
 // a weak role is in the table because a pharmacist wants to see it, but it never makes a finding here

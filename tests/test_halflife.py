@@ -4275,3 +4275,39 @@ def test_the_body_side_never_puts_a_number_on_the_finding_itself():
 
     grew = sorted(set(numeric_fields(pd_side.table_json())))
     assert not grew, f"the body side grew a quantitative field: {grew}"
+
+
+def test_the_clearance_bound_is_one_sentence_on_screen_and_the_rest_is_folded():
+    """Layering, not cutting. The bound stays visible, the long version goes one tap away.
+
+    On 27 December 2026 a clearance answer ended in four paragraphs of boundary printed one after
+    another at the weight of the finding they followed, which was the worst thing on the Lab. They
+    are all still there, word for word, behind the body side's own disclosure control. What changed
+    is rank: one sentence is always on screen, and it is the one that tells him how to read a
+    silence.
+
+    The failure this guards is the easy one: somebody folds the lead sentence away too, and the app
+    quietly stops saying where it stops. Or somebody unfolds the four again and we are back.
+    """
+    page = (WEB / "index.html").read_text()
+    section = page[page.index('id="no-story"'):page.index('id="story-facts"')]
+
+    lead = re.search(r'<p class="note nm-bound-lead" id="nm-bound-lead">', section)
+    assert lead, "the always-visible bound sentence is gone from the never-meet section"
+    fold = re.search(r'<details[^>]*id="nm-more"[^>]*>(.*?)</details>', section, re.S)
+    assert fold, "the boundary detail is no longer behind a disclosure"
+    assert lead.start() < fold.start(), "the bound must be read before the fold that expands it"
+
+    for wanted in ("nm-boundary", "nm-weak", "nm-hint", "nm-examples"):
+        assert wanted in fold.group(1), f"{wanted} escaped the fold and is at body rank again"
+    # one control, not a second pattern: it reuses the body side's disclosure class
+    assert "pd-basis" in fold.group(0), (
+        "the fold stopped using the pd-basis control, which is how a second accordion style starts")
+
+    model = (WEB / "js/lab-story-model.js").read_text()
+    sentence = re.search(r'export const CLEARANCE_BOUNDARY = (.*?);\n', model, re.S).group(1)
+    assert "US market" in sentence, "the bound no longer says the clearance sources stop at the US"
+    assert "clinical examples" in sentence, "the bound no longer says the table is examples"
+    assert not re.search(r"\d", sentence), (
+        "the bound grew a number. The counts move with every FDA rebuild, which is why they live in "
+        "boundaryLine and are built from the table rather than typed into this sentence.")

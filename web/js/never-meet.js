@@ -2,7 +2,7 @@
 // different answers: the two never touch the same gate, they touch it in the same role, or FDA calls the
 // effect weak. lab-story-model.js works out which one, this only draws it
 
-import { boundaryLine, buildNoFinding, noFindingWords, EXAMPLES_LINE, WEAK_LINE }
+import { boundaryLine, buildNoFinding, noFindingWords, CLEARANCE_BOUNDARY, EXAMPLES_LINE, WEAK_LINE }
   from "./lab-story-model.js";
 
 const byId = (id) => document.getElementById(id);
@@ -74,5 +74,14 @@ export function showNoFinding({ cyp, model, a, b }) {
   hint.textContent = words.hint === WEAK_LINE ? "" : words.hint;
   hint.hidden = !hint.textContent;
   byId("nm-examples").textContent = EXAMPLES_LINE;
+
+  // the one sentence that is always on screen, and the fold that holds the long version of each
+  // bound. the fold is only offered when there is actually something behind it beyond the examples
+  // line, so the control never opens onto one sentence he has already read
+  byId("nm-bound-lead").textContent = CLEARANCE_BOUNDARY;
+  const more = byId("nm-more");
+  const behind = [boundary, weak, hint].some((p) => !p.hidden);
+  more.hidden = !behind;
+  if (!behind) more.open = false;
   return result;
 }

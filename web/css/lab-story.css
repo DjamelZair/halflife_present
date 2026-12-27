@@ -581,3 +581,18 @@
 }
 .lab-bar-drug:hover { border-color: var(--accent); }
 .lab-bar-drug:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Rank 3, the bound, on a clearance answer. It is one sentence and it is always on screen, so it
+   is set a step above the notes that used to crowd round it: body size rather than extra small,
+   and a rule above it so it reads as the edge of the answer rather than as a fourth paragraph of
+   it. Everything longer went behind .nm-more, which is the body side's own disclosure control. */
+.nm-bound-lead {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  margin-top: var(--space-lg);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--line);
+}
+
+.nm-more { margin-top: var(--space-sm); }
+.nm-more > .note { margin-top: var(--space-sm); }
