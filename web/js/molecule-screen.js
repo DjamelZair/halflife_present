@@ -104,8 +104,10 @@ function renderFdaRoles(cyp, name, names, pd) {
     : nameCandidates(name, names).find((candidate) => pdKnows(pd, candidate)) ?? null;
   button.hidden = !known;
   if (known) {
+    // both forms name the subject, the kind of answer and where it lands, in that order, and
+    // neither is long enough to leave "Lab" alone on a second line at 390 px
     button.textContent = roles.length ? `See ${known} interactions in the Lab`
-      : `See what ${known} does in the body, in the Lab`;
+      : `See ${known}'s body effects in the Lab`;
     button.onclick = () => { location.hash = `#lab?a=${encodeURIComponent(known)}&b=`; };
   }
 }

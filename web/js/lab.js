@@ -100,6 +100,7 @@ function roleChips(name, target) {
 /** Nothing downstream of the two fields stays on screen while a field is unresolved. */
 function clearConclusion() {
   byId("lab-pick").classList.remove("has-pair");
+  byId("lab-disclaimer").hidden = false;
   byId("lab-results").hidden = true;
   byId("lab-model").hidden = true;
   byId("no-story").hidden = true;
@@ -212,6 +213,16 @@ function update({ keepSliders = false } = {}) {
   // exactly one of the two: the three step story, or the picture of why there is no finding
   const built = openStory(a, b);
   byId("no-story").hidden = built;
+  // open when it is the only answer, folded when the body side already answered. the heading is
+  // the summary either way, so the page still says what the clearance answer was
+  byId("no-story").open = !pdCount;
+  // one curiosity line per screen, and exactly one. The body finding carries a louder one of
+  // its own, so the screen level line steps aside for it and comes back when it is not there.
+  // Read off pdCount and not off #pd-disclaimer.hidden: that attribute is never set, the
+  // element is hidden by an ancestor, so it answered "is this element's own flag up" where the
+  // question was "is this sentence on screen". Two sentences, and the first silent pair proved
+  // it by showing no curiosity line at all.
+  byId("lab-disclaimer").hidden = pdCount > 0;
   orderConclusion({ "pk finding": built, "body finding": pdCount > 0, "pk absence": !built,
                     "body absence": !byId("pd-none").hidden });
   if (!built) {

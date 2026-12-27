@@ -164,3 +164,28 @@ Still to come.
   commit or the test fails, which is the point of it.
 * The two duplicated curiosity lines become one, and the rule stays: it is on every screen, and
   most prominent on a body finding.
+
+
+## The height, settled on 27 December 2026
+
+3,610 px before, **2,659 px after**, which is 4.3 phone screens down to 3.1. The target was 2,600
+and the four cuts came to within 59 px of it, so it stops here. Where it went:
+
+| | before | after |
+|---|---|---|
+| The clearance silence, folded when the body side answered | 736 | 56 |
+| The suggestion row, one scrolling line instead of five stacked buttons | 256 | 48 |
+| The second curiosity line | 56 | 0 |
+| The pair control | 77 | 76 |
+
+**The next 800 px costs rank 1 or rank 2 and we are not paying it.** After these four the page is
+2,659, and the only things left big enough to matter are the organ drawing at 475 px, which is
+rank 1 because it is the claim restated as a picture, and the per drug evidence grid at 475,
+which is rank 2 because it is the reason the claim holds. Halving the page means folding one of
+them, which means hiding either the finding or its evidence behind a control, on a screen whose
+whole argument is that a claim and its basis belong together. Measured, decided, closed. If this
+comes up again the answer is the same and the reason is this paragraph.
+
+Not measured: the page at any width above 390 px, where the suggestion row and the evidence grid
+both lay out differently, and the three other answer shapes, which are shorter anyway (a pure
+clearance silence is 1,177 px and a clearance finding 1,693).

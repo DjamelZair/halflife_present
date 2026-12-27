@@ -211,8 +211,11 @@
        past the drug fields, which sit below on purpose and were above the findings once. -->
   <div id="lab-conclusion">
   <!-- no PK finding. never-meet.js says which of the three cases it is and fills this in -->
-  <section class="never-meet" id="no-story" aria-labelledby="nm-title" hidden>
-    <h2 id="nm-title"></h2>
+  <!-- a details, not a section, because with a body finding on screen this is the other kind of
+       answer and 736 px of it. Its own heading is the summary, so folding costs the page nothing
+       and costs the scroll everything. never-meet.js opens it when it is the only answer. -->
+  <details class="never-meet" id="no-story" aria-labelledby="nm-title" hidden>
+    <summary><h2 id="nm-title"></h2></summary>
     <p class="nm-lead" id="nm-lead"></p>
     <div class="nm-grid" data-case="">
       <div class="nm-side">
@@ -242,7 +245,7 @@
       <p class="note" id="nm-hint" hidden></p>
       <p class="note" id="nm-examples"></p>
     </details>
-  </section>
+  </details>
 
     <section id="story-facts" hidden>
       <section class="story-below" aria-label="What the FDA table says">
@@ -372,7 +375,10 @@
       </section>
     </details>
 
-  <p class="disclaimer">For curiosity and learning, not for clinical decisions.</p>
+  <!-- the screen level copy. a body finding prints a louder one of its own inside the finding,
+       and two of the same sentence on one screen is one of them being ignored, so lab.js hides
+       this one when that one is up. Never both, never neither. -->
+  <p class="disclaimer" id="lab-disclaimer">For curiosity and learning, not for clinical decisions.</p>
 </main>
 
 <template id="still-template">

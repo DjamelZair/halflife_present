@@ -26,17 +26,25 @@
    chips in a 335px box and no sign that there is anything past the edge: at 390px the third one was
    simply invisible and the second was cut mid word. It wraps instead. A name too long for one line
    on its own still gets to break rather than push the page sideways. */
+/* One row that scrolls, not five stacked buttons. At 390 px a pair like "Carbamazepine +
+   warfarin" fills the width by itself, so wrapping gave every suggestion its own line and the
+   row cost 256 px to offer five things. Suggestions are a tour, not a menu, and the next chip
+   showing at the edge is the affordance. The keyboard still reaches them: focus scrolls the row. */
 .story-examples {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  overflow-x: auto;
   gap: var(--space-sm);
   padding-bottom: var(--space-xs);
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
 }
 
 .story-examples button {
-  max-width: 100%;
+  flex: none;
   min-height: var(--touch);
-  overflow-wrap: anywhere;
+  white-space: nowrap;
+  scroll-snap-align: start;
 }
 
 .story-progress {
@@ -595,6 +603,20 @@
   position: sticky;
   top: 0;
   z-index: 5;
+  /* subordinate to the heading above it. the inputs cannot take smaller text, 16 px is the floor
+     before an iPhone zooms on focus, so the weight comes off the surface instead: the strip
+     becomes one tray and the fields sit in it at page colour, which is darker than the tray in
+     both themes. That inverts what they were doing, standing proud of the page, and a control
+     that sits into its surround reads as a control rather than as a second title. */
+  background: var(--tray);
+  border-bottom: 0;
+  border-radius: var(--space-md);
+  padding: var(--space-sm);
+}
+.lab-pick.has-pair .pickers input {
+  background: var(--page);
+  border-color: var(--line);
+  border-radius: var(--space-sm);
 }
 
 .lab-pick.has-pair .pickers {
@@ -647,3 +669,26 @@
   color: var(--muted);
   margin: 0 0 var(--space-sm);
 }
+
+
+/* The clearance silence, folded. With a body finding on screen it is 736 px of "and the other
+   kind of answer is this shape", which is worth having and is not what he came for. Its own
+   heading is the summary, so nothing leaves the page, only the scroll. With no body finding it
+   is the whole answer and it is open. Same triangle as every other disclosure in the app. */
+#no-story > summary {
+  min-height: var(--touch);
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  cursor: pointer;
+  list-style: none;
+}
+#no-story > summary::marker, #no-story > summary::-webkit-details-marker { content: none; display: none; }
+#no-story > summary::before {
+  content: ""; flex: none; width: 0; height: 0;
+  border-left: 5px solid currentColor;
+  border-top: 4px solid transparent; border-bottom: 4px solid transparent;
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+#no-story[open] > summary::before { transform: rotate(90deg); }
+#no-story > summary > h2 { margin: 0; }
