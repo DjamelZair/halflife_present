@@ -3728,6 +3728,77 @@ def _js_strings(source: str) -> list[str]:
     return found
 
 
+def test_a_finding_is_never_described_by_how_the_app_is_built():
+    """CLAUDE.md: on screen there are drugs, enzymes, organs and sources, and nothing else.
+
+    Body side and clearance side are how this was built. He has never been told there are two
+    engines in here and he should not have to care, so a finding that introduces itself as "a
+    different kind of interaction" is answering a question nobody asked, in a vocabulary that
+    only makes sense to whoever wrote it.
+
+    The habit came from the months when clearance led the page and a body finding had to justify
+    being there. It had reached four places: a purple chip reading "A different kind of
+    interaction", a heading reading "In the body, not in the liver", both sitting on top of the
+    sentence that was the actual claim; "the PK model has nothing to say", which names a module
+    of ours as the thing with nothing to say; and two organ legends reading "no pharmacodynamic
+    finding for this pair", where "finding" is our own word for our own output.
+
+    The list below is phrases, not concepts, so it can only catch the habit in the shapes it has
+    already taken. It is a tripwire and not a proof, and the real check is reading a card and
+    asking whether a pharmacist who has never seen the repo would know what it is talking about.
+    """
+    banned = [
+        "different kind of interaction", "the other kind of interaction", "not in the liver",
+        "the pk model", "the pd model", "the body side", "the clearance side", "the pk side",
+        "the pd side", "pharmacodynamic finding", "pharmacokinetic finding", "the model above",
+        "rather than how they are cleared, so",
+    ]
+    spoken = []
+    for path in sorted((WEB / "js").glob("*.js")):
+        spoken += [(path.name, text) for text in _js_strings(path.read_text())]
+    for page in sorted(WEB.glob("*.html")):
+        # about.html is the one page whose job is to describe how this was built, to a stranger
+        # deciding whether to trust it. "The clearance side is FDA's own example tables" is the
+        # right sentence there and the wrong one over a finding. The rule is about findings.
+        if page.name == "about.html":
+            continue
+        # the text a browser shows, so a comment explaining the rule does not trip the rule
+        body = re.sub(r"<!--.*?-->", "", page.read_text(), flags=re.S)
+        spoken.append((page.name, re.sub(r"<[^>]+>", " ", body)))
+
+    offenders = [
+        f"{where}: {phrase}" for where, text in spoken for phrase in banned
+        if phrase in text.lower()
+    ]
+    assert not offenders, (
+        "these describe a finding by how the app is built:\n  " + "\n  ".join(offenders))
+
+
+def test_the_body_findings_heading_is_the_claim_itself():
+    """The heading says what was found, because the thing above an answer should not be a label.
+
+    One finding and the heading is that finding word for word, so the card below drops its own
+    copy rather than saying it twice in two sizes. Two findings and the heading cannot be either
+    without choosing, and must not be both joined up, which would be a combined claim with no
+    source, so it names the organ and the count and each card keeps its own claim.
+    """
+    page = (WEB / "index.html").read_text()
+    assert '<h2 id="pd-title"></h2>' in page, (
+        "the body section's heading carries text of its own again, so it is not the claim")
+    assert "pd-kind" not in page, "the kind badge is back"
+    assert 'id="pd-lead"' not in page, "the lead is back above the claim"
+
+    drawn = (WEB / "js/lab-pd.js").read_text()
+    assert 'byId("pd-title").textContent = alone' in drawn, "the heading is no longer written from the findings"
+    assert "if (!alone) card.append(el(\"h3\"" in drawn, (
+        "a single finding says its claim twice, as the heading and again as its card's own")
+    assert "Nothing about this changes how much of either drug is in the blood." in drawn, (
+        "the line that tells him not to expect a dose change is gone")
+    first = drawn.index('card.append(el("h3"')
+    assert drawn.index("pd-nochange") > first, (
+        "the dose line is back above the claim, which is where it was the problem")
+
+
 def test_a_drug_is_never_both_held_and_kept_out_of_the_same_group():
     """Browse draws both lists from one table, so a drug in both would contradict itself on screen.
 
@@ -4592,7 +4663,11 @@ def test_a_jewel_fill_carries_the_text_colour_its_own_contrast_allows():
             ratio = contrast(base[text], base[jewel])
             assert ratio >= 4.5, (
                 f"{sheet.name}: {text} on {jewel} is {ratio:.2f}:1, under the 4.5 text needs")
-    assert checked >= 2, "nothing matched, so this test stopped looking at anything"
+    # one case, not two, since 27 December 2026. The Lab's kind badge was the second and it is
+    # gone: it read "A different kind of interaction" over a body finding, which describes how
+    # this app is built rather than what it found. The guard stays so a stale regexp cannot turn
+    # this into a test of nothing, and the one case left is the topic tag on Today.
+    assert checked >= 1, "nothing matched, so this test stopped looking at anything"
 
 
 def test_the_public_page_never_claims_more_than_the_project_has():

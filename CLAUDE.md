@@ -601,6 +601,35 @@ why there is never a combined three way ratio and never a number on a body findi
     gap closed.** It is an opioid with a monoamine action, and the serotonin note above names opioids
     with serotonergic action as a class we cannot reach. A NET row makes tapentadol reachable by a
     different mechanism entirely. The drug being in the Lab says nothing about the gap it was named in.
+* **A finding is never described by how the app is built** (27 December 2026, and it is a rule
+  rather than a fix because it will happen again). A body finding opened with a purple chip
+  reading "A different kind of interaction" over a heading reading "In the body, not in the
+  liver", with the actual claim, "Both slow the heart's electrical conduction in the sinus and
+  AV node", directly underneath. So the card explained **what it is not**, above the line saying
+  what it is. Different from what: he has never been told there are two engines in here and he
+  should not have to care. It was a leftover from the months when clearance led the page and a
+  body finding had to justify existing. **Findings lead now, so nothing apologises for being the
+  answer.** The chip is gone, the claim is the heading, and "Nothing about this changes how much
+  of either drug is in the blood" stays, because it tells a pharmacist not to expect a dose
+  change, but as a supporting line inside the card rather than the first thing read.
+  **Body side and clearance side are how this was built. On screen there are only drugs,
+  enzymes, organs and sources.** The sweep of the other answer shapes found three more: "with no
+  victim and no perpetrator **the PK model** has nothing to say", which names a module of ours as
+  the thing with nothing to say and is now "there is no ratio to work out"; "**This side** is
+  built from the drugs FDA uses as clinical examples", now "these enzyme and transporter tables
+  are"; and two organ legends reading "**no pharmacodynamic finding** for this pair", where
+  finding is our own word for our own output, now "nothing is claimed here for this pair".
+  **The one exemption is `about.html`**, whose whole job is telling a stranger how this was built
+  so they can decide whether to trust it. "The clearance side is FDA's own example tables" is the
+  right sentence there and the wrong one over a finding.
+  `test_a_finding_is_never_described_by_how_the_app_is_built` holds a list of phrases, so it
+  catches the habit only in the shapes it has already taken: it is a tripwire, not a proof.
+  **With one finding the heading is that finding word for word** and the card drops its own copy,
+  because saying it twice in two sizes is the same noise the chip was. **With two it cannot be
+  either without choosing, and must not be both joined up**, which would be a combined claim with
+  no source, so it names the organ and the count and each card keeps its own claim.
+  `test_the_body_findings_heading_is_the_claim_itself`.
+
 * **Browse, the question the Lab cannot ask** (27 December 2026, `web/js/groups.js`,
   `web/css/groups.css`, routes `#groups` and `#groups?e=<effect>`). The Lab asks what two drugs
   do, which needs a pair before it answers anything. Browse asks **who else is in here**, which

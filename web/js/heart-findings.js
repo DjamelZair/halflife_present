@@ -23,8 +23,8 @@ export const FINDINGS = {
     lit: [],
     period: 0.92, avGap: 0.15, repolarise: 0.30,
     trace: "plain",
-    ecg: "Nothing is marked, because there is no finding here to mark.",
-    legend: [["Nothing lit", "no pharmacodynamic finding for this pair, so nothing is marked"]],
+    ecg: "Nothing is marked, because nothing is claimed here for this pair.",
+    legend: [["Nothing lit", "nothing is claimed here for this pair, so nothing is marked"]],
   },
   conduction: {
     id: "conduction",

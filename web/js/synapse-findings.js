@@ -38,7 +38,7 @@ export const FINDINGS = {
     // through the transporter, and how strongly the receiving side answers. the resting values, which
     // the other two are read against
     linger: 0.26, clears: true, answer: 1,
-    legend: [["Nothing lit", "no pharmacodynamic finding for this pair, so nothing is marked"]],
+    legend: [["Nothing lit", "nothing is claimed here for this pair, so nothing is marked"]],
   },
   reuptake: {
     id: "reuptake",

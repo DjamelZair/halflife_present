@@ -78,9 +78,11 @@ function wholeGroup(pd, item) {
   return line;
 }
 
-function finding(pd, item) {
+function finding(pd, item, alone) {
   const card = el("li", "pd-finding");
-  card.append(el("h3", null, `Both ${item.says}`));
+  // with one finding the section heading above is already this sentence, and saying it twice in
+  // two sizes is the same noise the chip was. With two, each card needs its own name again
+  if (!alone) card.append(el("h3", null, `Both ${item.says}`));
   if (item.qt) {
     card.append(el("p", "pd-gate", "Blocking the channel in a dish is not the same as prolonging QT in a "
       + "person, so this group needs the drug's own label to say so as well. Both labels below do."));
@@ -119,6 +121,12 @@ function finding(pd, item) {
   const grid = el("div", "pd-grid");
   for (const part of item.sides) grid.append(side(part));
   card.append(grid);
+
+  /* Worth a pharmacist's time and not worth the top of the card. It tells him not to expect a
+     dose change, which is a real thing to know, but it says what this is not, and what this is
+     belongs first. It used to be the lead sentence under the heading. */
+  card.append(el("p", "pd-nochange",
+    "Nothing about this changes how much of either drug is in the blood."));
 
   // after who these two are, the next question is who else, and it had no answer until now
   const whole = wholeGroup(pd, item);
@@ -245,17 +253,22 @@ export function showPd(pd, a, b) {
   const list = byId("pd-list");
   const none = byId("pd-none");
   const found = a && b ? pdFindings(pd, a, b) : [];
-  list.replaceChildren(...found.map((item) => finding(pd, item)));
-  const where = whereItLands(found);
-  // only written when there is something to lead. the section is hidden at zero anyway, but it used
-  // to say "in 0 ways" into the hidden element, and a false sentence sitting in the DOM waiting for
-  // someone to unhide it is still a false sentence
+  const alone = found.length === 1;
+  list.replaceChildren(...found.map((item) => finding(pd, item, alone)));
+  /* The heading is the claim.
+   *
+   * One finding and the heading is that finding, word for word, because there is nothing to
+   * choose between. Two and it cannot be either of them without picking one, and it must not be
+   * both joined up, which would be a combined claim we have no source for. So it says the one
+   * true thing that covers both, names the organ and the count, and each card below carries its
+   * own claim as its own heading.
+   *
+   * Only written when there is something to head. The section is hidden at zero anyway, but a
+   * false sentence sitting in a hidden element waiting for somebody to unhide it is still false. */
   if (found.length) {
-    byId("pd-lead").textContent = found.length === 1
-      ? `${title(a)} and ${b} both act on ${where}. Nothing about this changes how much of `
-        + `either drug is in the blood, which is why the model above has nothing to say about it.`
-      : `${title(a)} and ${b} act on ${where} in ${found.length} ways. None of this changes `
-        + `how much of either drug is in the blood.`;
+    byId("pd-title").textContent = alone
+      ? `${title(a)} and ${b} both ${found[0].says}`
+      : `${title(a)} and ${b} act on ${whereItLands(found)} in ${found.length} ways`;
   }
   section.hidden = found.length === 0;
   none.hidden = Boolean(found.length) || !a || !b;

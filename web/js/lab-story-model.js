@@ -110,16 +110,17 @@ export function buildNoFinding({ cyp, model, a, b }) {
   return { reason, drugs: { a, b }, gates, shared, weak, inTable, sharedNames: sorted.length ? list(sorted) : "" };
 }
 
-/* Rank 3 on every clearance answer: one sentence, always on screen, saying where this side stops.
+/* Rank 3 on every clearance answer: one sentence, always on screen, saying where the
+   tables under it stop.
    It is deliberately short and deliberately first, because the long version of the same thing used
    to be four paragraphs printed after the finding at the weight of the finding, and nobody reads a
    bound they have to wade to. Two facts and one instruction for reading a silence, nothing else.
 
    No number in it. The counts move with every FDA rebuild and they live in boundaryLine, which is
    built from the table at build time and now sits behind the disclosure where there is room. */
-export const CLEARANCE_BOUNDARY = "This side is built from the drugs FDA uses as clinical examples, "
-  + "not from every drug a CYP clears, and both of its tables stop at the US market. Nothing here is "
-  + "a clean bill of health.";
+export const CLEARANCE_BOUNDARY = "These enzyme and transporter tables are built from the drugs "
+  + "FDA uses as clinical examples, not from every drug a CYP clears, and both of them stop at the "
+  + "US market. Nothing here is a clean bill of health.";
 
 // these are the only pair links that are on screen every single morning, so between them they have
 // to reach every answer the Lab can give. A crawl on 27 December found the first three are all
@@ -205,7 +206,7 @@ export function noFindingWords(result) {
   return {
     title: "They meet, but in the same role",
     lead: `${cap(a)} and ${b} both act on ${result.sharedNames}, and both in the same role, so neither one is the `
-      + "substrate the other works on. With no victim and no perpetrator the PK model has nothing to say.",
+      + "substrate the other works on. With no victim and no perpetrator there is no ratio to work out.",
     hint: "Two drugs can still add up through what they do in the body rather than how they are cleared.",
   };
 }

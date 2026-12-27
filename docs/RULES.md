@@ -219,6 +219,8 @@ every colour `DESIGN.md` names existing in `tokens.css` exactly as the spec writ
 | A letter folded, never a word translated | Tested | `test_the_dutch_spellings_reach_their_english_substance`. ph/f, the final e and oo/o are spellings of one word; `-zuur` for acid is a translation. The misses are pinned so closing them is somebody's decision |
 | A name never changes under a search without the screen saying so | Tested | `test_the_molecule_screen_never_swaps_a_name_without_saying_so`. The Molecule screen retries a failed lookup with the EU spelling, and the line under the field names both spellings. A quiet substitution is the oseltamivir bug in a new place |
 | The boundary paragraph is reachable from the app | Tested | `test_the_public_page_never_claims_more_than_the_project_has`. about.html was reached from a CV and from GitHub, so the stranger had a route and the one reader it is about had none. One quiet link at the foot of Today |
+| A finding is never described by how the app is built | Tested | `test_a_finding_is_never_described_by_how_the_app_is_built`. A list of phrases, so it catches the habit only in the shapes it has already taken |
+| The body findings heading is the claim itself | Tested | `test_the_body_findings_heading_is_the_claim_itself` |
 | Every effect group is reachable without typing an address | Tested | `test_every_effect_group_is_reachable_without_typing_an_address` |
 | No count on the browse screen is typed into its prose | Tested | `test_no_number_on_the_browse_screen_is_typed_into_its_prose` |
 | A drug is never both held and kept out of the same group | Tested | `test_a_drug_is_never_both_held_and_kept_out_of_the_same_group` |
