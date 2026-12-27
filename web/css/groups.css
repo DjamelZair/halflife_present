@@ -1,0 +1,199 @@
+/* Browse the effect groups.
+ *
+ * No new visual language. Every value here is a token, and the shapes are the ones the Lab's body
+ * findings already use: a tray for a card, a hairline for a list, the pd-src rank for a source.
+ * The one thing this screen does that no other does is put the curiosity line first, and that is
+ * a decision about reading order rather than a new look.
+ */
+
+/* the same frame as the Lab, because it is the same kind of screen: a column under a floating
+   topbar and over a fixed tab bar, and both of those overlap anything that does not clear them */
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  padding-top: calc(env(safe-area-inset-top) + 72px);
+  padding-bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom) + var(--space-xl));
+}
+
+/* first on the page, so it cannot be read as a footnote to the list. It keeps the loud treatment
+   it has on a body finding, because it is guarding the same kind of claim */
+#groups-disclaimer {
+  margin: 0;
+}
+
+/* a step below the Lab's and Today's, because this heading is a whole claim rather than a word.
+   "Drugs that slow the heart's electrical conduction in the sinus and AV node" at --text-lg is
+   four lines at 390 px and reads as a banner instead of a title */
+.groups h1 {
+  margin: 0;
+  font: 600 var(--text-ml) var(--font-display);
+  line-height: 1.25;
+  max-width: 24ch;
+}
+
+.groups-lead {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  line-height: 1.55;
+  max-width: 62ch;
+}
+
+.groups-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin-top: var(--space-lg);
+}
+
+.groups-block h2 {
+  margin: 0;
+  font: 600 var(--text-md) var(--font-display);
+}
+
+.groups-block p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  line-height: 1.55;
+  max-width: 62ch;
+}
+
+/* the index: one tappable card per group, the whole card is the target */
+.groups-index {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.groups-card {
+  display: block;
+  padding: var(--space-md) var(--space-lg);
+  background: var(--tray);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  color: var(--text);
+  text-decoration: none;
+  transition: border-color var(--duration-fast) var(--ease-out);
+}
+
+.groups-card:hover,
+.groups-card:focus-visible { border-color: var(--accent); }
+
+.groups-card h3 {
+  margin: 0;
+  font: 600 var(--text-md) var(--font-display);
+  line-height: 1.3;
+}
+
+/* a count is a fact about our coverage, so it sits at the rank of a source line and not of a
+   headline. It is counted off the table every time it is drawn, never written into the prose */
+.groups-count {
+  margin: var(--space-xs) 0 0;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+}
+
+/* what we claim the target does, and who said so. The same shape as the Lab's basis fold, open
+   here because on this screen it is the argument rather than the small print */
+.groups-basis,
+.groups-refusals {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.groups-basis li,
+.groups-refusals li {
+  margin: 0;
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--line);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  line-height: 1.55;
+}
+
+.groups-basis li:first-child,
+.groups-refusals li:first-child { padding-top: 0; border-top: 0; }
+
+.groups-basis strong,
+.groups-refusals strong { color: var(--text); font-weight: 600; }
+
+/* the members. A name is a way to that drug's own page, so each one is a real target and the row
+   wraps rather than scrolling: this is a list to read, not a tour to swipe */
+.groups-members {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-lg);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.groups-members li { margin: 0; }
+
+/* still a 44 px target, because a name is a way to that drug's own page and a phone has to be
+   able to hit it. The height comes from the target and not from a box around it */
+.groups-members .text-link {
+  min-height: var(--touch);
+  font-size: var(--text-sm);
+}
+
+/* the ways in, from the Lab. Both are offers rather than answers, so both sit at the quiet rank */
+.pd-whole,
+.groups-way-in {
+  margin: var(--space-sm) 0 0;
+  font-size: var(--text-sm);
+}
+
+.groups-way-in .text-link,
+.pd-whole .text-link { min-height: var(--touch); }
+
+/* button-quiet sets a min-height and nothing else, which an inline anchor ignores. The Lab's own
+   quiet buttons are <button> elements and get it for free; this one is a link, so it has to be
+   told to be a box before a height means anything to it */
+.groups-to-lab {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+/* one rule, then who it caught. The heading is a sentence rather than a title because the rule is
+   the point and the drug names underneath are its consequence */
+.groups-rule {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--line);
+}
+
+.groups-rule:first-of-type { padding-top: 0; border-top: 0; }
+
+.groups-rule h3 {
+  margin: 0;
+  color: var(--text);
+  font: 500 var(--text-sm) / 1.55 var(--font-body);
+  max-width: 62ch;
+}
+
+/* the ATC code beside the name is the whole reason that drug is out, so it travels with the name.
+   --faint was the obvious token for a small grey code and it was the wrong one: 4.18:1 in dark and
+   3.39:1 in light at 12 px, under a rule that wants 4.5. The comment above says this code is the
+   argument, so it cannot be drawn in the ink reserved for things that are not */
+.groups-aside {
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+
+/* the way back sits between the title and the lead, and both the paragraph's own margin and the
+   column's gap were spacing it, which left a hole the size of a paragraph under the title */
+.groups .lab-back { margin: 0; }

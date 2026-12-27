@@ -5,10 +5,12 @@ import { renderMoleculeScreen, showHydrogensInLegend } from "./molecule-screen.j
 import { labUnavailable, openFromHash, setupLab } from "./lab.js";
 import { setStoryActive, setStoryTheme, setupStory } from "./lab-story.js";
 import { euMatch, loadEu } from "./eu.js";
+import { renderGroups } from "./groups.js";
 import { displayName, findCompound, moleculeCard, renameNote, structureFor, suggestions } from "./lookup.js";
 import { repaintOrgans } from "./organ-card.js";
 
-const VIEWS = ["today", "molecule", "lab"];
+// groups is a view and not a tab: see the comment on the way in, in the Lab
+const VIEWS = ["today", "molecule", "lab", "groups"];
 const THEME_KEY = "halflife-theme";
 let labReady = false;
 const root = document.documentElement;
@@ -76,6 +78,9 @@ function showView() {
     openFromHash(brief?.pair);
   }
   setStoryActive(view === "lab");
+  if (view === "groups") {
+    renderGroups(pdTable, new URLSearchParams(location.hash.split("?")[1] ?? "").get("e"));
+  }
   if (dataReady) showLookup(view === "molecule" ? new URLSearchParams(location.hash.split("?")[1] ?? "").get("q") : null, view);
   window.scrollTo(0, 0);
 }
@@ -313,6 +318,9 @@ async function load() {
     }
     dataReady = true;
     const [view, rest] = location.hash.slice(1).split("?");
+    // somebody can land on a group page from a link before any of this arrived, and showView
+    // already drew the placeholder. Draw it again now that there is something to draw
+    if (view === "groups") renderGroups(pdTable, new URLSearchParams(rest ?? "").get("e"));
     showLookup(view === "molecule" ? new URLSearchParams(rest ?? "").get("q") : null, view === "molecule" ? view : "today");
     startScene();
   } catch (e) {

@@ -601,6 +601,52 @@ why there is never a combined three way ratio and never a number on a body findi
     gap closed.** It is an opioid with a monoamine action, and the serotonin note above names opioids
     with serotonergic action as a class we cannot reach. A NET row makes tapentadol reachable by a
     different mechanism entirely. The drug being in the Lab says nothing about the gap it was named in.
+* **Browse, the question the Lab cannot ask** (27 December 2026, `web/js/groups.js`,
+  `web/css/groups.css`, routes `#groups` and `#groups?e=<effect>`). The Lab asks what two drugs
+  do, which needs a pair before it answers anything. Browse asks **who else is in here**, which
+  the data already answers per drug and which had no screen. One index of the groups by organ,
+  one page per group: what we claim the target does and who says so, the drugs we hold, the
+  drugs a gate kept out and why, and where the group stops.
+  **No count anywhere in it is typed in.** Every number is counted off the table as the page is
+  drawn, because a number in prose is a number that goes stale the next rebuild and nothing
+  notices. `test_no_number_on_the_browse_screen_is_typed_into_its_prose`.
+  **The curiosity line comes first here and nowhere else.** Everywhere else it follows an answer,
+  because an answer is the thing being qualified. Here the page is a list of drug names under a
+  heading about the heart, which reads as a warning list from the first glance, so the sentence
+  that says it is not one has to arrive before the names do.
+  **The refusals are grouped by the gate, not listed by the drug**, and that is the half of the
+  screen no other tool has. The first version printed one paragraph per refused drug, which on
+  the conduction group was six dihydropyridines saying the same sentence with a different ATC
+  code and four beta-1 agonists saying another one four times: 4,197 px to say three things, and
+  it read as fourteen separate judgements when it is three rules applied fourteen times. Saying
+  the rule once and naming who it caught is both shorter (2,908 px) and truer, and it is the same
+  position as everywhere else here, that a rule applied to the table beats a decision per drug.
+  The two sourced tissue exclusions keep a paragraph each, because there the reason really is
+  about that drug and carries its own paper.
+  **Reachability, the standing step, answered in three routes.** A body finding links to its
+  whole group, which is the route that arrives by itself: an odd day's interaction of the day is
+  a body pair, so the morning push lands on a card that offers it. The Lab's silence about a pair
+  offers the index, which is the moment "what do you hold, then" is the next question. The Lab's
+  examples offer it too, for somebody with no pair in mind. There is **no fourth tab**, and that
+  is the open question rather than a decision: the three routes are real but all of them are
+  inside the Lab, so browse is a room off a room.
+  `test_every_effect_group_is_reachable_without_typing_an_address`.
+  **Two data rules the screen needed and nothing was checking.** A drug may never be both held
+  and kept out of the same group, which the python already enforced by dropping a refusal for a
+  group the drug is in anyway, and which browse is the first place to print one above the other.
+  And every refusal must land in a group: a direction refusal carries a target and no effect, so
+  browse reads the group back off the target, and a refused target that is not in the effect
+  table would leave its reasons on no page at all.
+  **Measured**: page height and heading order at 390 px on the index and three group pages, every
+  tap target on them, and both themes on the index and the QT page. **Did not measure**: the
+  other three group pages in light, anything above 390 px wide, the screen with a slow connection
+  where `pd.json` has not arrived and the placeholder shows, and anything about the
+  Molecule screen, which browse now links into once per drug name.
+  **One thing the list found immediately**, which is the argument for writing it: the ATC code
+  beside a kept-out drug was `--faint`, 4.18:1 in dark and 3.39:1 in light at 12 px, under a rule
+  that wants 4.5. The code is the whole reason that drug is out, so it is `--text-secondary` now,
+  8.92 and 7.13.
+
 * **A model that predicts interactions: two refusals that stand, and one path being explored**
   (27 December 2026, after counting rather than arguing). The sketch this came from is deleted
   on purpose: this repo is for a pharmacist, not a place to think out loud about models.

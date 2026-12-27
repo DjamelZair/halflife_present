@@ -3689,6 +3689,140 @@ def test_the_qt_matcher_throws_away_a_sentence_about_another_drug_or_a_denial():
 
 WEB = config.ROOT / "web"
 
+
+def _js_strings(source: str) -> list[str]:
+    """Every string literal in a JavaScript file, by walking it rather than matching it.
+
+    Quotes nest in JavaScript (a template literal holds expressions, an expression holds a
+    string), so a regexp over quoted runs silently loses its place. This tracks what it is
+    inside instead, which is the only way to be sure the prose really was looked at.
+    """
+    found, text, quote, i = [], [], "", 0
+    comment = None
+    while i < len(source):
+        pair, here = source[i:i + 2], source[i]
+        if comment:
+            if source.startswith(comment, i):
+                i += len(comment)
+                comment = None
+                continue
+            i += 1
+        elif quote:
+            if here == "\\":
+                i += 2
+            elif here == quote:
+                found.append("".join(text))
+                text, quote = [], ""
+                i += 1
+            else:
+                text.append(here)
+                i += 1
+        elif pair in ("//", "/*"):
+            comment = "\n" if pair == "//" else "*/"
+            i += 2
+        elif here in "\"'`":
+            quote = here
+            i += 1
+        else:
+            i += 1
+    return found
+
+
+def test_a_drug_is_never_both_held_and_kept_out_of_the_same_group():
+    """Browse draws both lists from one table, so a drug in both would contradict itself on screen.
+
+    The python already drops a refusal for a group the drug is in anyway, because that is a route
+    that did not happen rather than a silence. Nothing was checking it, and the browse screen is
+    the first place the two lists are printed one above the other, where the contradiction would
+    be plain. 32 drugs we hold and 14 we kept out has to mean 46 different drugs.
+    """
+    from halflife.interactions import pd as pd_side
+    table = pd_side.table_json()
+    by_target = {row["target"]: row["effect"] for row in table["targets"]}
+    for effect in table["effects"]:
+        held = {drug for drug, groups in table["drugs"].items() if effect in groups}
+        kept_out = {
+            drug
+            for drug, reasons in table["unclaimed"].items()
+            for reason in reasons
+            if (reason.get("effect") or by_target.get(reason["target"])) == effect
+        }
+        assert not held & kept_out, (
+            f"{sorted(held & kept_out)} are listed as both in and out of {effect}")
+
+
+def test_every_refusal_lands_in_a_group_rather_than_nowhere():
+    """A reason nobody can reach is the reachability failure again, in the data this time.
+
+    The direction gate refuses before a group is chosen, so those reasons carry a target and no
+    effect, and browse reads the group back off the target. That only works while every refused
+    target is in the effect table. A target that is not leaves its refusals on no page at all:
+    the drug says "no body effect claimed" in the picker and the reason exists in the JSON with
+    nowhere to print it.
+    """
+    from halflife.interactions import pd as pd_side
+    table = pd_side.table_json()
+    by_target = {row["target"]: row["effect"] for row in table["targets"]}
+    homeless = [
+        f"{drug}: {reason['target']} ({reason['why']})"
+        for drug, reasons in table["unclaimed"].items()
+        for reason in reasons
+        if not (reason.get("effect") or by_target.get(reason["target"]))
+    ]
+    assert not homeless, "these refusals belong to no group and appear on no page:\n  " + \
+        "\n  ".join(homeless)
+
+
+def test_no_number_on_the_browse_screen_is_typed_into_its_prose():
+    """Every count on browse is counted off the table as the page is drawn.
+
+    CLAUDE.md already says this about the boundary numbers: "Never type those numbers into prose,
+    they move with the table." Browse is made almost entirely of counts, so the rule needed a
+    check rather than a habit. The numbers in the comments are the record of a measurement and
+    stay; a number in a string is one the next rebuild makes a lie.
+    """
+    # a count is read off the table, so in the source it is always an interpolation. Take those
+    # out, and anything left that is prose (long enough to be a sentence rather than a tag name
+    # or a class) must carry no digit at all.
+    #
+    # The first version of this test pattern-matched quoted runs and could not fail: a template
+    # literal with quotes inside it, `${"aeiou".includes(x)}`, puts the scan out of phase and the
+    # prose after it stops being seen as a string. A real pass over the characters instead, which
+    # is what a one minute break test found.
+    offenders = [
+        text for text in _js_strings((WEB / "js/groups.js").read_text())
+        if len(text) > 12 and re.search(r"\d", re.sub(r"\$\{[^}]*\}", "", text))
+    ]
+    assert not offenders, f"a count is written into the prose instead of counted: {offenders}"
+
+
+def test_every_effect_group_is_reachable_without_typing_an_address():
+    """The standing review step, answered for browse. Name the route from the morning push.
+
+    Three routes, and the first is the one that arrives by itself. An odd day's interaction of the
+    day is a body pair, a body pair draws a finding card, and that card links to the whole group.
+    The second is the Lab's silence about a pair, which is the moment "what do you hold, then" is
+    the next question. The third is the Lab's examples, for somebody with no pair in mind. The
+    index then links every group, so no group needs its own route.
+
+    web/groups.html does not exist on purpose: this is a view inside the one page app, like the
+    Lab, and not a fourth unlinked prototype.
+    """
+    finding = (WEB / "js/lab-pd.js").read_text()
+    assert "#groups?e=" in finding, "a body finding no longer links to its whole group"
+    assert 'href: "#groups"' in finding, "the Lab's silence no longer offers the groups"
+    assert 'href="#groups"' in (WEB / "index.html").read_text(), (
+        "the Lab's examples no longer offer the groups")
+
+    groups = (WEB / "js/groups.js").read_text()
+    assert "#groups?e=${encodeURIComponent(effect)}" in groups, (
+        "the index no longer links each group, so a group is reachable only by typing its id")
+
+    app = (WEB / "js/app.js").read_text()
+    assert '"groups"' in app and "renderGroups" in app, "the route is not wired into the app"
+
+
+
 # A greyscale value is not a colour choice: pure white and pure black are lighten and darken, and an
 # SVG mask stop is a luminance, not a tone. Those stay out of the tokens file on purpose.
 _HEX = re.compile(r"#([0-9A-Fa-f]{3,8})(?![0-9A-Za-z_-])")
@@ -4016,13 +4150,21 @@ def test_every_screen_says_what_the_app_is_for():
     html = (WEB / "index.html").read_text()
     sentence = "For curiosity and learning, not for clinical decisions"
     views = [(m.group(1), m.start()) for m in re.finditer(r'<main id="(view-[a-z]+)"', html)]
-    assert len(views) == 3, f"expected three screens, found {[v[0] for v in views]}"
+    assert len(views) == 4, f"expected four screens, found {[v[0] for v in views]}"
     bounds = [s for _, s in views] + [len(html)]
     for (name, _), start, end in zip(views, bounds, bounds[1:]):
         segment = html[start:end]
         assert sentence in segment, f"{name} does not say what the app is for"
         if name == "view-lab":
             assert "disclaimer-loud" in segment, "the body finding's disclaimer is not the loud one"
+        if name == "view-groups":
+            # the one screen where the sentence comes first, and the reason is the reading order:
+            # a list of drug names under a heading about the heart reads as a warning list from
+            # the first glance, so the line that says it is not one has to arrive before the names
+            assert "disclaimer-loud" in segment, "the group screen's disclaimer is not the loud one"
+            assert segment.index(sentence) < segment.index("<h1"), (
+                "the curiosity line is no longer the first thing on the group screen. Everywhere "
+                "else it follows an answer; here it has to precede the list")
 
 
 def test_the_today_screen_is_in_the_order_the_spec_puts_it_in():

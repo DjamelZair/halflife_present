@@ -27,6 +27,7 @@
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/organ.css">
 <link rel="stylesheet" href="css/lab-story.css">
+<link rel="stylesheet" href="css/groups.css">
 <script type="importmap">
   {"imports": {"three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/"}}
 </script>
@@ -175,6 +176,22 @@
     <h1>No molecule today</h1>
     <p>It will be back with the next brief.</p>
   </div>
+</main>
+
+<!-- Browse the effect groups. The Lab needs a pair before it can answer anything, and "who else
+     is in here" is the same data asked the other way round, with no screen until now.
+     The curiosity line is FIRST on this screen and nowhere else in the app. Everywhere else it
+     follows an answer, because an answer is what has to be qualified. Here the thing being read
+     is a list of drug names, and a list of names under a heading about the heart reads as a
+     warning list from the first glance, so the sentence that says it is not one has to arrive
+     before the names do. -->
+<main id="view-groups" data-view="groups" class="column groups" hidden>
+  <p class="disclaimer disclaimer-loud" id="groups-disclaimer">For curiosity and learning, not for clinical decisions.
+    A group is a list of drugs that push the same way on one part of the body. It is not a list of
+    drugs to avoid, not a ranking, and it carries no amount and no advice.</p>
+  <h1 id="groups-title">Effect groups</h1>
+  <p class="lab-back"><a class="text-link" id="groups-back" href="#groups" hidden>All the effect groups</a></p>
+  <div id="groups-body"></div>
 </main>
 
 <main id="view-lab" data-view="lab" class="column lab" hidden>
@@ -328,6 +345,11 @@
            recommendations. it says what they are: a tour of the answers, not a ranking -->
       <h2 class="story-examples-head" id="examples-head">Examples of what this lab can answer</h2>
       <div class="story-examples" id="examples"></div>
+      <!-- the third way in, for somebody with no pair in mind. The Lab cannot answer anything
+           until two names are in the fields, and "who is in this group" is the same data with no
+           pair required, so the offer belongs beside the examples rather than above the answer -->
+      <p class="groups-way-in"><a class="text-link" href="#groups">Or browse the effect groups, no
+        pair needed</a></p>
     </section>
 
     <details class="story-nerds" id="nerds">

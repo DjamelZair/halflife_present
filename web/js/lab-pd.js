@@ -59,7 +59,26 @@ function side(part) {
   return box;
 }
 
-function finding(item) {
+/** The way out of a pair and into the whole group.
+ *
+ *  The reachability step, answered for the browse screen. This is the route that arrives by itself
+ *  every morning: the push lands on a pair, an odd day's pair is a body pair, and a body pair draws
+ *  this card. Without a link here, browse would be a screen reached by typing an address, which is
+ *  the same failure as a page nothing links to. The count is read off the table rather than written
+ *  down, so it cannot go stale. */
+function wholeGroup(pd, item) {
+  const held = Object.values(pd?.drugs ?? {}).filter((groups) => item.effect in groups).length;
+  if (!held) return null;
+  const line = el("p", "pd-whole");
+  line.append(Object.assign(document.createElement("a"), {
+    className: "text-link",
+    href: `#groups?e=${encodeURIComponent(item.effect)}`,
+    textContent: `All ${held} drugs we hold that ${item.says}`,
+  }));
+  return line;
+}
+
+function finding(pd, item) {
   const card = el("li", "pd-finding");
   card.append(el("h3", null, `Both ${item.says}`));
   if (item.qt) {
@@ -100,6 +119,10 @@ function finding(item) {
   const grid = el("div", "pd-grid");
   for (const part of item.sides) grid.append(side(part));
   card.append(grid);
+
+  // after who these two are, the next question is who else, and it had no answer until now
+  const whole = wholeGroup(pd, item);
+  if (whole) card.append(whole);
 
   // our own part of the reasoning, the bit a pharmacist should be able to argue with
   const basis = el("details", "pd-basis");
@@ -222,7 +245,7 @@ export function showPd(pd, a, b) {
   const list = byId("pd-list");
   const none = byId("pd-none");
   const found = a && b ? pdFindings(pd, a, b) : [];
-  list.replaceChildren(...found.map(finding));
+  list.replaceChildren(...found.map((item) => finding(pd, item)));
   const where = whereItLands(found);
   // only written when there is something to lead. the section is hidden at zero anyway, but it used
   // to say "in 0 ways" into the hidden element, and a false sentence sitting in the DOM waiting for
@@ -236,7 +259,17 @@ export function showPd(pd, a, b) {
   }
   section.hidden = found.length === 0;
   none.hidden = Boolean(found.length) || !a || !b;
-  if (!none.hidden) none.textContent = nothingFound(pd, a, b);
+  if (!none.hidden) {
+    none.textContent = nothingFound(pd, a, b);
+    /* The second way in, and the moment it is worth most. A silence about a pair is exactly when
+       "what do you hold, then" is the next question, and until now it had no answer on screen.
+       The offer is about our coverage and not about this pair, so it reads as a change of
+       subject rather than as a softening of the silence. */
+    none.append(" ", Object.assign(document.createElement("a"), {
+      className: "text-link", href: "#groups",
+      textContent: "See the effect groups we do hold",
+    }));
+  }
   return found.length;
 }
 
