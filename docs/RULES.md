@@ -221,7 +221,7 @@ every colour `DESIGN.md` names existing in `tokens.css` exactly as the spec writ
 | The boundary paragraph is reachable from the app | Tested | `test_the_public_page_never_claims_more_than_the_project_has`. about.html was reached from a CV and from GitHub, so the stranger had a route and the one reader it is about had none. One quiet link at the foot of Today |
 | A finding is never described by how the app is built | Tested | `test_a_finding_is_never_described_by_how_the_app_is_built`. A list of phrases, so it catches the habit only in the shapes it has already taken |
 | The body findings heading is the claim itself | Tested | `test_the_body_findings_heading_is_the_claim_itself` |
-| Every effect group is reachable without typing an address | Tested | `test_every_effect_group_is_reachable_without_typing_an_address` |
+| A group is reached by its own name inside a finding and by nothing else | Tested | `test_a_group_is_reached_by_its_own_name_inside_a_finding_and_by_nothing_else`. No tab, no index, no second door: browse is a loop off the Lab |
 | No count on the browse screen is typed into its prose | Tested | `test_no_number_on_the_browse_screen_is_typed_into_its_prose` |
 | A drug is never both held and kept out of the same group | Tested | `test_a_drug_is_never_both_held_and_kept_out_of_the_same_group` |
 | Every refusal lands in a group rather than nowhere | Tested | `test_every_refusal_lands_in_a_group_rather_than_nowhere` |

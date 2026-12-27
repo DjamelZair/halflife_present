@@ -652,22 +652,31 @@ why there is never a combined three way ratio and never a number on a body findi
   position as everywhere else here, that a rule applied to the table beats a decision per drug.
   The two sourced tissue exclusions keep a paragraph each, because there the reason really is
   about that drug and carries its own paper.
-  **Reachability, the standing step, answered in three routes.** A body finding links to its
-  whole group, which is the route that arrives by itself: an odd day's interaction of the day is
-  a body pair, so the morning push lands on a card that offers it. The Lab's silence about a pair
-  offers the index, which is the moment "what do you hold, then" is the next question. The Lab's
-  examples offer it too, for somebody with no pair in mind. There is **no fourth tab**, and that
-  is the open question rather than a decision: the three routes are real but all of them are
-  inside the Lab, so browse is a room off a room.
-  `test_every_effect_group_is_reachable_without_typing_an_address`.
+  **No fourth tab, no index, one way in: the group's own name inside a claim** (decided 27
+  December 2026, after it was built with three routes and an index of all six groups). Browse is
+  not a destination. It is the Lab's own question the other way round: a pair asks whether these
+  two collide, a group asks who else is in this one, and that is the same relationship three
+  drugs at once has. So the route in is the effect group's name **wherever it already appears**,
+  which is inside the claim: he reads "both slow the heart's electrical conduction in the sinus
+  and AV node", taps the part of it that names the group, and sees who else is in there with the
+  exclusions beside them. The way out is a drug name, which puts that drug in the Lab's first
+  field. **Lab, group, Lab**, and a loop needs no front door.
+  The index and the other two routes went together, because they were the same mistake: a tab
+  would have given browse its own blank first screen and its own orphan problem, and an index
+  reached from the Lab's examples and the Lab's silence is that screen without the tab. **This
+  project has had four orphan pages already.** `#groups` with no group in it falls back to the
+  Lab rather than to an empty page.
+  `test_a_group_is_reached_by_its_own_name_inside_a_finding_and_by_nothing_else`.
   **Two data rules the screen needed and nothing was checking.** A drug may never be both held
   and kept out of the same group, which the python already enforced by dropping a refusal for a
   group the drug is in anyway, and which browse is the first place to print one above the other.
   And every refusal must land in a group: a direction refusal carries a target and no effect, so
   browse reads the group back off the target, and a refused target that is not in the effect
   table would leave its reasons on no page at all.
-  **Measured**: page height and heading order at 390 px on the index and three group pages, every
-  tap target on them, and both themes on the index and the QT page. **Did not measure**: the
+  **Measured**: page height and heading order at 390 px on three group pages, every tap target on
+  them, both themes on the group page, the loop end to end in the browser (claim link to group,
+  drug name to Lab, `#groups` with no group to Lab), and the three clearance silences and the
+  Molecule screen after the architecture sweep changed strings in both. **Did not measure**: the
   other three group pages in light, anything above 390 px wide, the screen with a slow connection
   where `pd.json` has not arrived and the placeholder shows, and anything about the
   Molecule screen, which browse now links into once per drug name.

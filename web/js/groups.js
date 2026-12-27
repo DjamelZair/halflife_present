@@ -1,8 +1,11 @@
-// Browse the effect groups: the six lists, and one page per list.
+// One effect group: who is in it, who a gate kept out, and why.
 //
-// This screen asks the question the Lab cannot. The Lab asks "what do these two do", which needs a
-// pair before it can answer anything. This asks "who else is in here", which is the same question
-// the data already answers per drug and had no screen for.
+// This is not a destination and it has no front door. It is the Lab's own question asked the
+// other way round: a pair asks whether these two collide, a group asks who else is in this one.
+// So the only way in is the group's own name inside a finding, and the way out is a drug name,
+// which puts that drug in the Lab. Lab, group, Lab. There was an index of all six for a few
+// hours and it went with the fourth tab that would have led to it: a list of groups nobody
+// asked for is a blank first screen, and this project has had four orphan pages already.
 //
 // It holds no pharmacology of its own, exactly like pd.js. Every sentence below is either the
 // group's own `says` line out of data/pd.json, a reason the python gate already recorded, or a
@@ -118,10 +121,7 @@ function refusalRule(pd, why, target, items) {
   const names = el("ul", "groups-members");
   for (const item of items) {
     const row = el("li");
-    row.append(Object.assign(document.createElement("a"), {
-      className: "text-link", href: `#molecule?q=${encodeURIComponent(item.drug)}`,
-      textContent: title(item.drug),
-    }));
+    row.append(drugLink(item.drug));
     // the code is the whole reason this drug is out, so it belongs beside the name and not in a
     // sentence somewhere above it
     const codes = (item.codes ?? []).join(", ");
@@ -146,16 +146,25 @@ function refusalRule(pd, why, target, items) {
   return box;
 }
 
+/** A drug name, and the way back into the Lab with it already in the first field.
+ *
+ *  Not the Molecule screen, which was where these pointed first. The question this page answers
+ *  is "who else is in here", and the next thought after reading a name in that list is "what
+ *  about that one and this one", which is a pair and belongs in the Lab. The Molecule screen has
+ *  its own search for the other question. */
+function drugLink(drug) {
+  return Object.assign(document.createElement("a"), {
+    className: "text-link", href: `#lab?a=${encodeURIComponent(drug)}&b=`, textContent: title(drug),
+  });
+}
+
 function memberList(list) {
   // not the chips class: a chip in this app is a role on a drug and means something. These are
   // names, and fifty one pills is a wall rather than a list
   const chips = el("ul", "groups-members");
   for (const item of list) {
     const row = el("li");
-    row.append(Object.assign(document.createElement("a"), {
-      className: "text-link", href: `#molecule?q=${encodeURIComponent(item.drug)}`,
-      textContent: title(item.drug),
-    }));
+    row.append(drugLink(item.drug));
     chips.append(row);
   }
   return chips;
@@ -221,56 +230,20 @@ function groupPage(pd, effect) {
   stops.push(link);
   parts.push(section("Where this group stops", ...stops));
 
-  const toLab = el("p");
-  toLab.append(Object.assign(document.createElement("a"), {
-    className: "button-quiet groups-to-lab", href: "#lab", textContent: "Try two of them in the Lab",
-  }));
-  parts.push(toLab);
-  return parts;
-}
-
-/** The six, by the organ they act on. */
-function indexPage(pd) {
-  byId("groups-title").textContent = "Effect groups";
-  const parts = [el("p", "groups-lead", "An effect group is a list of drugs that push the same way "
-    + "on one part of the body. When two drugs are in the same group, the Lab says so. This is the "
-    + "same question asked the other way round: who else is in here, and who did we keep out.")];
-
-  const organs = [...new Set(Object.values(pd.effects).map((e) => e.organ))].sort();
-  for (const organ of organs) {
-    const cards = el("ul", "groups-index");
-    for (const [effect, meta] of Object.entries(pd.effects).sort()) {
-      if (meta.organ !== organ) continue;
-      const item = el("li");
-      const anchor = Object.assign(document.createElement("a"), {
-        className: "groups-card", href: `#groups?e=${encodeURIComponent(effect)}`,
-      });
-      anchor.append(el("h3", null, `Drugs that ${meta.says}`));
-      const held = members(pd, effect).length;
-      const kept = refused(pd, effect).length;
-      anchor.append(el("p", "groups-count",
-        `${plural(held, "drug", "drugs")} held` + (kept ? `, ${kept} kept out` : "")));
-      item.append(anchor);
-      cards.append(item);
-    }
-    parts.push(section(`In the ${organ}`, cards));
-  }
   return parts;
 }
 
 /**
- * Draw the browse screen, index or one group.
+ * Draw one effect group.
  *
- * An unknown effect in the address falls back to the index rather than to an empty page, because
- * the address is the only way in here that a person can mistype.
+ * No effect in the address, or one we do not hold, goes to the Lab. There is no index to fall
+ * back to on purpose, and an empty page that says nothing would be the orphan screen this was
+ * built without.
  */
 export function renderGroups(pd, effect) {
-  const body = byId("groups-body");
-  if (!pd?.effects) {
-    body.replaceChildren(el("p", "groups-lead", "The effect groups have not loaded yet."));
+  if (!effect || !(pd?.effects && effect in pd.effects)) {
+    if (pd?.effects) location.hash = "#lab";
     return;
   }
-  const one = effect && pd.effects[effect] ? effect : null;
-  byId("groups-back").hidden = !one;
-  body.replaceChildren(...(one ? groupPage(pd, one) : indexPage(pd)));
+  byId("groups-body").replaceChildren(...groupPage(pd, effect));
 }

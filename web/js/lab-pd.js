@@ -1,8 +1,10 @@
 // Draws the pharmacodynamic findings under the Lab's PK story.
 //
-// It is marked as a different kind of thing on purpose. A PK finding is a claim about a concentration and
-// has a model behind it. This is a claim about two drugs pushing the same way in one organ, and it has no
-// model behind it at all, so it never shows a number and says where every part of it came from.
+// The difference from a clearance answer is real and is not announced: a clearance answer is a claim
+// about a concentration with a model behind it, this is a claim about two drugs pushing the same way
+// in one organ with no model at all. So this one never shows a number and says where every part of it
+// came from. That is how it differs, and the screen shows it rather than saying it, because "a
+// different kind of interaction" is a sentence about our architecture and he is here for his patient.
 
 import { pdFindings, pdKnows, pdUnclaimed, restsOn } from "./pd.js";
 import { clearOrgans } from "./organ-card.js";
@@ -59,30 +61,32 @@ function side(part) {
   return box;
 }
 
-/** The way out of a pair and into the whole group.
+/** The claim, with the effect group's own name as the way into it.
  *
- *  The reachability step, answered for the browse screen. This is the route that arrives by itself
- *  every morning: the push lands on a pair, an odd day's pair is a body pair, and a body pair draws
- *  this card. Without a link here, browse would be a screen reached by typing an address, which is
- *  the same failure as a page nothing links to. The count is read off the table rather than written
- *  down, so it cannot go stale. */
-function wholeGroup(pd, item) {
-  const held = Object.values(pd?.drugs ?? {}).filter((groups) => item.effect in groups).length;
-  if (!held) return null;
-  const line = el("p", "pd-whole");
-  line.append(Object.assign(document.createElement("a"), {
-    className: "text-link",
+ *  The route in is the group's name wherever it already appears, and not a line of its own. It
+ *  used to be a separate "All 32 drugs we hold that slow the heart's..." under the two sides,
+ *  which is the same words a second time and a second thing to notice. He reads the claim, taps
+ *  the part of it that names the group, and sees who else is in there.
+ *
+ *  Only the group's name is the link. "Amiodarone and verapamil both" is about this pair and
+ *  leads nowhere, so it stays plain text, and what is underlined is exactly what the next page
+ *  is about. */
+function claim(item, lead) {
+  const node = el(lead ? "h2" : "h3");
+  node.append(document.createTextNode(`${lead} `));
+  node.append(Object.assign(document.createElement("a"), {
+    className: "pd-claim-link",
     href: `#groups?e=${encodeURIComponent(item.effect)}`,
-    textContent: `All ${held} drugs we hold that ${item.says}`,
+    textContent: item.says,
   }));
-  return line;
+  return node;
 }
 
-function finding(pd, item, alone) {
+function finding(item, alone) {
   const card = el("li", "pd-finding");
   // with one finding the section heading above is already this sentence, and saying it twice in
   // two sizes is the same noise the chip was. With two, each card needs its own name again
-  if (!alone) card.append(el("h3", null, `Both ${item.says}`));
+  if (!alone) card.append(claim(item, "Both"));
   if (item.qt) {
     card.append(el("p", "pd-gate", "Blocking the channel in a dish is not the same as prolonging QT in a "
       + "person, so this group needs the drug's own label to say so as well. Both labels below do."));
@@ -127,10 +131,6 @@ function finding(pd, item, alone) {
      belongs first. It used to be the lead sentence under the heading. */
   card.append(el("p", "pd-nochange",
     "Nothing about this changes how much of either drug is in the blood."));
-
-  // after who these two are, the next question is who else, and it had no answer until now
-  const whole = wholeGroup(pd, item);
-  if (whole) card.append(whole);
 
   // our own part of the reasoning, the bit a pharmacist should be able to argue with
   const basis = el("details", "pd-basis");
@@ -254,7 +254,7 @@ export function showPd(pd, a, b) {
   const none = byId("pd-none");
   const found = a && b ? pdFindings(pd, a, b) : [];
   const alone = found.length === 1;
-  list.replaceChildren(...found.map((item) => finding(pd, item, alone)));
+  list.replaceChildren(...found.map((item) => finding(item, alone)));
   /* The heading is the claim.
    *
    * One finding and the heading is that finding, word for word, because there is nothing to
@@ -265,24 +265,16 @@ export function showPd(pd, a, b) {
    *
    * Only written when there is something to head. The section is hidden at zero anyway, but a
    * false sentence sitting in a hidden element waiting for somebody to unhide it is still false. */
-  if (found.length) {
-    byId("pd-title").textContent = alone
-      ? `${title(a)} and ${b} both ${found[0].says}`
-      : `${title(a)} and ${b} act on ${whereItLands(found)} in ${found.length} ways`;
+  const head = byId("pd-title");
+  if (alone) head.replaceChildren(...claim(found[0], `${title(a)} and ${b} both`).childNodes);
+  else if (found.length) {
+    /* Two claims and the heading can be neither of them, so it has nothing to link to: the
+       group names are on the two cards below, each linking to its own. */
+    head.textContent = `${title(a)} and ${b} act on ${whereItLands(found)} in ${found.length} ways`;
   }
   section.hidden = found.length === 0;
   none.hidden = Boolean(found.length) || !a || !b;
-  if (!none.hidden) {
-    none.textContent = nothingFound(pd, a, b);
-    /* The second way in, and the moment it is worth most. A silence about a pair is exactly when
-       "what do you hold, then" is the next question, and until now it had no answer on screen.
-       The offer is about our coverage and not about this pair, so it reads as a change of
-       subject rather than as a softening of the silence. */
-    none.append(" ", Object.assign(document.createElement("a"), {
-      className: "text-link", href: "#groups",
-      textContent: "See the effect groups we do hold",
-    }));
-  }
+  if (!none.hidden) none.textContent = nothingFound(pd, a, b);
   return found.length;
 }
 

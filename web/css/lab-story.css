@@ -482,6 +482,22 @@
   line-height: 1.25;
 }
 
+/* The group's name inside the claim, which is the only way into a group page.
+ *
+ * It keeps the heading's ink and takes the underline, rather than turning accent blue. A whole
+ * claim in accent would read as a button where the words are the answer, and the underline is
+ * already what a link means everywhere else here. The touch target is the line box, which at
+ * this size is well over 44 px, so it does not need the min-height .text-link carries. */
+.pd-claim-link {
+  color: inherit;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.pd-claim-link:hover,
+.pd-claim-link:focus-visible { color: var(--accent); }
+
 /* the line that says not to expect a dose change. Supporting, so it sits at the rank of a note
    and not of the sides above it */
 .pd-nochange {

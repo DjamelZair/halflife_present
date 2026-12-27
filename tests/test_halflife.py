@@ -3789,12 +3789,13 @@ def test_the_body_findings_heading_is_the_claim_itself():
     assert 'id="pd-lead"' not in page, "the lead is back above the claim"
 
     drawn = (WEB / "js/lab-pd.js").read_text()
-    assert 'byId("pd-title").textContent = alone' in drawn, "the heading is no longer written from the findings"
-    assert "if (!alone) card.append(el(\"h3\"" in drawn, (
+    assert "head.replaceChildren(...claim(found[0]" in drawn, (
+        "the heading is no longer written from the findings")
+    assert 'if (!alone) card.append(claim(item, "Both"))' in drawn, (
         "a single finding says its claim twice, as the heading and again as its card's own")
     assert "Nothing about this changes how much of either drug is in the blood." in drawn, (
         "the line that tells him not to expect a dose change is gone")
-    first = drawn.index('card.append(el("h3"')
+    first = drawn.index("if (!alone) card.append(claim(")
     assert drawn.index("pd-nochange") > first, (
         "the dose line is back above the claim, which is where it was the problem")
 
@@ -3867,27 +3868,38 @@ def test_no_number_on_the_browse_screen_is_typed_into_its_prose():
     assert not offenders, f"a count is written into the prose instead of counted: {offenders}"
 
 
-def test_every_effect_group_is_reachable_without_typing_an_address():
-    """The standing review step, answered for browse. Name the route from the morning push.
+def test_a_group_is_reached_by_its_own_name_inside_a_finding_and_by_nothing_else():
+    """The standing review step, and the shape of the route matters more than the count of them.
 
-    Three routes, and the first is the one that arrives by itself. An odd day's interaction of the
-    day is a body pair, a body pair draws a finding card, and that card links to the whole group.
-    The second is the Lab's silence about a pair, which is the moment "what do you hold, then" is
-    the next question. The third is the Lab's examples, for somebody with no pair in mind. The
-    index then links every group, so no group needs its own route.
+    Browse is not a destination. It is the Lab's own question the other way round: a pair asks
+    whether these two collide, a group asks who else is in this one. So the way in is the
+    group's name where it already appears, inside the claim, and the way out is a drug name,
+    which puts that drug in the Lab. Lab, group, Lab.
 
-    web/groups.html does not exist on purpose: this is a view inside the one page app, like the
-    Lab, and not a fourth unlinked prototype.
+    There were three ways in for a few hours and two were wrong the same way: a line under the
+    Lab's examples and a line in the Lab's silence, both pointing at an index of all six groups.
+    An index is a front door with a blank first screen, which is the orphan problem this project
+    has had four times, so the index went and the extra doors with it.
+
+    The route that arrives by itself is still the first one: an odd day's interaction of the day
+    is a body pair, a body pair draws a claim, and the claim carries its own group's name.
     """
-    finding = (WEB / "js/lab-pd.js").read_text()
-    assert "#groups?e=" in finding, "a body finding no longer links to its whole group"
-    assert 'href: "#groups"' in finding, "the Lab's silence no longer offers the groups"
-    assert 'href="#groups"' in (WEB / "index.html").read_text(), (
-        "the Lab's examples no longer offer the groups")
+    drawn = (WEB / "js/lab-pd.js").read_text()
+    assert "#groups?e=${encodeURIComponent(item.effect)}" in drawn, (
+        "the claim no longer carries its group's name as the way in")
+    assert "pd-claim-link" in drawn, "the group name in the claim is not marked as a link"
+
+    assert "#groups" not in (WEB / "index.html").read_text(), (
+        "something in the markup offers a way into browse that is not a claim. The only route is "
+        "the group's own name inside a finding")
 
     groups = (WEB / "js/groups.js").read_text()
-    assert "#groups?e=${encodeURIComponent(effect)}" in groups, (
-        "the index no longer links each group, so a group is reachable only by typing its id")
+    assert "indexPage" not in groups, "the index of all six groups is back, which is a front door"
+    assert "#lab?a=${encodeURIComponent(drug)}&b=" in groups, (
+        "a drug name no longer closes the loop back into the Lab")
+    assert 'location.hash = "#lab"' in groups, (
+        "an address with no group in it no longer falls back to the Lab, so there is a page that "
+        "can be reached and says nothing")
 
     app = (WEB / "js/app.js").read_text()
     assert '"groups"' in app and "renderGroups" in app, "the route is not wired into the app"
