@@ -5,9 +5,10 @@ import { labelInteractions } from "./label-interactions.js";
 import { nameCandidates } from "./resolve.js";
 import { pdKnows } from "./pd.js";
 import { WEAK_LINE } from "./lab-story-model.js";
+import { ELEMENT_NAMES, PALETTES, clearOverrides, colourFor, elementName, isUnnamed, overrides,
+         paletteName, setOverride, setPalette } from "./atom-colours.js";
 
-const ELEMENTS = { C: "Carbon", O: "Oxygen", N: "Nitrogen", S: "Sulphur", Cl: "Chlorine", F: "Fluorine", H: "Hydrogen" };
-const SWATCH = { C: "c", O: "o", N: "n", S: "s", Cl: "cl", F: "f", H: "h" };
+
 const ROWS = [
   ["Molecular weight", "Molecular weight", " g/mol"],
   ["logP", "logP", ""],
@@ -20,6 +21,8 @@ const ROWS = [
 ];
 
 const byId = (id) => document.getElementById(id);
+
+const el = (tag, className, text) => Object.assign(document.createElement(tag), { className, textContent: text });
 
 // where the 3D shape came from, said plainly. a calculated shape is one likely shape, not the measured one
 const STRUCTURE_NOTES = {
@@ -38,19 +41,64 @@ export function formulaNodes(formula) {
   });
 }
 
+const ORDER = Object.keys(ELEMENT_NAMES);
+const place = (element) => (ORDER.indexOf(element) + 1 || ORDER.length + 1);
+
 function legend(structure, hydrogens) {
   const present = new Set(structure.atoms.map((a) => a[0]));
   if (!hydrogens) present.delete("H");
-  const items = [...present].sort((a, b) => Object.keys(ELEMENTS).indexOf(a) - Object.keys(ELEMENTS).indexOf(b));
+  const items = [...present].sort((a, b) => place(a) - place(b));
   byId("molecule-legend").replaceChildren(...items.map((element) => {
     const li = document.createElement("li");
+    // the swatch is the control for that element's colour, not a picture of it. A legend is
+    // already a list of "this colour means this element", so the place to change one is the
+    // place it is explained. The native picker is the whole widget on a phone
+    const label = document.createElement("label");
+    label.className = "swatch-pick";
+    const field = document.createElement("input");
+    field.type = "color";
+    field.value = colourFor(element);
+    field.setAttribute("aria-label", `Colour for ${elementName(element).toLowerCase()}`);
+    field.addEventListener("input", () => setOverride(element, field.value));
     const swatch = document.createElement("span");
-    // anything rare without its own colour shares the chlorine tone
-    swatch.className = `swatch swatch-${SWATCH[element] ?? "cl"}`;
-    li.append(swatch, ELEMENTS[element] ?? element);
+    swatch.className = "swatch";
+    swatch.style.background = colourFor(element);
+    label.append(field, swatch);
+    // the element's own name, never another one's. "Chlorine" under a platinum atom was the bug
+    li.append(label, elementName(element));
+    if (isUnnamed(element)) li.append(" ", el("span", "legend-unnamed", "no colour of its own"));
     return li;
   }));
   byId("molecule-hydrogens-note").hidden = hydrogens;
+  paletteControls();
+}
+
+/** The palette picker, and the way back from a colour somebody has changed. */
+function paletteControls() {
+  const host = byId("molecule-palette");
+  const chosen = paletteName();
+  const parts = Object.entries(PALETTES).map(([name, palette]) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "button-quiet palette-choice";
+    button.textContent = palette.label;
+    button.setAttribute("aria-pressed", String(name === chosen));
+    button.title = palette.note;
+    button.addEventListener("click", () => setPalette(name));
+    return button;
+  });
+  if (Object.keys(overrides()).length) {
+    const back = document.createElement("button");
+    back.type = "button";
+    back.className = "button-quiet palette-choice";
+    back.textContent = "Put the colours back";
+    back.addEventListener("click", clearOverrides);
+    parts.push(back);
+  }
+  // no label of its own: the heading two lines up is "Atom colours" and saying it twice is
+  // the noise. The hint is the part nobody can guess, because a swatch has never been a
+  // control here before
+  host.replaceChildren(...parts, el("p", "palette-hint", "Tap a colour to change it."));
 }
 
 export function showHydrogensInLegend(structure, hydrogens) {

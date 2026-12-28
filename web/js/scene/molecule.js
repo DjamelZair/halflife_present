@@ -1,6 +1,7 @@
 // the molecule in clear tinted glass on a calm background. real coordinates, one canvas for Today and Molecule
 
 import * as THREE from "three";
+import { colourFor } from "../atom-colours.js";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { BokehPass } from "three/addons/postprocessing/BokehPass.js";
@@ -12,7 +13,6 @@ const OTHER_ATOM_FRACTION = 0.3;
 const BOND_FRACTION = 0.04;
 const DOUBLE_FRACTION = 0.028;
 const DOUBLE_GAP_FRACTION = 0.085;
-const ATOM_TOKENS = { H: "--atom-h", C: "--atom-c", O: "--atom-o", N: "--atom-n", S: "--atom-s", Cl: "--atom-cl", F: "--atom-f" };
 
 const FOV = 28;
 const CLOUD_RADIUS = 7; // angstrom, how far the atoms start out before they fly into place
@@ -338,7 +338,10 @@ export class MoleculeScene {
   }
 
   glass(element) {
-    const tint = color(ATOM_TOKENS[element] ?? "--atom-cl");
+    // one source for the scene, the flat drawing and the legend, so they cannot disagree
+    // about what element they are looking at. They did: platinum was painted in
+    // chlorine's violet and the legend called it Chlorine
+    const tint = new THREE.Color(colourFor(element));
     const white = color("--strip-main");
     const material = new THREE.MeshPhysicalMaterial({
       color: tint.clone().lerp(white, 0.6), roughness: 0.04, metalness: 0, transmission: 1, thickness: 0.8, ior: 1.5,
@@ -412,6 +415,13 @@ export class MoleculeScene {
       return;
     }
     Object.assign(this.entrance, { active: true, start: performance.now(), p: 0 });
+  }
+
+  /** Rebuild the materials after a colour choice. The theme path already did exactly this,
+   *  because a token changes under a theme too, so it is the same job under its own name. */
+  refreshColours() {
+    this.buildMolecule();
+    this.needsFrame = true;
   }
 
   setTheme(theme) {

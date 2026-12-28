@@ -8,6 +8,7 @@ import { euMatch, loadEu } from "./eu.js";
 import { renderGroups } from "./groups.js";
 import { displayName, findCompound, moleculeCard, renameNote, structureFor, suggestions } from "./lookup.js";
 import { flatReason, flatSvg } from "./flat-structure.js";
+import { onColoursChange } from "./atom-colours.js";
 import { repaintOrgans } from "./organ-card.js";
 
 // groups is a view and not a tab: see the comment on the way in, in the Lab
@@ -106,6 +107,14 @@ function placeCanvas(view) {
  *  so the canvas stands down and PubChem's own flat drawing takes its place with the reason
  *  beside it. The reason is worth a pharmacist's time rather than an apology: it says what
  *  PubChem does and does not record about a metal. */
+// a colour choice has to reach the scene, the flat drawing and the legend together, or the
+// three disagree again by a different route
+onColoursChange(() => {
+  scene?.refreshColours();
+  if (wanted) showStructure(wanted);
+  showHydrogensInLegend(wanted, scene?.hydrogens ?? false);
+});
+
 function showStructure(next) {
   flatNow = Boolean(next?.flat);
   const canvas = document.getElementById("scene");

@@ -195,6 +195,41 @@ why there is never a combined three way ratio and never a number on a body findi
   running.
   **Reachability**: no new route is needed, because this *is* the daily route. It is the molecule
   on Today every morning, and the same JSON draws the Molecule screen.
+* **One table says what colour an element is and what it is called, and he can change it**
+  (28 December 2026, `web/js/atom-colours.js`). Three files drew an atom and each kept its own
+  element table, each falling back to chlorine. They agreed for every organic molecule and then
+  all got platinum wrong on the same day: the scene painted it **chlorine's violet** and the
+  legend wrote **"Chlorine"** underneath it. Two tables that have to agree are one table, so the
+  scene, the Lab's story scene, the flat drawing and the legend all read `colourFor` and
+  `elementName` now, and an element we hold no colour for takes **`--atom-other`**, a warm
+  neutral of its own, with the legend saying "no colour of its own" beside it.
+  **The colours stay in `tokens.css`.** What the module holds is which token an element reads.
+  **Two palettes, and the second one is quoted rather than designed.** Ours is the default,
+  tuned per theme, and names the seven elements almost every drug is made of. **Jmol** is the
+  element colours Jmol, PyMOL and most chemistry software draw with, so somebody who works with
+  molecules already knows them by heart: 32 elements, the same in both themes because the
+  standard is, in their own clearly marked block in `tokens.css`.
+  **And every element is his to change**, because the legend is already a list of "this colour
+  means this element", so the place to change one is the place it is explained: each swatch is
+  the browser's own colour input under a 44 px target, which is the whole widget on a
+  phone, and "Put the colours back" appears only once something has been changed. Kept in
+  `localStorage`, nothing server side. It sits inside "For the nerds", whose summary already
+  reads "properties, colours, provenance".
+  **The swatch border is `--faint` and not `--chip-line`**: Jmol's hydrogen is pure white and
+  its platinum is `#D0D0E0`, so on a pale page a `--chip-line` edge of about 1.2:1 leaves no
+  swatch at all. The border only has to say "this is a swatch", which is the 3:1 job, and
+  `--faint` is 3.39:1 in light and 4.18:1 in dark.
+  **Measured**: the legend and the flat drawing follow a palette switch and a per element
+  override, in both themes, with the choice surviving in `localStorage`; the Lab's story scene
+  still draws alprazolam and primidone in the right colours after losing its own table; 415
+  tests. **Did not measure, and this one matters**: the **3D canvas** after a colour change.
+  `refreshColours` is `buildMolecule`, which is exactly what a theme change already calls, and
+  the scene graph survives it intact, but the control experiment settled that the instrument
+  cannot see it: **a theme toggle blanks the canvas under headless swiftshader too**, so a
+  screenshot there cannot tell a working rebuild from a broken one. Also not measured: the Jmol
+  palette's own contrast on a pale page, which is a quoted standard rather than our design and
+  is not the default; and the particle seed in `lab-story-scene.js`, which reads `--atom-c` for
+  one job and is the one honest single token read left.
 * **Article 57, and the one sentence it is allowed to say** (27 December 2026,
   `scripts/update_ema_products.py`, `data/eu_authorised.csv`). Our clearance sources are
   American, so the Lab had never heard of drugs that are ordinary in a Dutch hospital and said
@@ -880,6 +915,15 @@ once and read twice, which is the opposite shape.
 Two more of these are already recorded below. The conduction route check used "matches found" as
 a proxy for "agreement", and a wire mask's eroded core as a proxy for the wire, when it was
 actually the nodes.
+
+**The third case, and it is in a different file again** (28 December 2026). The scene's and the
+legend's fallback for an element they had no colour for was `--atom-cl`, which means "the colour
+of chlorine" and was being used to decide "the colour of an element we have no colour for". Two
+sentences, two tokens, and the second one did not exist, so cisplatin was drawn in chlorine's
+violet with the word **Chlorine** printed under it. The fix is the same fix a third time: name
+the real question, make it its own token, read it everywhere. Three of these now, in the heart's
+tokens, in a tag's text colour and in a molecule's atoms, which is why this is a pattern and not
+three bugs.
 
 **And the tell, sharpened on 27 December 2026, because the rule was already written here and it
 happened again anyway: if you can write the token's meaning as two sentences, it is two tokens.**

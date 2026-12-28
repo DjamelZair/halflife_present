@@ -2,11 +2,11 @@
 // the canvas at that shape. one draw call for all flowing molecules: the real structure merged into one mesh, instanced
 
 import * as THREE from "three";
+import { colourFor } from "../atom-colours.js";
 
 const WIDTH = 10;
 const HEIGHT = 12.5;
 const FOV = 26;
-const ATOM_TOKENS = { H: "--atom-h", C: "--atom-c", O: "--atom-o", N: "--atom-n", S: "--atom-s", Cl: "--atom-cl", F: "--atom-f" };
 const ATOM_FRACTION = { C: 0.3, N: 0.29, O: 0.29, F: 0.27, S: 0.33, Cl: 0.33 };
 
 const COPIES = 15;
@@ -81,7 +81,7 @@ function moleculeGeometry(mol, detail, chunk = 1) {
   for (const a of mol.atoms) {
     const r = (ATOM_FRACTION[a.element] ?? 0.33) * mol.unit * scale * chunk;
     m.makeScale(r, r, r).setPosition(a.at.clone().multiplyScalar(scale));
-    add(sphere, m, color(ATOM_TOKENS[a.element] ?? "--atom-cl").lerp(white, 0.25));
+    add(sphere, m, new THREE.Color(colourFor(a.element)).lerp(white, 0.25));
   }
   const bond = color("--bond");
   const up = new THREE.Vector3(0, 1, 0);
@@ -270,7 +270,7 @@ export class StoryScene {
     this.copies.frustumCulled = false;
     this.world.add(this.copies);
 
-    this.victimAtoms = victim.atoms.map((a) => ({ at: a.at.clone().multiplyScalar(1 / victim.radius), tint: color(ATOM_TOKENS[a.element] ?? "--atom-cl") }));
+    this.victimAtoms = victim.atoms.map((a) => ({ at: a.at.clone().multiplyScalar(1 / victim.radius), tint: new THREE.Color(colourFor(a.element)) }));
     this.particles = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 6, 4), new THREE.MeshBasicMaterial(), PARTICLES);
     this.particles.frustumCulled = false;
     this.particles.setColorAt(0, color("--atom-c"));

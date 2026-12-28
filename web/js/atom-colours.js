@@ -10,13 +10,15 @@
 // The colours stay in tokens.css, like every colour in this app. What lives here is which token
 // an element reads, and what the person has chosen.
 
+// in the order the legend lists them, which is the order a structural formula is read in:
+// the organic set first, then everything else, hydrogen last because it is the optional extra
 export const ELEMENT_NAMES = {
-  H: "Hydrogen", B: "Boron", C: "Carbon", N: "Nitrogen", O: "Oxygen", F: "Fluorine",
-  Na: "Sodium", Mg: "Magnesium", Al: "Aluminium", Si: "Silicon", P: "Phosphorus", S: "Sulphur",
-  Cl: "Chlorine", K: "Potassium", Ca: "Calcium", Li: "Lithium", Mn: "Manganese", Fe: "Iron",
-  Co: "Cobalt", Cu: "Copper", Zn: "Zinc", As: "Arsenic", Se: "Selenium", Br: "Bromine",
-  Tc: "Technetium", Ag: "Silver", Sb: "Antimony", I: "Iodine", Gd: "Gadolinium",
-  Pt: "Platinum", Au: "Gold", Bi: "Bismuth",
+  C: "Carbon", O: "Oxygen", N: "Nitrogen", S: "Sulphur", Cl: "Chlorine", F: "Fluorine",
+  Br: "Bromine", I: "Iodine", P: "Phosphorus", B: "Boron", Si: "Silicon", Se: "Selenium",
+  As: "Arsenic", Sb: "Antimony", Li: "Lithium", Na: "Sodium", Mg: "Magnesium", Al: "Aluminium",
+  K: "Potassium", Ca: "Calcium", Mn: "Manganese", Fe: "Iron", Co: "Cobalt", Cu: "Copper",
+  Zn: "Zinc", Tc: "Technetium", Ag: "Silver", Gd: "Gadolinium", Pt: "Platinum", Au: "Gold",
+  Bi: "Bismuth", H: "Hydrogen",
 };
 
 export const PALETTES = {

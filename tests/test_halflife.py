@@ -3868,6 +3868,41 @@ def test_no_number_on_the_browse_screen_is_typed_into_its_prose():
     assert not offenders, f"a count is written into the prose instead of counted: {offenders}"
 
 
+def test_one_table_says_what_colour_an_element_is_and_what_it_is_called():
+    """Three places drew an atom and each had its own table, each falling back to chlorine.
+
+    They agreed for every organic molecule and then all got platinum wrong on the same day: the
+    scene painted it chlorine's violet and the legend wrote "Chlorine" under it. Two tables that
+    must agree are one table, and a fallback meaning "the colour of chlorine" cannot also mean
+    "an element we have no colour for". That is the third token in this project to answer two
+    questions, after --heart-recede and --tag-text-on-cobalt.
+
+    The test is that nobody holds a second copy: no element-to-token map and no element-to-name
+    map outside atom-colours.js, and every drawing surface imports from it.
+    """
+    colours = (WEB / "js" / "atom-colours.js").read_text(encoding="utf-8")
+    assert '"--atom-other"' in colours, "an unnamed element needs its own token, not chlorine's"
+
+    drawers = ["js/scene/molecule.js", "js/scene/lab-story-scene.js", "js/flat-structure.js",
+               "js/molecule-screen.js"]
+    for name in drawers:
+        text = (WEB / name).read_text(encoding="utf-8")
+        assert "atom-colours.js" in text, f"{name} draws atoms and must read the one source"
+        assert "--atom-cl" not in text, f"{name} still falls back to chlorine's colour"
+        # a table is the thing being banned, not an honest single read: lab-story-scene seeds its
+        # particle colour from --atom-c and that is one token used for one job
+        tables = [line for line in text.splitlines() if line.count("--atom-") > 1]
+        assert not tables, f"{name} still holds its own element table: {tables[:1]}"
+
+    # and the legend never calls one element by another one's name
+    screen = (WEB / "js" / "molecule-screen.js").read_text(encoding="utf-8")
+    assert "elementName(element)" in screen
+    assert 'ELEMENTS[element] ?? element' not in screen
+
+    css = (WEB / "css" / "app.css").read_text(encoding="utf-8")
+    assert ".swatch-cl {" not in css, "the stylesheet held a second copy of the same table"
+
+
 def test_a_shape_we_placed_ourselves_is_never_drawn():
     """A drawing is a claim the same way a sentence is, so no atom sits where only we put it.
 
