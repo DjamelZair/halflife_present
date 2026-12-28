@@ -266,7 +266,18 @@
 }
 
 /* the pair is the heading, at the size of the Molecule screen's title so two long names fit */
-#pair-title { font-size: var(--text-lg); }
+/* Pretty, not the balance every h1 gets from app.css, and the rule underneath it is: **balance a
+   title of a few words, pretty a heading that is a sentence.** Balance evens the line widths out,
+   which is what a two or three word hero wants and what a long one does not: it turns a full
+   heading into three short lines. Pretty fills each line and only steps in to stop a last line of
+   one word. Most pairs are two names and neither rule has anything to do, but FDA's table holds
+   combinations, and "Paritaprevir and ritonavir and (ombitasvir and/or dasabuvir) + verapamil" is
+   nine words. On that one the two measure the same, 299|275|273, so this is the rule being
+   applied rather than a fix: it is here so the next long name is not evened out. */
+#pair-title {
+  font-size: var(--text-lg);
+  text-wrap: pretty;
+}
 
 /* the two drug fields. every message sits under its own field, so it is never about the other one */
 .pickers .field {
@@ -361,6 +372,28 @@
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   gap: var(--space-sm);
   align-items: stretch;
+}
+
+/* The same stack, at the same width, for the same reason as the drug fields: two cards side by
+   side give each one about 60 px at 200% zoom, and a gate chip reading "CYP3A4" is 81 px and
+   cannot shrink, so it hung off the right of the screen with 14 px of horizontal scroll as the
+   only sign of it. The bar between the two sides is the drawing of them not meeting, and lying
+   on its side it says the same thing. */
+@media (max-width: 22em) {
+  .nm-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* the bar turns with the layout, dashes and all: the dashed version is what "apart" looks
+     like, and a vertical gradient between two stacked cards would be one dash */
+  .nm-bar {
+    width: 100%;
+    height: 1px;
+  }
+
+  .nm-grid[data-case="apart"] .nm-bar {
+    background: repeating-linear-gradient(to right, var(--card-line) 0 4px, transparent 4px 10px);
+  }
 }
 
 .nm-side {
@@ -480,6 +513,9 @@
   font-family: var(--font-display);
   font-size: var(--text-ml);
   line-height: 1.25;
+  /* the same rule as #pair-title: this heading is the claim, so it is always a sentence. It wore
+     neither, being an h2, and ran 316|258|308|51 with "node" alone on a line of its own */
+  text-wrap: pretty;
 }
 
 /* The group's name inside the claim, which is the only way into a group page.
@@ -623,7 +659,7 @@
   border-radius: var(--space-md);
   padding: var(--space-sm);
 }
-.lab-pick.has-pair .pickers input {
+.lab-pick.has-pair .pickers textarea {
   background: var(--page);
   border-color: var(--line);
   border-radius: var(--space-sm);
@@ -634,6 +670,19 @@
   align-items: center;
   gap: var(--space-xs);
   margin-top: 0;
+}
+
+/* Two fields and a Swap on one row give each name about a third of the width, which is enough at
+   the size a phone normally renders and nowhere near it when the text is twice as big. The query
+   is in em on purpose: em here is the browser's own font size, so it answers "is the text large
+   against this screen" rather than "is this screen small", and it catches text-only zoom, which a
+   px query never sees. 22em is below a phone at its normal size and above the same phone at 150%. */
+@media (max-width: 22em) {
+  .lab-pick.has-pair .pickers {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lab-pick.has-pair .swap { justify-self: start; }
 }
 
 .lab-pick.has-pair .pickers .field label {

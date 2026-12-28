@@ -9,6 +9,19 @@ import { matchList } from "./resolve.js";
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const MIN_ROOM = 120; // below this the list would be two rows, better to flip it above the field
 
+/** Grow a field to its own text.
+ *
+ *  The two drug fields are textareas, because FDA's table holds combination entries and the
+ *  longest of them is four times the width of the box at no zoom at all. A textarea wraps where
+ *  an input can only scroll, but it does not grow by itself, so anything that sets the value has
+ *  to say so: picker.js on every keystroke and every pick, lab.js after it fills a pair in from
+ *  the address or swaps the two over. `field-sizing: content` would do this in CSS and is not in
+ *  Safari, which is the browser this is read in. */
+export function fitField(field) {
+  field.style.height = "auto";
+  field.style.height = `${field.scrollHeight}px`;
+}
+
 export function createPicker(input, { drugs, label = () => "", onPick = () => {}, onType = () => {} }) {
   const list = document.createElement("ul");
   list.className = "picker-list";
@@ -74,6 +87,7 @@ export function createPicker(input, { drugs, label = () => "", onPick = () => {}
 
   function pick(name) {
     input.value = name;
+    fitField(input);
     close();
     onPick(name);
   }
@@ -109,6 +123,9 @@ export function createPicker(input, { drugs, label = () => "", onPick = () => {}
   }
 
   input.addEventListener("input", () => {
+    // a paste can carry a newline, and this field is one line that wraps rather than many lines
+    if (input.value.includes("\n")) input.value = input.value.replace(/\s*\n\s*/g, " ");
+    fitField(input);
     show();
     onType();
     // the answer above the fields changes height as you type, so the list has to look again
@@ -130,7 +147,10 @@ export function createPicker(input, { drugs, label = () => "", onPick = () => {}
       return;
     }
     if (e.key === "Enter") {
-      if (open && at >= 0) { e.preventDefault(); pick(items[at]); }
+      // always, not only when a row is highlighted: this is a textarea, so the default is a
+      // newline, and a newline in a drug name is never what anybody meant
+      e.preventDefault();
+      if (open && at >= 0) pick(items[at]);
       else close();
     }
   });

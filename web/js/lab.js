@@ -3,7 +3,7 @@
 
 import { aucRatio, category, checkPair, checkTransporters, concentrationCurve, illustrativeInputs, sentence, transporterSentence } from "./m12.js";
 import { drawCurveChart, drawFmChart } from "./charts.js";
-import { createPicker } from "./picker.js";
+import { createPicker, fitField } from "./picker.js";
 import { euMatch, euNames, loadEu } from "./eu.js";
 import { resolveMessage, resolveName } from "./resolve.js";
 import { showNoFinding } from "./never-meet.js";
@@ -280,6 +280,8 @@ export function openFromHash(pair) {
   const b = pick("b", pair?.b);
   byId("lab-a").value = a;
   byId("lab-b").value = b;
+  // the fields wrap and grow, and a value set from the address or from a link has to say so too
+  for (const id of ["lab-a", "lab-b"]) fitField(byId(id));
   update();
 }
 
@@ -328,6 +330,7 @@ export function setupLab(cypData, modelData, pdTable = null) {
     const a = byId("lab-a").value;
     byId("lab-a").value = byId("lab-b").value;
     byId("lab-b").value = a;
+    for (const id of ["lab-a", "lab-b"]) fitField(byId(id));
     update({ keepSliders: true });
   });
 }

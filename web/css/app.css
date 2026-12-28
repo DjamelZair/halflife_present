@@ -747,15 +747,26 @@ h2 {
   font-weight: 500;
 }
 
-.pickers input {
+/* A textarea, not an input, and the reason is the data rather than the layout. FDA's table holds
+   combination entries, and the longest is "paritaprevir and ritonavir and (ombitasvir and/or
+   dasabuvir)": 498 px of text in a 133 px field at no zoom at all. An input can only scroll that
+   out of sight, so three quarters of the name was never on screen and nothing said so. A textarea
+   wraps, and picker.js grows it to its own content and refuses the newline Enter would make.
+   The field is the main control of this screen, and the person at 200% is the person least able
+   to work out what "amioc" was. */
+.pickers textarea {
   width: 100%;
   min-height: var(--touch);
+  padding-block: calc((var(--touch) - 1.45em) / 2 - 1px);
   padding-inline: var(--space-md);
   border: 1px solid var(--chip-line);
   border-radius: var(--space-md);
   background: var(--chip-bg);
   color: var(--text);
   font: 400 var(--text-md) var(--font-body); /* 16 px or more, or an iPhone zooms in on focus */
+  line-height: 1.45;
+  resize: none;
+  overflow: hidden;
 }
 
 .swap { justify-self: start; }

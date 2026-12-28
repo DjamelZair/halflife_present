@@ -3868,6 +3868,57 @@ def test_no_number_on_the_browse_screen_is_typed_into_its_prose():
     assert not offenders, f"a count is written into the prose instead of counted: {offenders}"
 
 
+def test_the_pair_fields_are_an_element_that_can_show_a_whole_name():
+    """The Lab's two drug fields wrap and grow instead of scrolling a name out of sight.
+
+    Named for the mechanism, because the outcome is a layout fact and pytest has no layout. What
+    was actually measured, in headless Chrome: at 390 px with no zoom, the longest name FDA's
+    table holds, "paritaprevir and ritonavir and (ombitasvir and/or dasabuvir)", used to be 498 px
+    of text in a 133 px field and is now fully on screen over four lines; at 195 px, which is the
+    same phone at 200% zoom, both fields stack and the document has no horizontal scroll. This
+    test guards only the parts underneath that: that the field is an element that can wrap, that
+    nothing tells it not to, and that everything which sets its value also grows it.
+    """
+    markup = (WEB / "index.html").read_text(encoding="utf-8")
+    assert '<textarea id="lab-a"' in markup and '<textarea id="lab-b"' in markup
+    assert '<input id="lab-' not in markup, "an input can only scroll a long name out of sight"
+
+    css = _without_comments((WEB / "css" / "app.css").read_text(encoding="utf-8"))
+    field = css[css.index(".pickers textarea {"):]
+    field = field[:field.index("}")]
+    assert "resize: none" in field and "overflow: hidden" in field
+    for never in ("white-space: nowrap", "text-overflow"):
+        assert never not in field, f"{never} would put the truncation back"
+
+    picker = (WEB / "js" / "picker.js").read_text(encoding="utf-8")
+    assert "export function fitField" in picker
+    # every place a value is set has to grow the field: two in the picker, two in the lab
+    assert picker.count("fitField(input)") >= 2
+    lab = (WEB / "js" / "lab.js").read_text(encoding="utf-8")
+    assert lab.count("fitField(byId(id))") >= 2
+    # Enter in a textarea makes a newline, and a newline in a drug name is never what was meant
+    enter = picker[picker.index('if (e.key === "Enter")'):]
+    assert "e.preventDefault();" in enter[:enter.index("pick(items[at])")]
+
+
+def test_a_heading_that_is_a_sentence_is_not_balanced_like_a_title():
+    """Balance a title of a few words, pretty a heading that is a sentence.
+
+    `text-wrap: balance` evens the line widths out, which is right for a two or three word hero
+    and wrong for a whole sentence: it turns one into three short lines. app.css sets it on every
+    h1, so a heading that is a sentence has to say otherwise. The three in the app are the group
+    page's title, the Lab's pair title, which is nine words when FDA hands us a combination, and
+    the body claim, which is a sentence by definition.
+    """
+    css = _without_comments((WEB / "css" / "app.css").read_text(encoding="utf-8")
+                            + (WEB / "css" / "lab-story.css").read_text(encoding="utf-8")
+                            + (WEB / "css" / "groups.css").read_text(encoding="utf-8"))
+    for selector in ("#pair-title", ".pd-mark h2", ".groups h1"):
+        block = css[css.index(selector + " {"):]
+        block = block[:block.index("}")]
+        assert "text-wrap: pretty" in block, f"{selector} is a sentence and is not set to pretty"
+
+
 def test_a_group_is_reached_by_its_own_name_inside_a_finding_and_by_nothing_else():
     """The standing review step, and the shape of the route matters more than the count of them.
 
