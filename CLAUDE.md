@@ -198,9 +198,11 @@ why there is never a combined three way ratio and never a number on a body findi
 * **For this class the coordinates are not the drawing, they are the identity of the drug**
   (28 December 2026, `structure.placeable`, `pipeline.can_be_drawn`). The honest reading of why
   cisplatin could not be drawn was that nobody had handed us coordinates, not that its shape was
-  unknown: cisplatin is square planar and has been since Porai-Koshits, so measured coordinates
-  are not an invented fact and the rule above never forbade them. That reading is right, and
-  checking it turned up something better than a fix.
+  unknown: cisplatin is square planar and has been known to be for decades, so measured
+  coordinates are not an invented fact and the rule above never forbade them. That reading is
+  right, and checking it turned up something better than a fix. (The 1954 Porai-Koshits entry
+  that COD returns first is the **trans** structure, so it is not the citation for this and
+  nothing here cites a paper it has not read.)
   **RDKit does not refuse this molecule. It answers it wrongly.** Give it the bonds PubChem
   leaves out and `EmbedMolecule` returns 0, a success, with the four ligands at **99, 101, 103,
   107, 110 and 132 degrees**: a squashed tetrahedron. Square planar wants 90, 90, 90, 90, 180,
