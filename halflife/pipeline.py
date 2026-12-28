@@ -91,6 +91,32 @@ def small_enough(comp: pubchem.Compound) -> bool:
     return properties.heavy_atoms(comp.smiles) <= config.MAX_HEAVY_ATOMS
 
 
+def prepared_cids() -> set[int]:
+    """The CIDs we hold a worked out shape for, read off the same index the browser reads."""
+    index = config.ROOT / "web" / "structures" / "index.json"
+    try:
+        return {int(c) for c in json.loads(index.read_text(encoding="utf-8"))}
+    except (OSError, ValueError):
+        return set()
+
+
+def can_be_drawn(comp: pubchem.Compound) -> bool:
+    """Whether the hero can show this molecule, which is a different question from whether we keep it.
+
+    The morning push leads with a picture, so a molecule nobody can draw makes the one screen that
+    arrives by itself a blank. Cisplatin is the case: PubChem has no 3D for it and does not record
+    the bonds from the platinum to its ligands, so there is nothing honest to put on screen but the
+    flat depiction, and the flat depiction is the Molecule screen's answer rather than the hero's.
+    So it goes to the next candidate instead.
+
+    This is a stopgap and it is written to undo itself. It never asks whether a drug contains a
+    metal, only whether anyone has placed its atoms, so a prepared file from a crystal structure
+    counts and that drug is the molecule of the day again with nothing here changed. The class is
+    not excluded; the gap in our coordinates is.
+    """
+    return structure.placeable(comp.sdf_3d, comp.smiles) or comp.cid in prepared_cids()
+
+
 def discovery_molecule(cards, demo: bool) -> pubchem.Compound | None:
     """The new drug from the discovery card, when PubChem knows it and it is a small molecule."""
     for c in cards:
@@ -102,9 +128,13 @@ def discovery_molecule(cards, demo: bool) -> pubchem.Compound | None:
             except Exception as e:
                 log.info("No discovery molecule from %s: %s", d, e)
                 continue
-            if small_enough(comp):
-                return comp
-            log.info("%s is too big for the 3D view, using the usual pick", d)
+            if not small_enough(comp):
+                log.info("%s is too big for the 3D view, using the usual pick", d)
+                continue
+            if not can_be_drawn(comp):
+                log.info("%s cannot be placed in 3D by anyone we ask, using the usual pick", d)
+                continue
+            return comp
     return None
 
 
@@ -138,6 +168,9 @@ def _best(candidates) -> tuple | None:
             continue
         if not small_enough(comp):
             log.info("%s is too big for the 3D view", name)
+            continue
+        if not can_be_drawn(comp):
+            log.info("%s cannot be placed in 3D by anyone we ask, so it is not the hero today", name)
             continue
         info = drug_info.lookup(comp.name)
         if best is None or completeness(info) > completeness(best[2]):

@@ -195,6 +195,105 @@ why there is never a combined three way ratio and never a number on a body findi
   running.
   **Reachability**: no new route is needed, because this *is* the daily route. It is the molecule
   on Today every morning, and the same JSON draws the Molecule screen.
+* **For this class the coordinates are not the drawing, they are the identity of the drug**
+  (28 December 2026, `structure.placeable`, `pipeline.can_be_drawn`). The honest reading of why
+  cisplatin could not be drawn was that nobody had handed us coordinates, not that its shape was
+  unknown: cisplatin is square planar and has been since Porai-Koshits, so measured coordinates
+  are not an invented fact and the rule above never forbade them. That reading is right, and
+  checking it turned up something better than a fix.
+  **RDKit does not refuse this molecule. It answers it wrongly.** Give it the bonds PubChem
+  leaves out and `EmbedMolecule` returns 0, a success, with the four ligands at **99, 101, 103,
+  107, 110 and 132 degrees**: a squashed tetrahedron. Square planar wants 90, 90, 90, 90, 180,
+  180. Neither MMFF nor UFF has parameters for platinum (`MMFFHasAllMoleculeParams` is False,
+  UFF types it `Pt+2` and gives up), so nothing afterwards corrects it. The knowledge in ETKDG is
+  organic, a four coordinate centre it has never met defaults to carbon's shape, and what comes
+  back is not cisplatin, not transplatin, and not any real compound. **A library returning a
+  confident wrong answer is worse than the same library returning None**, which is what it does
+  today, and it is why supplying the bonds is not the fix.
+  **And the reason the shape has to come from a measurement rather than from the connectivity:
+  cisplatin and transplatin are the same molecule to everything except coordinates.** Same
+  formula, same bond list, and RDKit canonicalises ChEBI's cisplatin SMILES and a transplatin
+  SMILES to the identical string, `[NH3]->[Pt](<-[NH3])([Cl])[Cl]`. One is a cytotoxic drug
+  given to millions and the other is clinically inert. The whole difference is 90 against 180
+  degrees, and it exists nowhere but in the coordinates. So for a square planar complex the
+  geometry is not a rendering detail that a nicer conformer generator would eventually get
+  right. It is the only thing that says which substance this is, and that is worth a
+  pharmacist's attention.
+  **The sources, checked live rather than taken on trust.** **COD** is what it was believed to
+  be: open, alive, CC0 in its own words, 535,110 entries with one deposited three days before
+  this was written. It is also the wrong shape for us, and the first query showed why. Its index
+  is crystallographic, so a search is by formula, cell and space group, and **the top hit for
+  cisplatin's formula is Porai-Koshits 1954 on trans-dichlorodiammineplatinum**. The one fact
+  that distinguishes the drug from the inert isomer is not in the thing you search by, so every
+  entry has to be identified by a human reading the paper, and COD has no idea what an INN is: a
+  text search for gadoteridol, gadobutrol or gadoterate returns nothing at all. It is a
+  verification source and a last resort, not something a script can walk.
+  **The wwPDB chemical component dictionary is the right shape and the wrong coverage.** It is
+  indexed by name, it marks the metal bonds explicitly
+  (`pdbx_metal_coordination_flag`, which is exactly what PubChem omits), and it ships Cartesian
+  coordinates per component with no symmetry expansion to do. `CPT` is cisplatin and its ideal
+  coordinates measure Pt-N 2.02, Pt-Cl 2.30 angstrom, angles 85, 90, 92, 92, 176, 176, flat to
+  0.11 angstrom, and **cis**. `QPT` is carboplatin, 88, 90, 91, 91, 177, 177. But take the
+  `pdbx_model_Cartn_*_ideal` fields and not the plain `model_Cartn_*` ones, which come from a
+  real deposition and put a chloride **1.23 angstrom** from the platinum. The field whose name
+  sounds like the measured one is the broken one here. Coverage stops quickly: oxaliplatin is
+  present only as `1PT`, the diaminocyclohexane fragment left on DNA after the oxalate has gone,
+  which is the adduct and not the drug, and gadolinium is there only as the bare ion. **ChEBI**
+  knows every one of them by name and carries the bonds in its SMILES, gadoteridol included, and
+  carries no coordinates at all.
+  **So there is no one source for the class, and the class is two classes.** Of the EU
+  authorised list, the compounds with a definite molecular structure are about thirteen: three
+  platinum drugs, nine gadolinium contrast agents and lithium. Those are a morning's work each
+  if a source can be found per drug, and two of them are already sitting in the PDB. The rest of
+  what a metal screen catches is not a coordinates problem at all: iron dextran, iron sucrose,
+  the bismuth subsalts and sodium zirconium cyclosilicate are **polymers, colloids and framework
+  solids with no single molecule to draw**, and for those the flat depiction is not a stopgap,
+  it is the only true answer there will ever be. Which is why the flat depiction stays on the
+  Molecule screen whatever else happens.
+  **The stopgap, and it is written to undo itself.** `pipeline.can_be_drawn` keeps a molecule
+  nobody has placed off the hero, because the morning push leads with a picture and the flat
+  depiction is the Molecule screen's answer rather than Today's. It asks
+  `structure.placeable`, which is "has anyone put these atoms somewhere", never "is there a
+  metal in it": a metal check is a list of the drugs we have met, and it would be wrong in both
+  directions, because carboplatin written with its real bonds is one connected piece of platinum
+  chemistry and perfectly placeable. A prepared shape in `web/structures/` answers the question
+  too, so the day we hold real coordinates for cisplatin it is molecule of the day again with
+  nothing here edited. **The class is not excluded. The gap in our coordinates is.**
+  `test_the_hero_is_never_a_molecule_nobody_has_placed`, broken at both call sites, and the
+  first version of it only guarded one of them.
+  **Measured**: RDKit's angles with the bonds supplied, and that no force field will fix them;
+  COD live, its licence, and its answer for cisplatin's formula; the PDB ideal coordinates for
+  cisplatin and carboplatin, bond lengths and angles computed rather than read off the page; the
+  metal containing substances on the EU authorised list; the gate against cisplatin, paracetamol
+  and vancomycin as the pipeline really fetches them; 416 tests.
+  **Did not measure**: whether a prepared file built from PDB coordinates actually renders, since
+  none has been built yet; how the nine gadolinium agents would be sourced, which is the open
+  half of the plan; what the hero does on a day when every candidate is unplaceable, which the
+  picker handles by returning nothing and which has not been seen; and anything about Today's
+  own screen, which this change does not touch until the next nightly run.
+* **Known gap, measured and not yet decided: the browser lookup deletes the metal** (28 December
+  2026, `web/js/lookup.js` line 31). This is the same class as the entry above and it is worse,
+  because it has no symptom. `findCompound` asks PubChem for `cids_type=parent`, which is
+  defined as the largest organic covalent unit, so for a coordination compound it returns the
+  **ligand with the metal taken out**. Driven against the live PubChem, the Molecule screen
+  answers **carboplatin** with CID 2568, `C6H8O4`, 1,1-cyclobutanedicarboxylic acid, which has
+  three conformers of its own, so it draws a clean confident molecule with no platinum in it and
+  **the fragment rule never fires**, because one piece with 3D is exactly the case that is
+  allowed. **lithium carbonate** and **lanthanum carbonate** both answer CID 767, carbonic acid,
+  the same wrong answer for two different drugs. **gadobutrol** answers "Butrol". And where
+  there is no parent at all the screen says *"PubChem does not know cisplatin"*, which is false:
+  PubChem knows it perfectly well, at CID 5702198.
+  **What looked like the fix is not one, and measuring it is the only reason I know that.** The
+  obvious rule is that a salt's counter ion is a disconnected fragment while a coordinated metal
+  is bonded, so only fold when the dropped atom was loose. PubChem's own carboplatin record
+  stores the platinum as a **free atom of degree 0**, indistinguishable from sodium valproate's
+  sodium. The connectivity is not there to reason from. Nor is a formula test enough: parent
+  folding is *meant* to drop sodium and potassium outright, and the question of whether a metal
+  is the drug or a spectator is pharmacological rather than structural. So this cannot be
+  answered from PubChem alone, a per drug list is the hand fixed special case this project does
+  not do, and the honest options are to stop folding, to say when the two records disagree, or
+  to lean on prepared files. **Not fixed, because it is a decision**, and `cids_type=parent`
+  is load bearing for salts and for brand names and is documented three places in this file.
 * **One table says what colour an element is and what it is called, and he can change it**
   (28 December 2026, `web/js/atom-colours.js`). Three files drew an atom and each kept its own
   element table, each falling back to chlorine. They agreed for every organic molecule and then

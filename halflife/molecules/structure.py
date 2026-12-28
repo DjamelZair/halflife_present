@@ -26,6 +26,28 @@ def metals_in(mol) -> list[str]:
                    if a.GetAtomicNum() > 1 and a.GetSymbol() not in NON_METALS})
 
 
+def placeable(sdf_3d: str = "", smiles: str = "") -> bool:
+    """Whether this molecule can be drawn in three dimensions without us placing any of it ourselves.
+
+    The question the hero asks before it picks anything, and it is deliberately not "does it have a
+    metal in it". A metal check is a list of the cases we have met; this is the rule underneath
+    them. A source that ships 3D coordinates has already placed every piece, and a molecule its own
+    bonds hold together in one piece can have a conformer worked out honestly. Anything else leaves
+    us placing pieces that nothing connects, which is the one thing viewer_json refuses to do, so
+    the answer is no and the molecule of the day goes to the next candidate.
+
+    Saying no here is never permanent and never about a class of drug. The moment we hold real
+    coordinates for one of these, from a crystal structure or any other source that measured it,
+    the prepared file answers for it and it is eligible again, with no change to this rule.
+    """
+    if sdf_3d:
+        return True
+    if not smiles:
+        return False
+    whole = Chem.MolFromSmiles(smiles)
+    return whole is not None and heavy_pieces(whole) == 1
+
+
 def _as_json(mol, name: str, coords: str, flat: bool = False) -> dict:
     pos = mol.GetConformer().GetPositions()
     # centre on the heavy atoms, hydrogens are hidden by default

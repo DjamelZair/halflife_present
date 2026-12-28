@@ -1625,10 +1625,15 @@ def choice(monkeypatch):
     from halflife.molecules.pubchem import Compound
     known = {}
 
+    # a drug is marked in `known` with what drug_info says about it. A "shape" key alongside that
+    # says what PubChem hands back, for the tests where the shape is the point and not the words
+    shapes = {"big": "C" * 120, "pieces": "N.N.Cl[Pt]Cl"}
+
     def fetch(name):
         if name not in known:
             raise ValueError("PubChem has no match")
-        return Compound(name=name, smiles="C" * 120 if known[name] == "big" else "CC(=O)Nc1ccc(O)cc1", source="test")
+        marked = known[name] if isinstance(known[name], str) else known[name].get("shape", "")
+        return Compound(name=name, smiles=shapes.get(marked, "CC(=O)Nc1ccc(O)cc1"), source="test")
     monkeypatch.setattr(pipeline.pubchem, "fetch", fetch)
     monkeypatch.setattr(pipeline.drug_info, "lookup", lambda name, *a: known[name])
     monkeypatch.setattr(pipeline.cyp, "all_drugs", lambda: ["t1", "t2", "t3", "t4", "t5"])
@@ -1694,6 +1699,52 @@ def test_a_sparse_molecule_stays_when_nothing_better_exists(choice):
     known.update(a=ONE, b=EMPTY, t1=ONE, t2=EMPTY)
     comp, kind, _ = pipeline.pick_molecule([], ("a", "b"), demo=False)
     assert comp.name == "a" and kind == "interaction"
+
+
+def test_the_hero_is_never_a_molecule_nobody_has_placed(choice, monkeypatch):
+    """The morning push leads with a picture, so the hero needs coordinates somebody really measured.
+
+    The gate is placement and not metals, which is the whole point of writing it this way: a metal
+    check is a list of the drugs we have met, and it would also be wrong in both directions.
+    """
+    from rdkit import Chem
+
+    from halflife.molecules import structure
+    pipeline, known = choice
+
+    # a source that shipped coordinates has placed every piece already
+    assert structure.placeable(sdf_3d="a 3D record") is True
+    # and a molecule its own bonds hold together in one piece can have a conformer worked out
+    assert structure.placeable(smiles="CC(=O)Nc1ccc(O)cc1") is True
+    # cisplatin as PubChem files it: three pieces, nothing to place them against
+    assert structure.placeable(smiles="N.N.Cl[Pt]Cl") is False
+    assert structure.placeable() is False
+    # not a metal check, and this is the case that proves it. Carboplatin written with the bonds
+    # that are really there is one piece of platinum chemistry and perfectly placeable
+    carboplatin = "[H][N]([H])([H])[Pt]1([N]([H])([H])[H])[O]C(=O)C2(CCC2)C(=O)[O]1"
+    assert structure.placeable(smiles=carboplatin) is True
+    assert "Pt" in structure.metals_in(Chem.MolFromSmiles(carboplatin))
+
+    # a shape we have worked out ourselves answers for it, so saying no is never permanent
+    from halflife.molecules.pubchem import Compound
+    in_pieces = Compound(name="cisplatin", smiles="N.N.Cl[Pt]Cl", cid=5702198, source="test")
+    monkeypatch.setattr(pipeline, "prepared_cids", lambda: set())
+    assert pipeline.can_be_drawn(in_pieces) is False
+    monkeypatch.setattr(pipeline, "prepared_cids", lambda: {5702198})
+    assert pipeline.can_be_drawn(in_pieces) is True
+
+    # and the picker passes it over rather than leading the morning with a blank
+    monkeypatch.setattr(pipeline, "prepared_cids", lambda: set())
+    # FULL, so the only reason it loses is that nobody has placed it
+    known.update(newdrug={**FULL, "shape": "pieces"}, a=ONE, b=TWO)
+    comp, kind, _ = pipeline.pick_molecule(_discovery("newdrug"), ("a", "b"), demo=False)
+    assert comp.name == "b" and kind == "interaction"
+
+    # and the other way a discovery drug becomes the molecule, which is a separate function and was
+    # left unguarded by the first version of this test
+    assert pipeline.discovery_molecule(_discovery("newdrug"), demo=False) is None
+    known.update(newdrug=FULL)  # the same drug once its atoms can be placed
+    assert pipeline.discovery_molecule(_discovery("newdrug"), demo=False).name == "newdrug"
 
 
 def test_too_big_or_unknown_never_wins_and_nothing_at_all_is_handled(choice):
