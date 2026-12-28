@@ -1064,3 +1064,47 @@ h2 {
   mask-repeat: no-repeat;
   mask-position: center;
 }
+
+/* The flat depiction, for a molecule the source's own bonds leave in pieces. It takes the
+   canvas's own box, because it is standing in for it: the hero is a picture and a paragraph
+   dropped into it pushes the molecule's name off its own line. The sentence that says why lives
+   where the other prose on each screen lives. Its colours come from the same place the scene's
+   do, so the drawing and the legend can never name an element differently. */
+#flat-stage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: calc(env(safe-area-inset-top) + 80px) var(--space-lg) var(--space-3xl);
+}
+
+/* the same room the 3D scene leaves itself. On Today the name and its line are overlaid on the
+   lower part of the hero, which is why MODES.hero lifts the molecule, so the drawing has to be
+   lifted by the same amount or an atom lands on the heading */
+.hero #flat-stage { padding-bottom: 42%; }
+
+.stage #flat-stage { padding-block: 104px var(--space-3xl); }
+
+.flat-structure {
+  width: 100%;
+  max-width: 320px;
+  height: auto;
+}
+
+.flat-bond { stroke: var(--bond); stroke-linecap: round; }
+
+/* the disc is the page showing through, so a bond that reaches an atom stops at its label
+   instead of running under it. It is the page colour and not a tint, because a tint here would
+   be a colour that means nothing */
+.flat-disc { fill: var(--page); }
+
+.flat-why {
+  max-width: 46ch;
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  line-height: 1.55;
+}
+
+.flat-why:empty { display: none; }

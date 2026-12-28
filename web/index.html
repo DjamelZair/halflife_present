@@ -48,6 +48,9 @@
 <main id="view-today" data-view="today">
   <section class="hero" aria-labelledby="molecule-name">
     <canvas id="scene" role="img" aria-label="3D molecule"></canvas>
+    <!-- stands in for the canvas when the source will not let us build a 3D shape, and
+         travels with it between Today and the Molecule screen for the same reason -->
+    <figure id="flat-stage" hidden></figure>
     <button class="pause" id="pause" type="button" hidden>
       <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>
       <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5Z"/></svg>
@@ -60,6 +63,9 @@
   </section>
 
   <div class="column today-body">
+    <!-- why this molecule is drawn flat. Written by showStructure, which writes the one on
+         the Molecule screen in the same breath, so the two cannot say different things -->
+    <p class="flat-why" id="flat-why-today" hidden></p>
     <section class="interaction reveal" id="interaction" aria-labelledby="pair-name" hidden>
       <p class="eyebrow" id="pair-kind">Interaction of the day</p>
       <h2 id="pair-name"></h2>
@@ -122,6 +128,7 @@
     </div>
   </section>
   <div class="column sheet" id="molecule-sheet">
+    <p class="flat-why" id="flat-why-molecule" hidden></p>
     <p class="status" id="molecule-no-3d" hidden>No 3D structure today, the properties are all here.</p>
     <p class="hint">Drag to turn it, pinch to zoom.</p>
     <p class="why-today" id="molecule-why"></p>

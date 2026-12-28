@@ -3868,6 +3868,65 @@ def test_no_number_on_the_browse_screen_is_typed_into_its_prose():
     assert not offenders, f"a count is written into the prose instead of counted: {offenders}"
 
 
+def test_a_shape_we_placed_ourselves_is_never_drawn():
+    """A drawing is a claim the same way a sentence is, so no atom sits where only we put it.
+
+    viewer_json has said "Never a made up shape" in its docstring since the day it was written
+    and did not enforce it. Cisplatin is what that cost: PubChem records no bonds from a metal to
+    what is attached to it, so it files the drug as three separate pieces, RDKit was asked to
+    place pieces that nothing connects, and it put both ammines on the same point 0.33 angstrom
+    inside the platinum. The app drew that for a day. The drug is square planar and what was on
+    screen was not the drug.
+
+    Measured on 28 December 2026: all 381 drugs the Lab holds come back from PubChem in one
+    piece, because the lookup asks for the parent compound and a salt is folded before we see it.
+    So this rule only ever fires where we would otherwise have invented something.
+    """
+    from rdkit import Chem
+
+    from halflife.molecules import structure
+
+    cisplatin = Chem.MolFromSmiles("N.N.Cl[Pt]Cl")
+    assert structure.heavy_pieces(cisplatin) == 3
+    assert structure.metals_in(cisplatin) == ["Pt"]
+    # with nothing to place the pieces against, there is no structure rather than a wrong one
+    assert structure.viewer_json("cisplatin", smiles="N.N.Cl[Pt]Cl") is None
+
+    whole = Chem.MolFromSmiles("CC(=O)Nc1ccc(O)cc1")  # paracetamol, one piece, keeps its conformer
+    assert structure.heavy_pieces(whole) == 1
+    assert structure.metals_in(whole) == []
+    assert structure.viewer_json("paracetamol", smiles="CC(=O)Nc1ccc(O)cc1")["coords"] == "RDKit conformer"
+
+    # and the check holds for a file an older run left behind, which is what actually ships
+    assert structure.invented_shape({"coords": "RDKit conformer", "bonds": [[1, 2, 1]],
+                                     "atoms": [["N", 0, 0, 0], ["Cl", 1, 0, 0], ["Pt", 2, 0, 0]]})
+    assert not structure.invented_shape({"coords": "RDKit conformer", "bonds": [[0, 1, 1], [1, 2, 1]],
+                                         "atoms": [["N", 0, 0, 0], ["Cl", 1, 0, 0], ["Pt", 2, 0, 0]]})
+    # PubChem placed its own pieces, so a 3D record of its own is never second guessed
+    assert not structure.invented_shape({"coords": "PubChem 3D", "bonds": [],
+                                         "atoms": [["N", 0, 0, 0], ["Cl", 1, 0, 0]]})
+
+
+def test_the_fragment_rule_is_the_same_rule_in_the_browser_as_in_the_pipeline():
+    """Today's molecule comes from python and a looked up one from JavaScript, so both have it.
+
+    Two copies of a rule in two languages is a drift waiting to happen, and the only part that
+    can actually drift silently is the set of non-metals, so that is what this compares. It also
+    pins the order in lookup.js: the check has to come before the conformer is calculated and
+    before largestPiece drops anything, because dropping a ligand is how the ammines vanished.
+    """
+    from halflife.molecules import structure
+
+    js = (WEB / "js" / "lookup.js").read_text(encoding="utf-8")
+    listed = js[js.index("const NON_METALS = new Set(["):]
+    listed = listed[listed.index("[") + 1:listed.index("]")]
+    assert {name.strip().strip('"') for name in listed.split(",")} == structure.NON_METALS
+
+    body = js[js.index("export async function structureFor"):]
+    assert body.index("flatIfInPieces") < body.index("calculate(sdf2d")
+    assert "parseMolfile(sdf2d" in body, "the rule has to see the molfile before a piece is dropped"
+
+
 def test_the_pair_fields_are_an_element_that_can_show_a_whole_name():
     """The Lab's two drug fields wrap and grow instead of scrolling a name out of sight.
 

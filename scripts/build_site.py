@@ -61,7 +61,12 @@ def molecule_json(src: Path, brief: dict) -> dict | None:
     if saved.exists():
         try:
             structure_data = json.loads(saved.read_text(encoding="utf-8"))
-            if structure_data["atoms"] and "bonds" in structure_data:
+            # the rule has to hold for the file that actually ships, not only for a fresh build.
+            # A run from before it existed left cisplatin's conformer here, and this branch
+            # handed it straight back: a check the cached path skips is not a check
+            if structure.invented_shape(structure_data):
+                print(f"Rebuilding {structure_data.get('name')}: its pieces were placed by us, not by the source")
+            elif structure_data["atoms"] and "bonds" in structure_data:
                 return structure_data
         except (ValueError, KeyError, TypeError) as e:
             print(f"Ignoring a broken molecule.json: {e}")  # the app copes without the 3D, and rdkit may rebuild it
@@ -69,7 +74,13 @@ def molecule_json(src: Path, brief: dict) -> dict | None:
     if not mol:
         return None
     sdf = src / "data/molecule_3d.sdf"
-    return structure.viewer_json(mol["name"], sdf.read_text(encoding="utf-8") if sdf.exists() else "", mol["smiles"])
+    flat = src / "data/molecule_2d.sdf"
+    return structure.viewer_json(
+        mol["name"],
+        sdf.read_text(encoding="utf-8") if sdf.exists() else "",
+        mol["smiles"],
+        flat.read_text(encoding="utf-8") if flat.exists() else "",
+    )
 
 
 def cyp_json() -> dict:

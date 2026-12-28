@@ -15,6 +15,48 @@
   font-display: swap;
 }
 
+/* The Jmol palette, quoted.
+ *
+ * These are not our colours and they are not a design decision: they are the element colours
+ * Jmol, PyMOL, Rasmol and most chemistry software draw with, so somebody who works with
+ * molecules already knows them by heart. They are here rather than in a JavaScript table only
+ * because this project's one rule about colour is that colour lives in this file, and a quoted
+ * standard is still a colour. They are the same in both themes, because the standard is. */
+:root {
+  --jmol-h: #FFFFFF;
+  --jmol-c: #909090;
+  --jmol-n: #3050F8;
+  --jmol-o: #FF0D0D;
+  --jmol-f: #90E050;
+  --jmol-p: #FF8000;
+  --jmol-s: #FFFF30;
+  --jmol-cl: #1FF01F;
+  --jmol-br: #A62929;
+  --jmol-i: #940094;
+  --jmol-b: #FFB5B5;
+  --jmol-si: #F0C8A0;
+  --jmol-li: #CC80FF;
+  --jmol-na: #AB5CF2;
+  --jmol-mg: #8AFF00;
+  --jmol-al: #BFA6A6;
+  --jmol-k: #8F40D4;
+  --jmol-ca: #3DFF00;
+  --jmol-mn: #9C7AC7;
+  --jmol-fe: #E06633;
+  --jmol-co: #F090A0;
+  --jmol-cu: #C88033;
+  --jmol-zn: #7D80B0;
+  --jmol-as: #BD80E3;
+  --jmol-se: #FFA100;
+  --jmol-tc: #3B9E9E;
+  --jmol-ag: #C0C0C0;
+  --jmol-sb: #9E63B5;
+  --jmol-gd: #45FFC7;
+  --jmol-pt: #D0D0E0;
+  --jmol-au: #FFD123;
+  --jmol-bi: #9E4FB5;
+}
+
 :root {
   /* jewels, the same in both modes */
   --jewel-pink: #FF5C8A;
@@ -95,6 +137,10 @@
   --atom-cl: #B18CFF;
   --atom-f: #8CF0C8;
   --atom-h: #C9D6EA;
+  /* an element this palette does not name. It used to borrow chlorine's, so a platinum atom was
+     drawn in the colour of chlorine and the legend said "Chlorine" under it. A warm neutral,
+     because it has to be unmistakably none of the seven above */
+  --atom-other: #B9AFA6;
   --bond: #AEBBD6;
   --sky-top: #070D22;
   --sky-middle: #0F3550;
@@ -189,6 +235,7 @@
   --atom-cl: #7A4FE0;
   --atom-f: #12A87A;
   --atom-h: #8493AD;
+  --atom-other: #7A6F66;
   --bond: #5B6F96;
   --sky-top: #FFFFFF;
   --sky-middle: #E4F1F8;

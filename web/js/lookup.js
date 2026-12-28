@@ -85,8 +85,26 @@ export function renameNote({ typed = "", searched = "", title = "", shown = "" }
   return `Showing ${shown}, which is the record PubChem returned for ${typed}.`;
 }
 
-// the same shape as data/molecule.json, so the scene and the legend need nothing new
-export function moleculeFromMolfile(text, name, coords) {
+// everything else with an atomic number above hydrogen is a metal or metalloid. A set of the
+// non-metals is a rule; a list of the metals we happen to have met is a list of special cases.
+// The same set is in halflife/molecules/structure.py, because the same rule has to hold whether
+// the molecule came from the nightly job or from a search typed into the field
+const NON_METALS = new Set(["H", "He", "B", "C", "N", "O", "F", "Ne", "Si", "P", "S", "Cl", "Ar",
+                            "Ge", "As", "Se", "Br", "Kr", "Sb", "Te", "I", "Xe", "At", "Rn"]);
+
+/** How many separate heavy pieces the source's own bond list leaves this molecule in. */
+export function heavyPieces({ atoms, bonds }) {
+  const parent = atoms.map((_, i) => i);
+  const top = (i) => (parent[i] === i ? i : (parent[i] = top(parent[i])));
+  for (const [i, j] of bonds) parent[top(i)] = top(j);
+  const roots = new Set();
+  atoms.forEach((a, i) => { if (a[0] !== "H") roots.add(top(i)); });
+  return roots.size;
+}
+
+/** The molfile as it stands, before any piece of it is dropped, which is what the fragment rule
+ *  has to see: largestPiece is the thing that threw cisplatin's two ammines away. */
+export function parseMolfile(text, name, coords) {
   const lines = text.split(/\r?\n/);
   const counts = lines[3] ?? "";
   if (counts.includes("V3000")) throw new Error("V3000 molfiles are not read here");
@@ -104,7 +122,26 @@ export function moleculeFromMolfile(text, name, coords) {
     const order = parseInt(line.slice(6, 9), 10);
     bonds.push([parseInt(line.slice(0, 3), 10) - 1, parseInt(line.slice(3, 6), 10) - 1, order >= 1 && order <= 3 ? order : 1]);
   }
-  return largestPiece({ name, coords, atoms, bonds });
+  return { name, coords, atoms, bonds };
+}
+
+// the same shape as data/molecule.json, so the scene and the legend need nothing new
+export function moleculeFromMolfile(text, name, coords) {
+  return largestPiece(parseMolfile(text, name, coords));
+}
+
+/** The flat structure, when the source's own bonds leave this molecule in more than one piece.
+ *
+ *  Null when they do not, which is the ordinary case: measured on 28 December 2026, all 381
+ *  drugs the Lab holds come back from PubChem in one piece, because the lookup asks for the
+ *  parent compound and a salt is folded before we ever see it. So this rule costs nothing and
+ *  only ever fires where we would otherwise have invented a shape. */
+export function flatIfInPieces(mol) {
+  const pieces = heavyPieces(mol);
+  if (pieces < 2) return null;
+  const metals = [...new Set(mol.atoms.map(([el]) => el))]
+    .filter((el) => el !== "H" && !NON_METALS.has(el)).sort();
+  return { ...mol, coords: "PubChem 2D", flat: true, pieces, metals };
 }
 
 // only the biggest connected piece stays: a counter ion or a water would float next to the molecule otherwise
@@ -157,6 +194,11 @@ export async function structureFor(cid, name, { has3d = true, onSlow = () => {} 
   }
   const sdf2d = await get(`${PUG}/compound/cid/${cid}/record/SDF?record_type=2d`, "text");
   if (!sdf2d) return null;
+  // before anything is calculated and before any piece is dropped: a molecule the source's own
+  // bonds do not hold together gets no conformer of ours, because there is nothing to compute it
+  // from and a drawing is a claim the same way a sentence is
+  const flat = flatIfInPieces(parseMolfile(sdf2d, name, "PubChem 2D"));
+  if (flat) return flat;
   try {
     return moleculeFromMolfile(await calculate(sdf2d, onSlow), name, "OpenChemLib conformer");
   } catch (e) {

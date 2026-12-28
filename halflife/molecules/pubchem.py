@@ -22,6 +22,7 @@ class Compound:
     formula: str = ""
     iupac: str = ""
     sdf_3d: str = ""   # 3D conformer from PubChem when it has one
+    sdf_2d: str = ""   # PubChem's own flat layout, fetched only when there is no 3D
     source: str = "PubChem"
 
     @property
@@ -57,6 +58,19 @@ def _fetch_one(term: str, display_name: str) -> Compound:
     except requests.RequestException:
         pass  # no 3D record is fine, RDKit can make one
 
+    # and the flat one, only when there is no 3D, because that is the only case that can ever
+    # need it: a molecule whose own bonds leave it in pieces has no conformer we are allowed to
+    # make, and PubChem's own 2D layout is then the most we can honestly draw
+    sdf2 = ""
+    if not sdf:
+        try:
+            s = requests.get(f"{BASE}/compound/cid/{cid}/record/SDF", params={"record_type": "2d"},
+                             timeout=config.HTTP_TIMEOUT)
+            if s.ok:
+                sdf2 = s.text
+        except requests.RequestException:
+            pass
+
     return Compound(
         name=display_name,
         smiles=p.get("SMILES") or p.get("ConnectivitySMILES", ""),
@@ -64,6 +78,7 @@ def _fetch_one(term: str, display_name: str) -> Compound:
         formula=p.get("MolecularFormula", ""),
         iupac=p.get("IUPACName", ""),
         sdf_3d=sdf,
+        sdf_2d=sdf2,
     )
 
 

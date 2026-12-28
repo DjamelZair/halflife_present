@@ -295,7 +295,11 @@ def run(demo: bool = False, push: bool = True, day: date | None = None) -> dict:
     (data_dir / "brief.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
     if comp and comp.sdf_3d:
         (data_dir / "molecule_3d.sdf").write_text(comp.sdf_3d, encoding="utf-8")
-    viewer = structure.viewer_json(comp.name, comp.sdf_3d, comp.smiles) if comp else None
+    # kept beside the 3D one so a rebuild of the site has it too: it is the only thing we may
+    # draw for a molecule whose own bonds leave it in pieces
+    if comp and comp.sdf_2d:
+        (data_dir / "molecule_2d.sdf").write_text(comp.sdf_2d, encoding="utf-8")
+    viewer = structure.viewer_json(comp.name, comp.sdf_3d, comp.smiles, comp.sdf_2d) if comp else None
     if viewer:
         (data_dir / "molecule.json").write_text(json.dumps(viewer), encoding="utf-8")
 

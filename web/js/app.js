@@ -7,6 +7,7 @@ import { setStoryActive, setStoryTheme, setupStory } from "./lab-story.js";
 import { euMatch, loadEu } from "./eu.js";
 import { renderGroups } from "./groups.js";
 import { displayName, findCompound, moleculeCard, renameNote, structureFor, suggestions } from "./lookup.js";
+import { flatReason, flatSvg } from "./flat-structure.js";
 import { repaintOrgans } from "./organ-card.js";
 
 // groups is a view and not a tab: see the comment on the way in, in the Lab
@@ -26,6 +27,7 @@ let shown; // the structure the scene shows now
 let found = null; // the molecule looked up last: its query, card and structure
 let lookupId = 0;
 let pauseReady = false;
+let flatNow = false; // the 3D scene stands down while a molecule is drawn flat
 
 const currentTheme = () => (root.dataset.theme === "light" ? "light" : "dark");
 
@@ -88,11 +90,39 @@ function showView() {
 // one canvas and one 3D scene for both screens, a phone should not run two of them
 function placeCanvas(view) {
   const canvas = document.getElementById("scene");
+  const flat = document.getElementById("flat-stage");
   const home = view === "molecule" ? document.getElementById("molecule-stage") : document.querySelector(".hero");
   if (canvas.parentElement !== home) home.prepend(canvas);
+  if (flat.parentElement !== home) home.prepend(flat);
   canvas.tabIndex = view === "molecule" ? 0 : -1;
   scene?.setMode(view === "molecule" ? "full" : "hero");
-  scene?.setActive(view !== "lab");
+  // a hidden canvas that keeps rendering is a phone battery spent on nothing
+  scene?.setActive(view !== "lab" && !flatNow);
+}
+
+/** Either the 3D scene or the flat drawing is on screen, never both and never neither.
+ *
+ *  A molecule the source's own bonds leave in pieces has no 3D shape we are allowed to build,
+ *  so the canvas stands down and PubChem's own flat drawing takes its place with the reason
+ *  beside it. The reason is worth a pharmacist's time rather than an apology: it says what
+ *  PubChem does and does not record about a metal. */
+function showStructure(next) {
+  flatNow = Boolean(next?.flat);
+  const canvas = document.getElementById("scene");
+  const stage = document.getElementById("flat-stage");
+  const isFlat = flatNow;
+  canvas.hidden = isFlat;
+  stage.hidden = !isFlat;
+  document.getElementById("pause").hidden = isFlat || !pauseReady;
+  document.getElementById("pause-full").hidden = isFlat || !pauseReady;
+  const why = isFlat ? flatReason(next) : "";
+  for (const id of ["flat-why-today", "flat-why-molecule"]) {
+    const slot = document.getElementById(id);
+    slot.textContent = why;
+    slot.hidden = !isFlat;
+  }
+  stage.replaceChildren(...(isFlat ? [flatSvg(next)] : []));
+  scene?.setActive(!isFlat && location.hash.slice(1).split("?")[0] !== "lab");
 }
 
 async function getJson(name) {
@@ -139,6 +169,8 @@ function setupHydrogens() {
 // one scene for Today and the Molecule screen, so a looked up molecule only stays while the Molecule screen is open
 function putInScene(next) {
   wanted = next;
+  showStructure(next);
+  if (next?.flat) return; // nothing goes into the scene, there is no shape to put in it
   if (!scene || !next || next === shown) return;
   shown = next;
   scene.hydrogens = false; // every new molecule starts without them, like the legend

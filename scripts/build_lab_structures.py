@@ -32,7 +32,7 @@ def main() -> None:
             continue
         try:
             comp = pubchem.fetch(drug)
-            viewer = structure.viewer_json(drug, comp.sdf_3d, comp.smiles)
+            viewer = structure.viewer_json(drug, comp.sdf_3d, comp.smiles, comp.sdf_2d)
             if not viewer:
                 raise ValueError("no coordinates")
             keep = {i: n for n, i in enumerate(i for i, a in enumerate(viewer["atoms"]) if a[0] != "H")}

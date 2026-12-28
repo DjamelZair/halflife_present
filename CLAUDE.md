@@ -155,6 +155,46 @@ why there is never a combined three way ratio and never a number on a body findi
   written entries and nobody has measured how many of our 381 drugs have a PubChem title it does
   not catch. **Measure that before adding an entry**: one mapping for one drug is the hand fixed
   special case this project does not do, and the measurement is one PubChem call per drug.
+* **A drawing is a claim, so no atom sits where only we put it** (28 December 2026,
+  `structure.viewer_json`, `structure.invented_shape`, `lookup.flatIfInPieces`,
+  `web/js/flat-structure.js`). That file's docstring has read "Never a made up shape" since the
+  day it was written and nothing enforced it. Cisplatin is what that cost. **PubChem does not
+  record the bonds from a metal to what is attached to it**, so it files the drug as three
+  separate pieces, RDKit was asked to embed pieces that nothing connects, and it put both
+  ammines on the same point 0.33 angstrom inside the platinum. The site drew that for a day:
+  Cl-Pt-Cl in a line with a nitrogen sunk into the metal and the other ammine missing. Cisplatin
+  is square planar. **What was on screen was not the drug**, and a wrong structure is worse than
+  no structure, in exactly the way a wrong sentence is worse than silence.
+  **It is a rule and not a case.** A connected component check on the source's own bond list is
+  cheap and catches the whole class: every platinum compound, lithium, iron, the gadolinium
+  contrast agents, and anything large that falls apart for a reason of its own. Where the source
+  leaves a molecule in pieces we draw **its own flat layout, atom for atom where it put them**,
+  and say why in a sentence worth a pharmacist's time rather than an apology.
+  **The same rule in both languages, because there are two paths to a molecule**: python for the
+  one the nightly job picks, JavaScript for one typed into the lookup field, where the fault
+  shows up differently. There `largestPiece` kept the biggest piece and silently dropped the two
+  ammines, so the check has to run on the parse **before** anything is dropped and before a
+  conformer is calculated. `test_the_fragment_rule_is_the_same_rule_in_the_browser_as_in_the_pipeline`
+  compares the non metal sets across the two files, which is the only part that can drift
+  quietly.
+  **And the check has to hold for the file that ships, not only for a fresh build.**
+  `build_site.molecule_json` hands back a cached `molecule.json` from the run that wrote it, and
+  that branch handed cisplatin's invented conformer straight through after the rule existed. A
+  check the cached path skips is not a check, so `invented_shape` reads the saved JSON too.
+  **These drugs are not dropped from being molecule of the day.** Never showing cisplatin,
+  carboplatin, oxaliplatin, lithium or an iron salt would be the omission failure in a new place:
+  they are real, they are interesting, and saying why one is flat is more interesting than not
+  showing it.
+  **Measured**: all 381 drugs the Lab holds, asked of PubChem one at a time, **0 in more than one
+  piece**, because the lookup asks for the parent compound and a salt is folded before we see it.
+  So the rule costs nothing on the whole drug list and only ever fires where we would otherwise
+  have made something up. Today and the Molecule screen rendered in both themes.
+  **Did not measure**: the flat drawing for anything bigger than five heavy atoms, a molecule in
+  pieces that is not a metal complex, the Lab's own structures in `web/lab-structures/`, and the
+  lookup path end to end in the browser, which is the one I checked by reading rather than by
+  running.
+  **Reachability**: no new route is needed, because this *is* the daily route. It is the molecule
+  on Today every morning, and the same JSON draws the Molecule screen.
 * **Article 57, and the one sentence it is allowed to say** (27 December 2026,
   `scripts/update_ema_products.py`, `data/eu_authorised.csv`). Our clearance sources are
   American, so the Lab had never heard of drugs that are ordinary in a Dutch hospital and said
@@ -881,6 +921,17 @@ another takes everything in between, and what is in between is whatever was appe
 tell is a diff that is bigger than the change, and `git diff --stat` shows it in one line.
 Nothing in a test suite that checks behaviour can see it, because the file still parses, the
 selectors still exist and the page still renders.
+
+**And the practice, which is the part that was missing** (28 December 2026). Every entry above
+diagnoses the same failure and none of them said what to do about it, so it happened again: four
+commits touching pages and tokens, every test green, and the two screens I had not edited went
+unopened. Today's molecule was three faults at once, on the screen that arrives by itself every
+morning, and I found it because he opened it. So:
+
+**After anything that touches a scene, a token or a shared page, look at every screen, not only
+the ones you edited.** Not a test, not a diff, the rendered screen, in both themes. It is five
+minutes and it is the only thing that catches a visual fault, because nothing in a test suite
+looks at what a page looks like.
 
 The shape is always the same: one thing measured well, and the fault one step to the side of it, in
 the place the measurement could not see. So, every time:
