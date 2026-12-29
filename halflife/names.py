@@ -64,6 +64,11 @@ US_TO_INN = {
     "dicyclomine": "dicycloverine",
     "mesalamine": "mesalazine",
     "debrisoquin": "debrisoquine",
+    # the name PubChem files the parent compound under, where it is not the one we use. Measured
+    # on 28 salt names: these are the only two where the parent really is a drug we hold and the
+    # salt rule could not see it, so the Molecule screen drew the salt flat instead of folding it
+    "thyroxine": "levothyroxine",
+    "leucovorin": "folinic acid",
 }
 
 # a European name can have two US spellings, the first one listed is the search term

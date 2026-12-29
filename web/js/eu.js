@@ -54,6 +54,32 @@ export function euKey(name) {
     .replace(/e$/, "");
 }
 
+/**
+ * The salt and hydrate words a substance name carries, stripped from both ends.
+ *
+ * **This list is a copy, and the copy is on purpose.** The same words are in
+ * `scripts/update_ema_products.py`, which folds EMA's extract to moieties when the table is
+ * built, and this one folds a name the browser is holding in its hand. Two copies with a test
+ * comparing them is fine; two copies without one is how the atom fallback colours rotted, so
+ * `test_the_salt_words_are_the_same_list_in_the_browser_as_in_the_pipeline` reads both files.
+ *
+ * It is used on the query side only. The EU table is already folded to moieties, so stripping a
+ * salt word off something we are looking **up** widens the match, and stripping one off the
+ * table would not: that asymmetry is why `euKey` is left exactly as it is and why no new
+ * collision can come out of this.
+ */
+export const SALT_WORDS = new Set(`hydrochloride chloride hydrobromide bromide hydroiodide iodide sulfate sulphate bisulfate hemisulfate nitrate phosphate diphosphate acetate trifluoroacetate maleate fumarate succinate tartrate bitartrate citrate malate mandelate lactate gluconate glucuronate besilate besylate mesilate mesylate tosilate tosylate esilate esylate camsilate camsylate napadisilate pamoate embonate oxalate benzoate salicylate stearate palmitate laurate valerate propionate dipropionate butyrate caproate decanoate enantate enanthate undecylenate undecanoate hexanoate octanoate sodium potassium calcium magnesium lithium zinc aluminium meglumine lysine arginine trometamol tromethamine diolamine olamine ethanolamine benzathine procaine hippurate xinafoate furoate aceponate acetonide pivalate nicotinate orotate aspartate glutamate adipate carbonate bicarbonate borate silicate thiocyanate saccharinate`.split(/\s+/));
+
+export const HYDRATE_WORDS = new Set(`anhydrous monohydrate dihydrate trihydrate tetrahydrate pentahydrate hemihydrate sesquihydrate hydrate hydrated micronised micronized monobasic dibasic racemic ph.eur eur ph usp bp`.split(/\s+/));
+
+/** A name with its salt and hydrate words taken off both ends, the way the EMA script does it. */
+export function foldSalts(name) {
+  const words = (name ?? "").replace(/\./g, " ").toLowerCase().split(/\s+/).filter(Boolean);
+  while (words.length > 1 && (SALT_WORDS.has(words.at(-1)) || HYDRATE_WORDS.has(words.at(-1)))) words.pop();
+  while (words.length > 1 && SALT_WORDS.has(words[0])) words.shift();
+  return words.join(" ");
+}
+
 /** The set, or null while it has never been asked for or the fetch failed. */
 export function euNames() { return names; }
 
@@ -61,6 +87,11 @@ export function euNames() { return names; }
 export function euMatch(typed) {
   if (!keyed || !typed) return null;
   return keyed.get(euKey(typed)) ?? null;
+}
+
+/** The same question with the salt words taken off first, for a name we did not type ourselves. */
+export function euMatchFolded(name) {
+  return euMatch(name) ?? euMatch(foldSalts(name));
 }
 
 /** Load it once, on the first name we cannot place. Resolves to the set, or null if it failed. */

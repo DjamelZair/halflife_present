@@ -86,7 +86,7 @@ export function foldCost(wholeFormula, parentFormula) {
  * an element to the fold**. This costs the drug list nothing and only ever fires on a name typed
  * into the field, which is where the fault was.
  */
-export async function findCompound(query) {
+export async function findCompound(query, { knownDrug = null } = {}) {
   const name = encodeURIComponent(query.trim());
   const [whole, parent] = await Promise.all([cidFor(name, false), cidFor(name, true)]);
   if (!whole && !parent) throw new LookupError("unknown", `PubChem does not know ${query}`);
@@ -99,10 +99,20 @@ export async function findCompound(query) {
     return { cid, props: rows.get(cid), substance: null };
   }
   const cost = foldCost(rows.get(whole)?.MolecularFormula, rows.get(parent)?.MolecularFormula);
-  const cid = cost.metals.length ? whole : parent;
+  // a metal fold is refused unless the parent is itself a drug, which is the one question that
+  // separates a counter ion from the drug and the only one we can answer from what we hold
+  // the gate hands back the name **we** hold the parent under, not a yes. When the fold is taken
+  // the parent is the substance on screen, so the typed word is the wrong heading for it: sodium
+  // valproate over a formula with no sodium in it is the app contradicting itself in two lines
+  const rescued = cost.metals.length > 0 && knownDrug
+    ? await knownDrug(rows.get(parent)?.Title ?? "")
+    : false;
+  const cid = cost.metals.length && !rescued ? whole : parent;
   return {
     cid,
     props: rows.get(cid),
+    // only where the parent is what is drawn, because that is the only case where it is the subject
+    ourName: cid === parent && typeof rescued === "string" ? rescued : "",
     substance: cost.dropped.length
       ? { ...cost, kept: cid === whole, parentTitle: rows.get(parent)?.Title ?? "" }
       : null,
@@ -227,7 +237,12 @@ function substanceNote(substance, typed) {
   const missing = listed(substance.dropped);
   // the parent is what is on screen here, so the sentence has to say whose parent it is, which is
   // the name that was typed and not the one it was folded to
-  if (!substance.kept) return `PubChem's parent compound for ${typed} has no ${missing} in it.`;
+  // the parent is what is drawn here, so it is named either way: the heading may be the word that
+  // was typed, and then nothing else on screen says which substance the picture is of
+  if (!substance.kept) {
+    const is = substance.parentTitle ? `is ${substance.parentTitle}, which` : "";
+    return `PubChem's parent compound for ${typed} ${is} has no ${missing} in it.`.replace("  ", " ");
+  }
   const parent = substance.parentTitle ? ` is ${substance.parentTitle} and` : "";
   return `PubChem's parent compound for ${typed}${parent} has no ${missing} in it, `
     + "so the whole record is drawn instead.";

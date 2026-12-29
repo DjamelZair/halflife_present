@@ -17,6 +17,76 @@ Two working rules, from the ones below:
 * A rule that says "so it can never drift" is making a promise. Something has to keep it.
   `docs/PD_TARGETS.md` said exactly that and nothing regenerated it.
 
+## Two rules that predict the next fault rather than describing the last
+
+Added 29 December 2026. Everything below this section is a list of cases. These two are the
+shapes those cases keep coming back in, so they are above the list and not in it.
+
+### A name that describes an answer is reusable, and therefore misusable
+
+Five times now a value has been read to decide something it does not name, in five different
+files: `--heart-recede` deciding whether the page was pale, `--atom-cl` deciding the colour of an
+element we hold no colour for, `--tag-text-on-cobalt` deciding the text a tag needs, and twice in
+a measurement rather than the app.
+
+**The generative cause is not bad naming. It is that the thing being decided has no name at all.**
+When you need a fact the system does not hold, you reach for the nearest value that currently
+agrees with it, and while it agrees nothing is visibly wrong. The bug is created later, by an edit
+that had no reason to think about it. Every fix has been the same fix: *name the real question,
+compute it once, read it everywhere*. `--page` exists now because "is the page pale" needed a
+name; `glow` and `farWall` both read it, and that is one question asked once rather than one value
+doing two jobs.
+
+Naming matters, but downstream of that. **A name that describes an answer** (`--text-primary`,
+`--heart-recede`, `--tag-text-on-cobalt`) is easy to point at a different question, because answers
+are reusable. **A name that describes a question** is almost impossible to misuse. So when the tell
+fires, the fix is not a better name for the value you borrowed, it is a name for the question you
+were really asking.
+
+**The tell, and it is greppable.** A token read to produce a boolean, inside a comparison or a
+conditional, is a proxy unless that token exists to answer that question.
+`test_a_token_is_never_read_to_answer_a_question_it_does_not_hold` checks it, allows `--page`
+because that is what `--page` is for, and was verified by restoring the historical `glow` bug and
+watching it go red. It is a tripwire, not a proof: a proxy computed three functions away is
+invisible to it, which is why the paragraph above it is the part that generalises.
+
+### A measurement goes through the app's own entry point
+
+This one is the loudest, because it has caused three faults in two days and all three were
+confident, specific and wrong.
+
+* The `cids_type=parent` script asked PubChem the same question twice, because that parameter is
+  silently ignored on the `/property/` endpoint and works only on `/cids/`, which is what
+  `lookup.js` had always used. It reported that **nothing anywhere folds**, across 4,339 names.
+* The screenshot driver set `document.documentElement.dataset.theme` directly. `paintTheme()` in
+  `app.js` also calls `scene.setTheme`, `setStoryTheme` and `repaintOrgans`, so the CSS flipped and
+  every canvas kept the other theme's paint. It reported the Molecule screen's heading at
+  **1.20:1** in light. Switched the way the app switches it, the same heading measures **16.38:1**.
+* The ImageMagick mask reported success while ignoring the mask.
+
+All three reconstructed something the app already does correctly, and the reconstruction is where
+the divergence hid. So:
+
+> **A measurement drives the app's own code. Where it genuinely cannot, it is checked against a
+> case whose answer you already know, before any of its numbers are believed.**
+
+That second clause is not a formality: it is what caught two of the three. The parent script was
+caught by feeding it carboplatin, whose answer was known from an hour earlier. A measurement whose
+first run tells you something surprising about the whole dataset is far more likely to be broken
+than to be a discovery.
+
+**And a control run through the same faulty path is not a control.** The docetaxel screenshot
+appeared to confirm the heading fault was pre-existing and app-wide. It was shot by the same broken
+driver, so it confirmed that the instrument was consistent, and said nothing at all about the app.
+
+Two corollaries worth keeping:
+
+* **A break test that edits nothing passes.** Six of them did, because a shell helper never
+  received its arguments. Every break test asserts its own pattern was found before it edits.
+* **Reuse beats reimplementation in tests too.** `tests/salt_check.mjs` fakes the network and runs
+  the shipped `findCompound`, rather than rebuilding the decision in the test, which is the same
+  mistake one layer down.
+
 ## What is broken right now
 
 Four things, found by this sweep. Three are fixed in the same commit; one is not.
@@ -234,6 +304,9 @@ every colour `DESIGN.md` names existing in `tokens.css` exactly as the spec writ
 | The hero is never a molecule nobody has placed, and the gate is placement, not metals | **Tested, new** | `test_the_hero_is_never_a_molecule_nobody_has_placed`. `structure.placeable` asks whether anyone put these atoms somewhere, so carboplatin with its real bonds passes and a prepared shape re-admits a drug with nothing edited. Broken at both ways in, and the first version guarded only one |
 | A structure is never drawn for a different substance | **Tested, new** | `test_a_structure_is_never_drawn_for_a_different_substance`. Parent folding may not change the element set in silence, and where it would drop a metal the parent is not drawn at all. Tested on the formula because the connectivity cannot tell carboplatin's degree 0 platinum from sodium valproate's sodium. Four break tests |
 | The heading is a name of ours and never PubChem's title | **Tested, new** | `test_the_heading_is_a_name_of_ours_and_never_pubchems_title`. 23 of 370 Lab drugs come back under a title that is not the INN, Kaletra and Chembl461101 among them. The title matches, our own tables name. Four break tests |
+| A metal only stops the fold when the parent is not a drug | **Tested, new** | `test_a_metal_only_stops_the_fold_when_the_parent_is_not_a_drug`. The question is whether the parent is a drug, never whether the dropped atom is a spectator, which no formula can answer. 11 of the 17 salt names that drew flat now fold. Six break tests
+| The salt words are one list in two languages | **Tested, new** | `test_the_salt_words_are_the_same_list_in_the_browser_as_in_the_pipeline`. Compares the words and the folding, both ends, against `scripts/update_ema_products.py`
+| A token is never read to answer a question it does not hold | **Tested, new** | `test_a_token_is_never_read_to_answer_a_question_it_does_not_hold`. A tripwire, verified by restoring the historical `glow` bug. The rule it serves is at the top of this file
 | A measured shape is checked against the geometry and the isomer it claims to be | **Tested, new** | `test_a_measured_shape_is_checked_against_what_it_claims_to_be`. For a square planar complex the coordinates are the identity of the drug, so the build refuses a file that is the other isomer, the deposited set with its 1.23 angstrom chloride, or a generated tetrahedron. The distance check is there because the angles alone passed the broken file |
 | Every prepared shape says where its coordinates came from | **Tested, widened** | `test_prepared_shapes_are_real_structures`. Two answers allowed, a calculation and a measurement, so a third source cannot arrive without somebody deciding what it may claim |
 | A name that changes under a search says so, and the substance sentence names what is missing and never why | **Tested, widened** | `test_a_name_that_changes_under_a_search_says_so_and_never_invents_the_reason`. The guard against the words salt and brand now reads the two functions that hold the sentences: the refactor that split them left it slicing a four line wrapper and guarding nothing |

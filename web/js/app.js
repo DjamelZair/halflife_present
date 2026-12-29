@@ -4,7 +4,7 @@ import { renderToday, renderTodayError } from "./today.js";
 import { renderMoleculeScreen, showHydrogensInLegend } from "./molecule-screen.js";
 import { labUnavailable, openFromHash, setupLab } from "./lab.js";
 import { setStoryActive, setStoryTheme, setupStory } from "./lab-story.js";
-import { euMatch, loadEu } from "./eu.js";
+import { euMatch, euMatchFolded, foldSalts, loadEu } from "./eu.js";
 import { renderGroups } from "./groups.js";
 import { displayName, findCompound, moleculeCard, nameWeHold, renameNote, structureFor,
          suggestions } from "./lookup.js";
@@ -226,15 +226,48 @@ function heldNames() {
   return new Map(all.map((d) => [d.toLowerCase(), d]));
 }
 
+/**
+ * Is PubChem's parent compound itself a drug, rather than what is left when a counter ion is
+ * taken off something else?
+ *
+ * **This is the question that separates lithium from sodium**, and nothing in a formula answers
+ * it: lithium at +1 is the drug and sodium at +1 is the spectator, and the hydrogen count that
+ * replaces either is just its charge. So the app stopped asking about the atom and asks about
+ * the parent instead, which it can answer from what it already holds.
+ *
+ * Three lists, cheapest first: our own tables, then the US to INN map, then the EU moieties.
+ * **The EU table is fetched only on this path**, which a name typed into the field reaches only
+ * when folding would drop a metal, so an ordinary visit still never pays for it.
+ *
+ * Measured over 28 real salt names: 9 of the 17 that drew flat now fold, every hydrochloride is
+ * unchanged, and the ones that stay flat are the ones where the metal is the drug (lithium
+ * carbonate, sodium bicarbonate, lanthanum carbonate, ferrous fumarate) or where there is no
+ * single molecule anyway. The two that failed, levothyroxine sodium and calcium folinate, failed
+ * because PubChem files the parent as Thyroxine and Leucovorin, and both are now in `names.py`,
+ * which is what that file is for: other names for drugs we hold.
+ */
+async function parentIsADrug(title) {
+  if (!title) return "";
+  const held = heldNames();
+  // it answers with the name, not with a yes, because the caller needs both: whether to fold and
+  // what to call the thing it folded to. A heading is a name of ours, and this is where we find it
+  const ours = (n) => (n ? held.get(n.toLowerCase()) ?? model?.names?.[n.toLowerCase()] ?? "" : "");
+  const direct = ours(title) || ours(foldSalts(title));
+  if (direct) return direct;
+  await loadEu();
+  return euMatchFolded(title) ?? "";
+}
+
 // one PubChem lookup with its own progress line. Returns null if a newer search started while
 // this one was in the air, and throws the way findCompound does.
 async function fetchMolecule(query, id) {
   lookupStatus(`Looking up ${query}\u2026`);
-  const { cid, props, substance } = await findCompound(query);
+  const { cid, props, substance, ourName } = await findCompound(query, { knownDrug: parentIsADrug });
   if (id !== lookupId) return null;
   const held = heldNames();
-  const ours = Boolean(nameWeHold(query, props.Title, model?.names, held));
-  const name = displayName(props.Title, model?.names, { typed: query, held });
+  const ours = Boolean(ourName) || Boolean(nameWeHold(query, props.Title, model?.names, held));
+  // a folded parent is named by the gate that let it through, and the typed word named the salt
+  const name = ourName || displayName(props.Title, model?.names, { typed: query, held });
   lookupStatus(`Finding a 3D shape for ${name}\u2026`);
   const shape = await structureFor(cid, name, {
     has3d: props.ConformerCount3D !== 0,

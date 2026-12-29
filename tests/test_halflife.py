@@ -5324,7 +5324,7 @@ def test_a_name_that_changes_under_a_search_says_so_and_never_invents_the_reason
           "substance": {"dropped": ["Na"], "metals": ["Na"], "kept": False,
                         "parentTitle": "Valproic Acid"}},
          "Showing valproic acid, which is the record PubChem returned for sodium valproate. "
-         "PubChem's parent compound for sodium valproate has no sodium in it."),
+         "PubChem's parent compound for sodium valproate is Valproic Acid, which has no sodium in it."),
         # the name did not change, so the first sentence stays away and the second still arrives
         ({"typed": "carboplatin", "title": "carboplatin", "shown": "carboplatin",
           "substance": {"dropped": ["N", "Pt"], "metals": ["Pt"], "kept": True,
@@ -5412,8 +5412,12 @@ def test_a_structure_is_never_drawn_for_a_different_substance():
     assert "cidFor(name, false)" in found and "cidFor(name, true)" in found, (
         "findCompound has to ask for both records, or it cannot tell that the fold changed the "
         "substance")
-    assert "cost.metals.length ? whole : parent" in found, (
-        "the fold has to be refused where it would take a metal out")
+    assert "cost.metals.length && !rescued ? whole : parent" in found, (
+        "the fold has to be refused where it would take a metal out, unless the parent is itself "
+        "a drug, which is test_a_metal_only_stops_the_fold_when_the_parent_is_not_a_drug")
+    assert "knownDrug" in found, (
+        "the metal refusal is gated on whether the parent is a drug, and a caller that passes no "
+        "gate must still get the conservative answer")
     assert "PubChem does not know" in found and "!whole && !parent" in found, (
         "that sentence may only be said when neither record exists. PubChem knows cisplatin")
 
@@ -5743,3 +5747,208 @@ def test_the_heading_is_a_name_of_ours_and_never_pubchems_title():
     assert "eu" not in held.lower().replace("return", ""), (
         "the EU table is fetched only when a name cannot be placed, so reading it here would put "
         "a request on every ordinary visit")
+
+
+def test_a_metal_only_stops_the_fold_when_the_parent_is_not_a_drug():
+    """What separates lithium from sodium is not the atom, it is whether the parent is a drug.
+
+    The rule of 29 December refused every fold that dropped a metal, which was right about
+    carboplatin and wrong about ordinary salts: 17 of 28 real salt names drew flat, levothyroxine
+    sodium, diclofenac sodium and atorvastatin calcium among them, trading a rare wrong picture
+    for a common ugly one. **No formula only rule can separate them** and the data says so rather
+    than an argument: atorvastatin calcium's parent has 66 carbons and the calcium is a spectator,
+    lithium carbonate's parent has one carbon and the lithium is the drug, and carboplatin's has
+    six and the platinum is the drug.
+
+    So the question changed. Not "is the dropped atom a spectator", which nothing can answer, but
+    **"is the parent itself a drug"**, which our own tables, `names.py` and the EU moieties answer
+    between them. A counter ion leaves a drug behind; a coordination compound leaves a ligand.
+
+    Measured over 28 salt names through the live endpoint: **11 of the 17 that drew flat now
+    fold**, every hydrochloride is unchanged, and the six that stay flat are the ones where the
+    metal is the drug (lithium carbonate, sodium bicarbonate, lanthanum carbonate, ferrous
+    fumarate) or where there is no single molecule to draw (carboplatin, gadobutrol).
+
+    **And folding is still never silent.** The parent is named in the line under the field either
+    way, because the heading may be the word that was typed and then nothing else on screen says
+    which substance the picture is of.
+
+    Reaches: the shipped `findCompound`, with the network faked rather than the decision
+    reimplemented. Does not reach: whether PubChem still returns these parents, which the live
+    run covers, or what the heading then says.
+    """
+    def record(cid, title, formula):
+        return {"CID": cid, "Title": title, "MolecularFormula": formula, "ConformerCount3D": 1}
+
+    cases = [
+        # the counter ion comes off and a drug is left, so the fold stands
+        ({"typed": "sodium valproate", "whole": 16760703, "parent": 3121,
+          "records": {"16760703": record(16760703, "Sodium valproate", "C8H15NaO2"),
+                      "3121": record(3121, "Valproic Acid", "C8H16O2")},
+          "drugs": ["valproic acid"]},
+         {"cid": 3121, "kept": False, "dropped": ["Na"], "ourName": "valproic acid"}),
+        # the same shape through names.py, which is why thyroxine and leucovorin are in it
+        ({"typed": "levothyroxine sodium", "whole": 23672436, "parent": 5819,
+          "records": {"23672436": record(23672436, "Levothyroxine sodium", "C15H10I4NNaO4"),
+                      "5819": record(5819, "Thyroxine", "C15H11I4NO4")},
+          "drugs": ["thyroxine"]},
+         {"cid": 5819, "kept": False, "dropped": ["Na"]}),
+        # the ligand of a coordination compound is not a drug, so the whole record is drawn
+        ({"typed": "carboplatin", "whole": 426756, "parent": 2568,
+          "records": {"426756": record(426756, "carboplatin", "C6H12N2O4Pt"),
+                      "2568": record(2568, "1,1-Cyclobutanedicarboxylic acid", "C6H8O4")},
+          "drugs": ["valproic acid", "verapamil"]},
+         {"cid": 426756, "kept": True, "dropped": ["N", "Pt"], "ourName": ""}),
+        # carbonic acid is not a drug, and the two drugs it would have stood in for are different
+        ({"typed": "lithium carbonate", "whole": 11125, "parent": 767,
+          "records": {"11125": record(11125, "Lithium carbonate", "CLi2O3"),
+                      "767": record(767, "Carbonic Acid", "CH2O3")},
+          "drugs": []},
+         {"cid": 11125, "kept": True, "dropped": ["Li"]}),
+        # a non metal never needed the gate and must not start needing it
+        ({"typed": "verapamil hydrochloride", "whole": 62969, "parent": 2520,
+          "records": {"62969": record(62969, "Verapamil hydrochloride", "C27H39ClN2O4"),
+                      "2520": record(2520, "Verapamil", "C27H38N2O4")},
+          "drugs": []},
+         {"cid": 2520, "kept": False, "dropped": ["Cl"]}),
+    ]
+    out = json.loads(subprocess.run(
+        ["node", str(config.ROOT / "tests" / "salt_check.mjs")],
+        input=json.dumps([c for c, _ in cases]),
+        capture_output=True, text=True, check=True).stdout)
+    for (case, want), got in zip(cases, out):
+        for field, value in want.items():
+            assert got[field] == value, f"{case['typed']}: {field} was {got[field]!r}, wanted {value!r}"
+
+    # with no gate supplied nothing is rescued, so the caller is what widened this and not the
+    # module: a page that forgets to pass the predicate gets the old conservative answer
+    ungated = json.loads(subprocess.run(
+        ["node", str(config.ROOT / "tests" / "salt_check.mjs")],
+        input=json.dumps([{**cases[0][0], "gate": False}]),
+        capture_output=True, text=True, check=True).stdout)
+    assert ungated[0]["cid"] == 16760703, "with no gate a metal fold must still be refused"
+
+    # and the heading follows the picture: where the parent is drawn it is named by the gate that
+    # let it through, because the typed word named the salt and the formula on screen has no
+    # sodium in it. Sodium valproate over C8H16O2 is the app contradicting itself in two lines
+    assert out[0]["ourName"] == "valproic acid", (
+        "a folded parent must come back with the name we hold it under")
+    assert out[2]["ourName"] == "" and out[3]["ourName"] == "", (
+        "a record drawn whole is the thing that was typed, so the gate names nothing")
+
+    # the parent is named whichever way it goes, because silence about the substance is the one
+    # thing this whole rule exists to prevent
+    notes = json.loads(subprocess.run(
+        ["node", str(config.ROOT / "tests" / "rename_check.mjs")],
+        input=json.dumps([
+            {"typed": "sodium valproate", "title": "Valproic Acid", "shown": "sodium valproate",
+             "substance": {"dropped": ["Na"], "metals": ["Na"], "kept": False,
+                           "parentTitle": "Valproic Acid"}},
+            {"typed": "carboplatin", "title": "carboplatin", "shown": "carboplatin",
+             "substance": {"dropped": ["N", "Pt"], "metals": ["Pt"], "kept": True,
+                           "parentTitle": "1,1-Cyclobutanedicarboxylic acid"}},
+        ]), capture_output=True, text=True, check=True).stdout)
+    assert "Valproic Acid" in notes[0] and "no sodium in it" in notes[0], notes[0]
+    assert "1,1-Cyclobutanedicarboxylic acid" in notes[1], notes[1]
+    assert "whole record is drawn" in notes[1] and "whole record is drawn" not in notes[0]
+
+
+def test_the_salt_words_are_the_same_list_in_the_browser_as_in_the_pipeline():
+    """Two copies of a word list is fine. Two copies with nothing comparing them is how the atom
+    fallback colours rotted, so this reads both files.
+
+    `scripts/update_ema_products.py` folds EMA's extract to moieties when the table is built, and
+    `web/js/eu.js` folds a name the browser is holding. They have to agree or a salt the table
+    dropped is a salt the browser cannot strip, and the parent drug rule silently narrows.
+    """
+    script = (config.ROOT / "scripts" / "update_ema_products.py").read_text()
+    js = (WEB / "js" / "eu.js").read_text()
+
+    def python_list(name):
+        body = script.split(f"{name} = ", 1)[1]
+        quote = '"""' if body.startswith('"""') else '["'
+        end = body.index('"""', 3) if quote == '"""' else body.index("]")
+        return set(body[len(quote) if quote == '"""' else 1:end].replace('"', "").replace(",", " ").split())
+
+    def js_set(name):
+        body = js.split(f"export const {name} = new Set(`", 1)[1]
+        return set(body[:body.index("`")].split())
+
+    for py_name, js_name in (("SALTS", "SALT_WORDS"), ("TRIM", "HYDRATE_WORDS")):
+        mine, theirs = js_set(js_name), python_list(py_name)
+        assert mine == theirs, (
+            f"{js_name} and {py_name} disagree: only in the browser {sorted(mine - theirs)}, "
+            f"only in the pipeline {sorted(theirs - mine)}")
+        assert len(mine) > 15, f"{js_name} parsed to {len(mine)} words, so the reader is broken"
+
+    # and the two have to fold the same way, not merely hold the same words. Both ends, because
+    # EMA writes verapamil hydrochloride and sodium valproate and they are one substance each
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "ema", config.ROOT / "scripts" / "update_ema_products.py")
+    ema = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(ema)
+    names = ["sodium valproate", "Verapamil Hydrochloride", "valproic acid", "calcium",
+             "levothyroxine sodium", "amoxicillin trihydrate", "esomeprazole magnesium",
+             "carbonic acid", "1,1-Cyclobutanedicarboxylic acid"]
+    folded = json.loads(subprocess.run(
+        ["node", "--input-type=module", "-e",
+         'import {foldSalts} from "./web/js/eu.js";'
+         "console.log(JSON.stringify(JSON.parse(process.argv[1]).map(foldSalts)));",
+         json.dumps(names)],
+        cwd=config.ROOT, capture_output=True, text=True, check=True).stdout)
+    for name, mine in zip(names, folded):
+        assert mine == ema.fold(name.lower()), (
+            f"{name!r}: the browser folds to {mine!r} and the pipeline to {ema.fold(name.lower())!r}")
+    assert folded[0] == "valproate", "a leading salt word is not being folded off"
+    assert folded[3] == "calcium", "a name that is only a salt word must survive folding"
+
+
+def test_a_token_is_never_read_to_answer_a_question_it_does_not_hold():
+    """A value used as a proxy for something it is not is a bug waiting on an unrelated edit, and
+    it has now happened five times in five different files.
+
+    The shape is always the same: **the thing being decided has no name**, so the nearest value
+    that currently agrees with it gets borrowed. `glow` needed "is the page pale" and read
+    `--heart-recede`, which agreed only while that tone happened to be a pale wash. The atom
+    fallback needed "the colour of an element we hold no colour for" and read `--atom-cl`, which
+    means chlorine, so platinum was drawn violet and labelled Chlorine. `--tag-text-on-cobalt`
+    means "white, because cobalt is the one jewel dark ink cannot sit on" and was deciding "the
+    text a tag needs".
+
+    So this is the greppable half of that rule. **A token read to produce a boolean, inside a
+    comparison or a conditional, is a proxy unless that token exists to answer that question.**
+    `--page` does: it says what the page is, which is why `glow` and `farWall` both read it now
+    and why that is one question asked once rather than one value doing two jobs.
+
+    **It is a tripwire and not a proof.** It catches the habit in the shape it has already taken,
+    a token literal in or beside a comparison, and a proxy computed three functions away is
+    invisible to it. The rule above it in `docs/RULES.md` is the part that generalises.
+    """
+    # the tokens that exist to answer a question rather than to carry an answer
+    QUESTIONS = {"--page"}
+    READ = r"(?:token|tokenNumber|read|colourFor|getPropertyValue)"
+    CMP = r"(?:[<>]=?|===|!==)"
+    offenders = []
+    for path in sorted((WEB / "js").rglob("*.js")):
+        lines = [l.split("//")[0] for l in path.read_text().splitlines()]
+        for i, code in enumerate(lines):
+            for token in re.findall(rf'{READ}\(\s*"(--[a-z0-9-]+)"', code):
+                if token in QUESTIONS:
+                    continue
+                # the read itself compared, as in read("--x") > 0.5
+                direct = re.search(rf'{READ}\(\s*"{re.escape(token)}"[^()]*\)\s*{CMP}', code)
+                # or bound to a name that is then the operand, which is the shape glow had
+                held = re.match(r"\s*(?:const|let)\s+([A-Za-z_$][\w$]*)\s*=", code)
+                via = None
+                if held:
+                    n = re.escape(held.group(1))
+                    window = " ".join(lines[i:i + 6])
+                    via = re.search(rf"(?:\b\w+\(\s*{n}\s*\)|\b{n}\b)\s*{CMP}", window) \
+                        or re.search(rf"\.test\(\s*{n}\s*\)", window)
+                if direct or via:
+                    offenders.append(f"{path.relative_to(WEB)}:{i + 1} reads {token} to decide something")
+    assert not offenders, (
+        "a token is being read to decide something it does not name:\n  " + "\n  ".join(offenders)
+        + "\n\nIf you can write the token's meaning as two sentences, it is two tokens. Name the "
+          "real question, give it its own token, and read that everywhere.")

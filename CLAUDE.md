@@ -154,6 +154,51 @@ why there is never a combined three way ratio and never a number on a body findi
   to measure before adding an entry to `halflife/names.py`, because one mapping for one drug is
   the hand fixed special case this project does not do. The measurement found **23** drugs, not
   one, which killed the idea of an entry and produced a rule instead.
+* **A metal only stops the fold when the parent is not a drug** (29 December 2026,
+  `lookup.findCompound`'s `knownDrug` gate, `parentIsADrug` in `web/js/app.js`, `foldSalts` in
+  `web/js/eu.js`). The rule written earlier the same day refused every fold that dropped a metal.
+  That was right about carboplatin and wrong about ordinary salts, and the measurement that found
+  it was asked for in this file: **17 of 28 real salt names drew flat**, levothyroxine sodium,
+  diclofenac sodium, pantoprazole sodium, esomeprazole magnesium and atorvastatin calcium among
+  them. That is a rare wrong picture traded for a common ugly one.
+  **No formula only rule separates a drug metal from a spectator, and the data says so rather
+  than an argument.** Atorvastatin calcium's parent has 66 carbons and the calcium is a
+  spectator; lithium carbonate's parent has one carbon and the lithium is the drug; carboplatin's
+  has six and the platinum is the drug. A counter ion list of Na, K, Ca and Mg would fix the
+  common case and get sodium bicarbonate wrong, and it would be invented.
+  **So the question changed rather than the answer.** Not "is the dropped atom a spectator",
+  which nothing can answer, but **"is the parent itself a drug"**, which we can answer from what
+  we already hold: our own tables, then `halflife/names.py`, then the 4,335 EU moieties. A
+  counter ion leaves a drug behind and a coordination compound leaves a ligand. **The EU table is
+  read only on this path**, which a typed name reaches only when a fold would drop a metal, so an
+  ordinary visit still never fetches it.
+  **Folding is still never silent.** The parent is named in the line under the field either way,
+  because the heading may be the word that was typed and then nothing else on screen says which
+  substance the picture is of.
+  **Two entries went into `names.py`, and they are not the twenty-three this file refused.**
+  `thyroxine` and `leucovorin` are the names PubChem files levothyroxine and folinic acid under,
+  and that file exists for exactly that: other names for drugs we hold. The twenty-three were
+  PubChem titles being adopted as our own, which is a different thing.
+  **The salt word list is now in two languages on purpose**, `scripts/update_ema_products.py` and
+  `web/js/eu.js`, because the table is folded at build time and a typed name is folded in the
+  browser. Two copies with a test comparing them is fine; two copies without one is how the atom
+  fallback colours rotted.
+  `test_the_salt_words_are_the_same_list_in_the_browser_as_in_the_pipeline` compares the words
+  **and the folding**, both ends.
+  **Measured**, all 28 names through the shipped `findCompound` against live PubChem: **11 of the
+  17 fold now**, every hydrochloride is unchanged, and the six that stay flat are the ones where
+  the metal is the drug (lithium carbonate, sodium bicarbonate, lanthanum carbonate, ferrous
+  fumarate) or where there is no single molecule to draw (carboplatin, gadobutrol). Six break
+  tests, each red then green, including one proving that a caller which forgets the gate gets the
+  old conservative answer.
+  **Did not measure**: anything in the picker, which cannot reach this because the Lab's 381
+  names are moieties and none loses an element to the fold; how the heading reads when the parent
+  is in the EU list but not our tables, where it stays the typed word while the picture is the
+  parent, which the note names but the heading does not; and a salt whose parent PubChem files
+  under a third name we do not hold, which would draw flat and is the same shape as the two this
+  closed.
+  `test_a_metal_only_stops_the_fold_when_the_parent_is_not_a_drug`.
+
 * **The heading is a name of ours, and PubChem's title is for matching only** (29 December 2026,
   `lookup.nameWeHold`, `lookup.displayName`, `heldNames` in `web/js/app.js`). A title says what a
   record is filed under. That is a different job from what this app calls a drug, and adopting it
