@@ -111,6 +111,27 @@ why there is never a combined three way ratio and never a number on a body findi
   (`config.MISTRAL_BUDGET_SECONDS`): plain mode, the brief never waits on the model. The nightly job runs Ollama 0.11.4 on the runner,
   weights in the actions cache; `outputs/llm_calls.jsonl` logs hashes, timings and token counts, never text. Tests use a fake Ollama.
 * Push via **ntfy** (no account, secret topic). No Telegram. Sent the evening before with the `At` header (`halflife/schedule.py`), because GitHub cron can start hours late.
+* **An alert for the builder never goes to the phone it is about** (29 December 2026,
+  `admin.admin_topic`). `config.ADMIN_NTFY_TOPIC`'s own comment has read "never the topic he
+  subscribes to" since the day it was written, and nothing checked it. Both secrets held the same
+  value, so **every admin alert had been going to the pharmacist**, and the dead man alarm, whose
+  text is "No Halflife run has finished for two days. Check GitHub Actions", was sitting in his
+  queue scheduled for 05:04 on New Year's Eve.
+  **Found by arithmetic, not by the suite.** The alarm is armed `NO_RUN_ALARM_HOURS` after a run
+  ends; the brief job ended 02:04 UTC and the queued alarm read 04:04 two days later, which is 50
+  hours to the minute. Nothing else arms that message, and it was on his topic, so the two secrets
+  are one secret.
+  **No alert is better than an alert on his phone**, so the guard returns an empty topic and falls
+  into the path an unset topic already takes: it logs an error and sends nothing. **It deliberately
+  does not raise**, because an exception inside the nightly job would turn a routing mistake into a
+  failed run, which is worse and would alert nobody either.
+  **The cost is stated rather than hidden: while the two secrets are equal there are no admin
+  alerts at all**, which is the trade, and it is the right one only because it is loud in the log
+  and fixed by changing one secret.
+  **One consequence to know about.** The guard also stops the alarm being *cancelled*, because
+  cancelling is a write to his topic too. So an alarm already queued when the secrets were equal is
+  orphaned and will fire unless it is deleted by hand.
+  `test_an_alert_for_the_builder_never_goes_to_the_phone_it_is_about`, broken four ways.
 * Alerts for the builder go to a separate ntfy topic, secret `ADMIN_NTFY_TOPIC`: a source error, zero items from a
   source that normally has some (`config.ZERO_IS_NORMAL`, `config.QUIET_SOURCES`), the same two days running, a failed job, and an alarm scheduled on ntfy two
   days ahead that every run cancels and sets again (`notify/admin.py`), so it fires when the runs stop for any reason.

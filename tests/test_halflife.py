@@ -3444,6 +3444,52 @@ def test_the_conduction_label_matcher_keeps_the_three_and_refuses_the_two():
             f"{drug}: expected {'a match' if should_match else 'no match'}, got {got!r}")
 
 
+def test_an_alert_for_the_builder_never_goes_to_the_phone_it_is_about():
+    """ADMIN_NTFY_TOPIC must never be the topic he is subscribed to, and now something checks.
+
+    The comment on `config.ADMIN_NTFY_TOPIC` has read "never the topic he subscribes to" since the
+    day it was written, and on 29 December 2026 both secrets held the same value. The dead man
+    alarm, whose text is "No Halflife run has finished for two days. Check GitHub Actions", was
+    sitting in his queue scheduled for 05:04 on New Year's Eve, and every alert about a failed job
+    or a dead source had been going to the pharmacist rather than to the person who can fix it.
+
+    It was found by arithmetic and not by this suite: the alarm is armed NO_RUN_ALARM_HOURS after a
+    run ends, and 50 hours after that run's own end landed on the scheduled time to the minute.
+
+    **No alert is better than an alert on his phone**, so the guard returns empty and takes the path
+    an unset topic already takes. It deliberately does not raise: an exception inside the nightly
+    job would turn a routing mistake into a failed run, which is a worse outcome than a missed
+    alert and would also alert nobody.
+    """
+    from unittest import mock
+    from halflife.notify import admin
+
+    with mock.patch.object(config, "ADMIN_NTFY_TOPIC", "mine-123"), \
+         mock.patch.object(config, "NTFY_TOPIC", "his-456"):
+        assert admin.admin_topic() == "mine-123", "a distinct admin topic must still be used"
+
+    with mock.patch.object(config, "ADMIN_NTFY_TOPIC", "same-789"), \
+         mock.patch.object(config, "NTFY_TOPIC", "same-789"):
+        assert admin.admin_topic() == "", "the admin topic is his topic and was used anyway"
+        # and nothing may reach the network on either path that sends to him
+        with mock.patch.object(admin.requests, "post") as post, \
+             mock.patch.object(admin.requests, "delete") as delete:
+            assert admin.send("t", "m") is False
+            assert admin.rearm_no_run_alarm() is False
+            assert not post.called, "an alert was posted to the topic he is subscribed to"
+            assert not delete.called, "the alarm was cancelled on his topic"
+
+    # an unset admin topic is still simply unset, not an error
+    with mock.patch.object(config, "ADMIN_NTFY_TOPIC", ""), \
+         mock.patch.object(config, "NTFY_TOPIC", "his-456"):
+        assert admin.admin_topic() == ""
+
+    # and the rule is written where the value is defined, so the next person reads it there
+    source = (config.ROOT / "halflife/config.py").read_text(encoding="utf-8")
+    line = next(l for l in source.splitlines() if l.startswith("ADMIN_NTFY_TOPIC"))
+    assert "never the topic he subscribes to" in line
+
+
 def test_a_drug_is_never_kept_out_of_one_group_twice():
     """Two sources agreeing that a direction does not join is one refusal, not two.
 
