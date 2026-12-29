@@ -5670,3 +5670,76 @@ def test_the_prepared_metal_shapes_are_the_drug_and_not_its_ligand():
         # one connected piece, so it is not a shape we placed and the hero may lead with it
         assert not structure.invented_shape(shape)
         assert cid in pipeline.prepared_cids()
+
+
+def test_the_heading_is_a_name_of_ours_and_never_pubchems_title():
+    """PubChem's title says what a record is filed under. It is not what this app calls a drug.
+
+    The oldest rule here is always the INN and never a brand, and adopting the title broke it on
+    the Molecule screen's largest piece of text. Measured across the 381 drugs the Lab holds: 370
+    are in PubChem and **23 come back under a title that is not the INN**, none of them a mere
+    capitalisation. `lopinavir and ritonavir` printed **Kaletra**, `eltrombopag` printed
+    **Chembl461101**, and six were raw IUPAC strings, glimepiride's running to 97 characters.
+
+    The fix is one rule rather than 62 more hand written entries in `names.py`, which is what
+    `CLAUDE.md` tells anyone to measure before touching. The title is used for matching only. The
+    heading comes from our own US to INN table, then from every drug we hold a row for, which is
+    the FDA tables plus the body side and is 381 names that grow by themselves.
+
+    **And where we hold the drug under no name at all the heading is the word that was typed**,
+    because calling the title ours would be the claim with nothing under it. There `renameNote`
+    says PubChem matched it and names what to, so nothing is swapped in silence.
+
+    Reaches: both functions through the app's own module, on the real failing titles. Does not
+    reach: whether PubChem still returns these titles, which the live probe covers, or what the
+    Molecule screen then does with the name.
+    """
+    lab = ["lopinavir and ritonavir", "eltrombopag", "glimepiride", "ciclosporin", "oseltamivir",
+           "dexamfetamine", "R-venlafaxine", "benzylpenicillin", "amfetamine", "vancomycin"]
+    names = {"acetaminophen": "paracetamol", "cyclosporine": "ciclosporin"}
+    cases = [
+        # the brand name, which is the rule this exists for. A title is never a heading
+        ({"typed": "lopinavir and ritonavir", "title": "Kaletra"},
+         "lopinavir and ritonavir", True),
+        # a database accession, and six IUPAC strings of which this is the shortest to write down
+        ({"typed": "eltrombopag", "title": "Chembl461101"}, "eltrombopag", True),
+        ({"typed": "glimepiride", "title": "1H-Pyrrole-1-carboxamide, 3-ethyl-2,5-dihydro-4-"
+                                           "methyl-N-2-4-(trans-4-methylcyclohexyl)"},
+         "glimepiride", True),
+        # our own table, from the title end and from the typed end
+        ({"typed": "tylenol", "title": "Acetaminophen"}, "paracetamol", True),
+        ({"typed": "cyclosporine", "title": "Cyclosporin A"}, "ciclosporin", True),
+        # we hold it, so our spelling wins over both the typed case and PubChem's
+        ({"typed": "r-venlafaxine", "title": "Venlafaxine, (R)-"}, "R-venlafaxine", True),
+        # the title is a name we hold even though the typed word was not
+        ({"typed": "oseltamivir phosphate", "title": "Oseltamivir"}, "oseltamivir", True),
+        # nothing of ours, so the heading is the word that was typed and never the title
+        ({"typed": "cisplatin", "title": "azane;dichloroplatinum"}, "cisplatin", False),
+        # nothing of ours and the same word, which is not a renaming. PubChem's casing is fine
+        ({"typed": "caffeine", "title": "Caffeine"}, "caffeine", False),
+        # held and unchanged, so nothing interesting happens
+        ({"typed": "vancomycin", "title": "Vancomycin"}, "vancomycin", True),
+    ]
+    out = json.loads(subprocess.run(
+        ["node", str(config.ROOT / "tests" / "name_check.mjs")],
+        input=json.dumps([{**c, "names": names, "held": lab} for c, _, _ in cases]),
+        capture_output=True, text=True, check=True).stdout)
+    for (case, want, ours), got in zip(cases, out):
+        assert got["name"] == want, f"{case['typed']}: heading {got['name']!r}, wanted {want!r}"
+        assert got["ours"] is ours, f"{case['typed']}: ours={got['ours']}, wanted {ours}"
+
+    # the heading may never be the title itself unless the title is a name we hold
+    for (case, want, ours), got in zip(cases, out):
+        if not ours:
+            assert got["name"] != case["title"] or case["typed"].lower() == case["title"].lower(), (
+                f"{case['typed']}: the title became the heading with nothing of ours behind it")
+
+    # and the universe is read off the tables rather than typed, so it grows with them
+    app = (WEB / "js/app.js").read_text()
+    held = app[app.index("function heldNames"):]
+    held = held[:held.index("\n}\n")]
+    for source in ("cyp?.rows", "cyp?.transporters", "pdTable?.known"):
+        assert source in held, f"{source} is not in the name universe, so part of the Lab is missing"
+    assert "eu" not in held.lower().replace("return", ""), (
+        "the EU table is fetched only when a name cannot be placed, so reading it here would put "
+        "a request on every ordinary visit")

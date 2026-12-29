@@ -6,7 +6,8 @@ import { labUnavailable, openFromHash, setupLab } from "./lab.js";
 import { setStoryActive, setStoryTheme, setupStory } from "./lab-story.js";
 import { euMatch, loadEu } from "./eu.js";
 import { renderGroups } from "./groups.js";
-import { displayName, findCompound, moleculeCard, renameNote, structureFor, suggestions } from "./lookup.js";
+import { displayName, findCompound, moleculeCard, nameWeHold, renameNote, structureFor,
+         suggestions } from "./lookup.js";
 import { flatReason, flatSvg } from "./flat-structure.js";
 import { onColoursChange } from "./atom-colours.js";
 import { repaintOrgans } from "./organ-card.js";
@@ -212,20 +213,36 @@ function showFound() {
   lookupStatus(found.note ?? null);
 }
 
+/** Every drug the app holds a name for, lowercase to our own spelling.
+ *
+ *  The FDA tables and the body side, which is the Lab's own list and 381 names. Built on demand
+ *  rather than kept, because both tables arrive asynchronously and a lookup can be the first
+ *  thing a visit does. Deliberately not the EU table: that one is fetched only when a name
+ *  cannot be placed, so reading it here would put a request on every ordinary visit.
+ */
+function heldNames() {
+  const all = [...(cyp?.rows ?? []), ...(cyp?.transporters ?? [])].map((r) => r.drug)
+    .concat(pdTable?.known ?? []);
+  return new Map(all.map((d) => [d.toLowerCase(), d]));
+}
+
 // one PubChem lookup with its own progress line. Returns null if a newer search started while
 // this one was in the air, and throws the way findCompound does.
 async function fetchMolecule(query, id) {
   lookupStatus(`Looking up ${query}\u2026`);
   const { cid, props, substance } = await findCompound(query);
   if (id !== lookupId) return null;
-  const name = displayName(props.Title, model?.names);
+  const held = heldNames();
+  const ours = Boolean(nameWeHold(query, props.Title, model?.names, held));
+  const name = displayName(props.Title, model?.names, { typed: query, held });
   lookupStatus(`Finding a 3D shape for ${name}\u2026`);
   const shape = await structureFor(cid, name, {
     has3d: props.ConformerCount3D !== 0,
     onSlow: () => { if (id === lookupId) lookupStatus(`Calculating a 3D shape for ${name}. A big molecule can take a minute.`); },
   });
   if (id !== lookupId) return null;
-  return { mol: moleculeCard(cid, props, name), structure: shape, title: props.Title, substance };
+  return { mol: moleculeCard(cid, props, name), structure: shape, title: props.Title,
+           substance, ours };
 }
 
 async function showLookup(query, view) {
@@ -252,7 +269,7 @@ async function showLookup(query, view) {
     if (!got) return;
     found = { query, ...got,
               note: renameNote({ typed: query, title: got.title, shown: got.mol.name,
-                                 substance: got.substance }) };
+                                 substance: got.substance, ours: got.ours }) };
     showFound();
   } catch (e) {
     if (id !== lookupId) return;
@@ -281,7 +298,8 @@ async function showLookup(query, view) {
       if (!got) return;
       found = { query, ...got,
                 note: renameNote({ typed: query, searched: eu, title: got.title,
-                                   shown: got.mol.name, substance: got.substance }) };
+                                   shown: got.mol.name, substance: got.substance,
+                                   ours: got.ours }) };
       showFound();
     } catch (again) {
       if (id !== lookupId) return;

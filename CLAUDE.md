@@ -149,12 +149,42 @@ why there is never a combined three way ratio and never a number on a body findi
   a brand name resolving are the same event, and choosing between them would be a claim of ours
   with nothing under it. It stays silent when only the case changed, because that is not a
   renaming. `test_a_name_that_changes_under_a_search_says_so_and_never_invents_the_reason`.
-  **Known gap it made visible, not one it caused**: `cyclosporine` shows a heading of
-  **Cyclosporin A**, which is PubChem's title and is not the INN, because `halflife/names.py`
-  holds `cyclosporin` and `cyclosporine` and PubChem's title is neither. The map is 62 hand
-  written entries and nobody has measured how many of our 381 drugs have a PubChem title it does
-  not catch. **Measure that before adding an entry**: one mapping for one drug is the hand fixed
-  special case this project does not do, and the measurement is one PubChem call per drug.
+  **The gap it made visible is now closed, and the measurement is why** (29 December 2026, see
+  the entry below on the heading). `cyclosporine` used to show **Cyclosporin A**. This note said
+  to measure before adding an entry to `halflife/names.py`, because one mapping for one drug is
+  the hand fixed special case this project does not do. The measurement found **23** drugs, not
+  one, which killed the idea of an entry and produced a rule instead.
+* **The heading is a name of ours, and PubChem's title is for matching only** (29 December 2026,
+  `lookup.nameWeHold`, `lookup.displayName`, `heldNames` in `web/js/app.js`). A title says what a
+  record is filed under. That is a different job from what this app calls a drug, and adopting it
+  broke the oldest rule here on the Molecule screen's largest piece of text.
+  **What was on screen.** `lopinavir and ritonavir` printed **Kaletra**, a brand name, as our own
+  heading. `eltrombopag` printed **Chembl461101**. Six were raw IUPAC strings, glimepiride's
+  running to 97 characters. `dexamfetamine` printed Dextroamphetamine, which is the US name the
+  app exists to avoid.
+  **Measured first, because this file said to.** 370 of the 381 drugs the Lab holds are in
+  PubChem and **23 come back under a title that is not the INN**, none of them a mere
+  capitalisation. That number is what settled it: 23 is too many for `names.py`, whose 62 hand
+  written entries are the special case this project does not do, and it grows every time a table
+  does.
+  **So the rule, and it needs no new data.** Our own US to INN table first, because it is the one
+  explicit mapping we hold. Then **every drug we have a row for**, which is the FDA tables plus
+  the body side, 381 names already in the browser, keyed lowercase to our own spelling. That
+  catches 21 of the 23 by itself and grows with the tables. The EU table is deliberately **not**
+  in it: that one is fetched only when a name cannot be placed, and reading it here would put a
+  request on every ordinary visit.
+  **Where we hold the drug under no name at all, the heading is the word that was typed.** Not
+  the title, because calling it ours would be the claim with nothing under it, and `renameNote`
+  then says PubChem matched it and names what to, so nothing is swapped in silence. The one
+  exception is a title that is the same word in another case, which is not a renaming.
+  **Measured**: all 23 against live PubChem through the app's own code, every one now showing our
+  name; `ciclosporin` among them, which closes the gap recorded above; and four break tests on
+  the new test, each red then green. **Did not measure**: what the rest of the Molecule screen
+  does with the name, which is `renderFdaRoles`, the Lab button and `structureFor`. The change
+  should improve all three, because the name is now our table's own spelling rather than
+  PubChem's, but that is reasoning and not a measurement.
+  `test_the_heading_is_a_name_of_ours_and_never_pubchems_title`.
+
 * **A drawing is a claim, so no atom sits where only we put it** (28 December 2026,
   `structure.viewer_json`, `structure.invented_shape`, `lookup.flatIfInPieces`,
   `web/js/flat-structure.js`). That file's docstring has read "Never a made up shape" since the

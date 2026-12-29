@@ -116,12 +116,42 @@ export async function suggestions(text) {
   return (data?.dictionary_terms?.compound ?? []).map((t) => t.toLowerCase()).filter((t) => !seen.has(t) && seen.add(t));
 }
 
-// the name the app shows: the INN when PubChem's title is a US name, otherwise PubChem's title
-export function displayName(title, names = {}) {
-  const lower = title.toLowerCase();
-  if (names[lower]) return names[lower];
-  const plain = lower.charAt(0).toUpperCase() + lower.slice(1);
-  return title === plain ? lower : title; // keeps names like L-DOPA as they are
+/**
+ * The name the app puts on screen, which is **ours and never PubChem's title**.
+ *
+ * The title is what the record is filed under, and that is a different job from what this app
+ * calls a drug. Adopting it printed **Kaletra** as our own heading for lopinavir and ritonavir,
+ * **Chembl461101** for eltrombopag, **Dextroamphetamine** where the app says dexamfetamine, and
+ * six raw IUPAC strings, glimepiride's running to 97 characters. Measured on the 381 drugs the
+ * Lab holds: 370 are in PubChem and **23 come back under a title that is not the INN**, none of
+ * them a mere capitalisation. The oldest rule in this project is always the INN and never a
+ * brand, and this was breaking it on the Molecule screen's largest piece of text.
+ *
+ * So the title is used for **matching** and never for display, and four sources answer in order.
+ * `names` is our own US to INN table, which is the one place we hold an explicit mapping and so
+ * goes first. `held` is every drug the app holds a row for, the FDA tables plus the body side,
+ * 381 of them, keyed lowercase to our own spelling: it catches 21 of the 23 and it keeps working
+ * as both tables grow, which 62 more hand written entries would not.
+ *
+ * **And where we hold the drug under no name at all, the answer is the word that was typed.**
+ * Not the title, because calling it ours would be the claim we have nothing behind, and
+ * `renameNote` says PubChem matched it and names what to. The one exception is a title that is
+ * the same word in a different case, which is not a renaming and never was.
+ */
+export function nameWeHold(typed, title, names = {}, held = null) {
+  const key = (n) => n.trim().toLowerCase();
+  const ours = (n) => (n && held ? held.get(key(n)) ?? null : null);
+  // our own table first, from either end, because it is the only sourced mapping we have
+  return names[key(title)] ?? (typed ? names[key(typed)] : null) ?? ours(typed) ?? ours(title);
+}
+
+export function displayName(title, names = {}, { typed = "", held = null } = {}) {
+  const key = (n) => n.trim().toLowerCase();
+  const ours = nameWeHold(typed, title, names, held);
+  if (ours) return ours;
+  if (typed && key(typed) !== key(title)) return typed.trim();
+  const plain = title.charAt(0).toUpperCase() + title.slice(1).toLowerCase();
+  return title === plain ? title.toLowerCase() : title; // keeps names like L-DOPA as they are
 }
 
 /**
@@ -138,9 +168,25 @@ export function displayName(title, names = {}) {
  * folding and a brand name resolving are the same event from here, and guessing which would be
  * a claim of ours with nothing under it. So that case names both ends and says who did it.
  */
-export function renameNote({ typed = "", searched = "", title = "", shown = "", substance = null }) {
-  const renamed = nameChanged({ typed, searched, title, shown });
+export function renameNote({ typed = "", searched = "", title = "", shown = "",
+                             substance = null, ours = true }) {
+  const renamed = nameChanged({ typed, searched, title, shown })
+    || matchedNote({ typed, title, shown, ours });
   return [renamed, substanceNote(substance, typed)].filter(Boolean).join(" ");
+}
+
+/** The heading is the typed word and nothing of ours is under it, so PubChem's match is named.
+ *
+ *  Only here. Where the name comes from our own table the heading is sourced and PubChem's
+ *  filing name is trivia, and printing it would put a brand on screen for 21 of the 23 drugs
+ *  whose title is not the INN. Where it comes from the typed string there is nothing under it
+ *  at all, so the record it was matched to is the one thing worth saying. PubChem's title is a
+ *  quote with its source named, which is why a brand may appear in it.
+ */
+function matchedNote({ typed = "", title = "", shown = "", ours = true }) {
+  const same = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
+  if (ours || !typed || !title || same(typed, title) || !same(typed, shown)) return "";
+  return `${shown} is the word you typed. PubChem matched it to its record for ${title}.`;
 }
 
 function nameChanged({ typed = "", searched = "", title = "", shown = "" }) {
