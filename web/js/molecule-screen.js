@@ -222,7 +222,7 @@ export function renderMoleculeScreen(mol, structure, cyp, names = {}, pd = null)
   }));
 
   renderWhyToday(byId("molecule-why"), mol.reason);
-  renderDrugInfo(byId("drug-info-full"), mol);
+  renderDrugInfo(byId("drug-info-full"), mol, { open: true });
   renderFdaRoles(cyp, mol.name, names, pd);
   renderLabel(mol.name, names);
 

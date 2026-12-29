@@ -273,29 +273,108 @@ why there is never a combined three way ratio and never a number on a body findi
   half of the plan; what the hero does on a day when every candidate is unplaceable, which the
   picker handles by returning nothing and which has not been seen; and anything about Today's
   own screen, which this change does not touch until the next nightly run.
-* **Known gap, measured and not yet decided: the browser lookup deletes the metal** (28 December
-  2026, `web/js/lookup.js` line 31). This is the same class as the entry above and it is worse,
-  because it has no symptom. `findCompound` asks PubChem for `cids_type=parent`, which is
-  defined as the largest organic covalent unit, so for a coordination compound it returns the
-  **ligand with the metal taken out**. Driven against the live PubChem, the Molecule screen
-  answers **carboplatin** with CID 2568, `C6H8O4`, 1,1-cyclobutanedicarboxylic acid, which has
-  three conformers of its own, so it draws a clean confident molecule with no platinum in it and
-  **the fragment rule never fires**, because one piece with 3D is exactly the case that is
-  allowed. **lithium carbonate** and **lanthanum carbonate** both answer CID 767, carbonic acid,
-  the same wrong answer for two different drugs. **gadobutrol** answers "Butrol". And where
-  there is no parent at all the screen says *"PubChem does not know cisplatin"*, which is false:
-  PubChem knows it perfectly well, at CID 5702198.
-  **What looked like the fix is not one, and measuring it is the only reason I know that.** The
-  obvious rule is that a salt's counter ion is a disconnected fragment while a coordinated metal
-  is bonded, so only fold when the dropped atom was loose. PubChem's own carboplatin record
-  stores the platinum as a **free atom of degree 0**, indistinguishable from sodium valproate's
-  sodium. The connectivity is not there to reason from. Nor is a formula test enough: parent
-  folding is *meant* to drop sodium and potassium outright, and the question of whether a metal
-  is the drug or a spectator is pharmacological rather than structural. So this cannot be
-  answered from PubChem alone, a per drug list is the hand fixed special case this project does
-  not do, and the honest options are to stop folding, to say when the two records disagree, or
-  to lean on prepared files. **Not fixed, because it is a decision**, and `cids_type=parent`
-  is load bearing for salts and for brand names and is documented three places in this file.
+* **The lookup never silently draws a structure for a different substance** (29 December 2026,
+  `lookup.foldCost`, `lookup.findCompound`, `substanceNote` in `web/js/lookup.js`). This closes
+  the gap recorded here on 28 December, and the rule needs no pharmacology at all.
+  **What was wrong.** `findCompound` asked PubChem for `cids_type=parent`, which is defined as
+  the largest **organic covalent** unit, so for a coordination compound it hands back the ligand
+  with the metal taken out. The Molecule screen answered **carboplatin** with CID 2568,
+  1,1-cyclobutanedicarboxylic acid, which has conformers of its own, so it drew a clean
+  confident 3D molecule with no platinum in it and the fragment rule never fired, because one
+  connected piece with 3D is exactly the case that is allowed. **lithium carbonate** and
+  **lanthanum carbonate** both answered carbonic acid, the same wrong answer for two different
+  drugs, **gadobutrol** answered "Butrol", and where there was no parent at all the screen said
+  *"PubChem does not know cisplatin"*, which is false.
+  **The rule, and it is tested on the formula and never on the connectivity.** Both records are
+  asked for now. If folding changes the **element set**, something was dropped and the app says
+  so, in the line that already announces a rename. If a dropped element is a **metal**, the
+  parent is not drawn at all: the whole record is drawn flat with the usual explanation, because
+  for those drugs the metal is the part worth seeing. The connectivity cannot answer this and
+  that was measured rather than assumed: PubChem stores carboplatin's platinum as a **free atom
+  of degree 0**, indistinguishable from sodium valproate's sodium.
+  **The sentence names what is missing and never why.** "PubChem's parent compound for
+  carboplatin is 1,1-Cyclobutanedicarboxylic acid and has no nitrogen or platinum in it, so the
+  whole record is drawn instead." Which elements differ is a fact from two records; whether a
+  salt folded or a brand resolved is still a guess, and the guard that keeps the words salt and
+  brand out of these sentences now reads the two functions that hold them, because the refactor
+  that split them left it slicing four lines of a wrapper and guarding nothing.
+  **Measured, all 381 drugs the Lab holds, against live PubChem**: 364 fold to nothing at all, 2
+  fold to the same element set (granisetron to its own IUPAC name, serdexmethylphenidate to its
+  cation, which is why the test is the element set and not the formula), 4 have no parent record
+  (three FDA combination entries and **oxaliplatin**, which is one of the four that used to say
+  PubChem had never heard of them), and 11 are names PubChem knows under neither (grapefruit
+  juice, St John's wort, oral contraceptives and the like, a separate and older gap).
+  **Not one of the 381 loses an element to the fold**, so the rule costs the drug list nothing
+  and only ever fires on a name typed into the Molecule field.
+  **One consequence is not what I predicted and it is correct anyway.** Sodium is a metal under
+  the app's own non metal set, so sodium valproate draws **flat, with its sodium**, rather than
+  drawing valproic acid and noting the loss. There is no formula only rule that separates a drug
+  metal from a spectator: the hydrogen count that replaces the metal is just its charge, and
+  lithium at +1 is the drug while sodium at +1 is the spectator. Drawing a salt flat is true, and
+  the alternative is the per drug list this project does not keep.
+  **Known gap it makes visible, and the measurement CLAUDE.md asked for before anyone edits
+  `halflife/names.py`**: 370 of the 381 are in PubChem and **23 come back under a title that is
+  not the INN**, none of them a mere capitalisation. Six are raw IUPAC strings (glimepiride,
+  clevidipine, eliglustat, belumosudil, fezolinetant, zongertinib), `eltrombopag` answers
+  "Chembl461101", `lopinavir and ritonavir` answers **"Kaletra"**, which is a brand name on
+  screen, and the familiar `ciclosporin` to "Cyclosporin A". This change made two of the 23 newly
+  visible, because cisplatin and oxaliplatin now resolve where they used to fail. **62 hand
+  written entries is not the answer to 23 drugs and growing**, so this stays a decision and not a
+  fix.
+* **For a square planar complex the coordinates are the identity of the drug, so they come from
+  a measurement** (29 December 2026, `scripts/build_metal_structures.py`,
+  `data/metal_structures.csv`, `web/structures/5702198.json` and `426756.json`). The entry above
+  says RDKit answers this molecule wrongly rather than refusing it. This is the other half: the
+  shapes now ship.
+  **Why this class and no other.** Cisplatin and transplatin have the same formula, the same
+  bond list and the **same canonical SMILES**, `[NH3]->[Pt](<-[NH3])([Cl])[Cl]`. One is given to
+  millions and the other is clinically inert, and the whole difference is 90 degrees against
+  180, which exists nowhere but in the coordinates. So a generated conformer here does not look
+  wrong, it can **draw the inert isomer with the drug's name under it**, and nothing else in
+  this app can be false in that particular way. A nicer conformer generator would not fix it,
+  because the connectivity does not contain the answer.
+  **The trap, written down because the next person will fall into it.** The chemical component
+  dictionary ships two coordinate sets per component and **the one whose name sounds measured is
+  the broken one here**. Take `pdbx_model_Cartn_*_ideal`. The plain `model_Cartn_*` fields come
+  from a real deposition and for cisplatin they put a chloride **1.23 angstrom** from the
+  platinum, which is not a bond any measurement produced; for carboplatin they are flagged
+  incomplete and place 9 of 25 atoms, both Pt bound oxygens missing.
+  **What "ideal" means here, checked rather than assumed.** Both files carry
+  `_chem_comp.pdbx_ideal_coordinates_details  MetalCoord`, and MetalCoord's own paper (Babai and
+  others, Acta Cryst D 2024, PMID 39625466) says in its abstract that **the Crystallography Open
+  Database was mined to extract and organise metal environments**, with **6,328 platinum square
+  planar environments** in its table. So the 90 degrees rests on thousands of observed sites in
+  the database this project went looking at in the first place. It is **generated from observed
+  metal environments**, which is what the app says, and not "a crystal structure", which the
+  wwPDB page never claims either. PDB data is CC0, attribution encouraged, **no share alike**,
+  so unlike GtoPdb nothing here spreads an obligation into the rest of the repo.
+  **The script checks the file against what the row claims it is**, and refuses rather than
+  writes. Two separate claims: the **class**, square planar, measured as four angles near 90,
+  two near 180 and flat to under 0.3 angstrom; and the **isomer**, which the class says nothing
+  about and which for this drug is its own name, so the row names the pair that must be
+  adjacent. A formula check against PubChem's own record for the drug catches a component that
+  is a fragment rather than the substance.
+  **The distance check exists because break testing found the hole.** I measured angles and
+  planarity and never measured what a bond is, which is a distance, and the deposited
+  coordinates with their 1.23 angstrom chloride **passed both**: four angles within tolerance of
+  90, two of 180, flat to 0.023 angstrom. One coordination sphere holds its donors at comparable
+  distances, so the longest over the shortest is capped at 1.4; the remediated cisplatin set
+  measures 1.14 across a nitrogen and a chloride, and the deposited one is refused at 1.63.
+  **Measured**: CPT and QPT parsed and their geometry computed rather than read off a page,
+  cisplatin 85/90/92/92/176/176 and 0.060 angstrom off plane, carboplatin 88/90/91/91/177/177
+  and 0.046; the full cis and trans map, each chloride trans to a nitrogen, which is the
+  definition of the isomer; the formula match against PubChem for both; five break tests, each
+  one red then green (the real file, the deposited set, a built transplatin, RDKit's tetrahedron,
+  one chloride lifted out of plane, a hole in the ideal set); and `pipeline.can_be_drawn` for
+  cisplatin, now **True** with nothing in the gate edited, because the gate always asked whether
+  anyone had placed the atoms.
+  **Did not measure**: whether either file renders in the browser, at any size, in either theme,
+  which is the obvious next thing and needs the nightly job or a typed lookup to land on one;
+  the nine gadolinium agents, which have no source yet and are the open half of the plan;
+  oxaliplatin, which the dictionary holds only as `1PT`, the fragment left on DNA after the
+  oxalate has gone, so it is the adduct and not the drug and is deliberately absent; and whether
+  a hero day that lands on one of these looks right, since none has happened.
+
 * **One table says what colour an element is and what it is called, and he can change it**
   (28 December 2026, `web/js/atom-colours.js`). Three files drew an atom and each kept its own
   element table, each falling back to chlorine. They agreed for every organic molecule and then
@@ -412,6 +491,51 @@ why there is never a combined three way ratio and never a number on a body findi
   pushed the first card to 64% of the page). Both screens show the whole molecule, never a crop. The order is
   the numbered list in `docs/DESIGN.md`, and a test reads that list and checks the DOM, so this sentence and
   that list cannot drift apart from the app again without something failing.
+* **Moving the facts below the news left them with nothing saying they were the molecule's, and
+  a source is an explanation** (29 December 2026, `web/js/drug-info.js`, `.disclose` and `.fact`
+  in `web/css/app.css`). The move on 26 December did what it was for and created two faults.
+  **They had no heading.** What landed under the third news card was an ATC chip floating alone,
+  so the facts read as belonging to the news. They have a heading naming the drug now, **About
+  docetaxel**, at the ordinary h2 size: the first version set it a step larger, which would have
+  made the facts outrank the section heading above them, which is the thing being fixed rather
+  than a new one.
+  **"How it works" is an unedited FDA label paragraph and cannot be shortened**, because editing
+  a quote is worse than showing a brand. So it is folded: the label, a quiet source marker, and
+  two clamped lines of the text, with the rest a tap away. The whole thing is open on the
+  Molecule screen, because Today's own button sends you there for exactly that.
+  **One disclosure control in the app, not four that look alike.** It was a bare caret and a
+  word, in three stylesheets. `.disclose` is the one control now: chip surface, chip edge, 44 px,
+  one triangle, the browser's own marker hidden, and "For the nerds" on the Lab and the Molecule
+  screen read it instead of drawing their own.
+  **A fold whose content is already all on screen is a control that reveals nothing**, so a fact
+  short enough to read in the peek gets no fold and no surface, and the difference in how they
+  look is what says which one opens. ChEMBL's mechanisms are usually a few words: "Tubulin
+  inhibitor" was being folded to show "Tubulin inhibitor".
+  **The sources are demoted rather than removed, and the rule is the one we already have**: an
+  explanation never outranks the thing it explains, and a source is an explanation. Every fact
+  carried its own 44 px link row, and three of them together were more visible than the three
+  facts. A folded fact carries a short marker in its header, which is the part read at a glance,
+  and the full citation with its link sits in the body with the full text, which is the part
+  followed. A plain fact has no body to put it in, so the citation **is** the marker, in the
+  header, carrying the 44 px, and the row underneath is gone.
+  **The full source string stays on the Molecule screen on purpose.** "EMA summary of one
+  medicine with this substance" is not a source name, it is a bound on the claim, so it is not
+  shortened where there is room for it. Only the at a glance marker is, and it is the first
+  word.
+  **Not a regression, and this was the question: the atom colour legend was not removed.** It is
+  inside "For the nerds" on the Molecule screen, under its own heading, moved there on 27
+  December in `1c422df`, whose summary line already reads "properties, colours, provenance". The
+  per element colour pickers are the legend's swatches and went with it.
+  **Measured**: Today at 390 px in both themes, closed and with both folds open, on a real brief
+  (`outputs/2026-12-26`, docetaxel, whose "used for" is 1,455 characters from EMA and whose
+  mechanism is three words from ChEMBL, so both shapes appear on one screen); the Molecule
+  screen's open facts in both themes; the Lab's "For the nerds" after it lost its own triangle.
+  **Did not measure**: anything above 390 px; the Browse screen, which this does not touch and
+  which was opened anyway and is unchanged; a fact whose source has no link, which takes the
+  `<p class="note">` branch and was only read; and `.pd-basis` and `#no-story`, which still draw
+  their own control and are **left that way on purpose**: `#no-story` is a finding's own heading
+  that happens to fold, and wrapping a headline in a control surface would make the answer look
+  like a button.
 * The Lab's two fields are owned by `web/js/lab.js`, the one place that decides whether there is a conclusion
   at all. Nothing downstream resolves a name of its own. `web/js/resolve.js`: exact wins, a single match on the
   **start** of a name resolves by itself ("abiratero" is abiraterone), several offer a list, none says so and

@@ -233,30 +233,15 @@
   padding-top: var(--space-md);
 }
 
-/* The same triangle .pd-basis draws, because two disclosures in one app that open the same way
-   should not announce themselves two different ways. display:flex is what reaches 44 px and it
-   also drops the browser's own marker, which belongs to display:list-item, so without drawing one
-   back the control stops looking like a control. */
-.story-nerds summary {
-  min-height: var(--touch);
-  display: flex;
-  align-items: center;
-  /* wraps rather than squeezing. the Molecule screen's subtitle is longer than the Lab's and it
-     was crushing "For the nerds" onto two lines to make room for itself */
-  flex-wrap: wrap;
-  gap: 0 var(--space-sm);
+/* The surface, the edge, the triangle and the 44 px all come from .disclose in app.css now, which
+   is the one disclosure control in this app. What is left here is the part that is this fold's
+   own: its type, and a subtitle that has to be allowed to wrap. The Molecule screen's subtitle is
+   longer than the Lab's and it was crushing "For the nerds" onto two lines to make room. */
+.story-nerds > summary {
+  grid-template-columns: auto auto minmax(0, 1fr);
   font: 600 var(--text-md) var(--font-display);
-  cursor: pointer;
 }
-.story-nerds .nerds-title { flex: none; }
-.story-nerds summary::marker, .story-nerds summary::-webkit-details-marker { content: none; display: none; }
-.story-nerds summary::before {
-  content: ""; flex: none; width: 0; height: 0;
-  border-left: 5px solid currentColor;
-  border-top: 4px solid transparent; border-bottom: 4px solid transparent;
-  transition: transform var(--duration-fast) var(--ease-out);
-}
-.story-nerds[open] summary::before { transform: rotate(90deg); }
+.story-nerds .nerds-sub { justify-self: start; }
 
 /* lab.js shows this list, the story already says the same above */
 .story-nerds #lab-results { display: none; }

@@ -1,0 +1,3 @@
+drug,component,geometry,adjacent,why
+cisplatin,CPT,square planar,CL1;CL2,"The two chlorides are adjacent, which is what the name cis asserts and the only thing that distinguishes the drug from clinically inert transplatin"
+carboplatin,QPT,square planar,N1;N2,"The cyclobutanedicarboxylate binds the platinum through both its oxygens, a six membered chelate ring, so the two ammines are adjacent and the ligand cannot span the metal"

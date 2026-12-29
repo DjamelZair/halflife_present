@@ -3046,12 +3046,24 @@ def test_prepared_shapes_only_where_pubchem_has_none(tmp_path):
 
 
 def test_prepared_shapes_are_real_structures():
+    """Every prepared file says where its coordinates came from, and only two answers are allowed.
+
+    The point is not which generator ran. It is that **somebody placed these atoms and the file
+    says who**, because a shape with no provenance is a shape we could have invented. RDKit's
+    conformer is a calculation from the connectivity, which is honest for an organic molecule
+    and is wrong for a metal complex. PDB ideal is a measurement, and it is the only thing that
+    can carry an isomer. A third answer appearing here means a new source arrived without anyone
+    deciding what it is allowed to claim.
+    """
+    sources = {"RDKit conformer", "PDB ideal"}
     folder = config.ROOT / "web/structures"
     index = json.loads((folder / "index.json").read_text())
     assert 14969 in index  # vancomycin, the one that started this
+    assert 5702198 in index  # cisplatin, which RDKit cannot place and a measurement can
     for cid in index:
         shape = json.loads((folder / f"{cid}.json").read_text())
-        assert shape["coords"] == "RDKit conformer" and shape["atoms"] and shape["bonds"]
+        assert shape["coords"] in sources, f"{cid} came from {shape['coords']}, which nothing decided"
+        assert shape["atoms"] and shape["bonds"]
         assert all(len(a) == 4 for a in shape["atoms"])
 
 
@@ -5063,12 +5075,25 @@ def test_a_link_that_leaves_the_app_says_so_and_the_icons_are_one_family():
     loose = _chromatic_literals(_without_comments(app, css=True))
     assert not loose, f"the icon brought a colour of its own: {loose}"
 
-    # one disclosure indicator, not two. both draw the same triangle and hide the browser's marker
-    for sheet, control in ((story, ".pd-basis"), (story, ".story-nerds")):
-        assert f"{control} summary::before" in sheet, f"{control} has no indicator of its own"
-        assert f"{control} summary::marker" in sheet, (
+    # One disclosure indicator, not two: our triangle, and the browser's marker hidden. The
+    # controls that share .disclose get all three from it, which is what makes it one control
+    # rather than four that happen to look alike, so each is checked against its own sheet.
+    shared = ".disclose"
+    for sheet, control in ((story, ".pd-basis"), (story, "#no-story"), (app, shared)):
+        assert f"{control} summary::before" in sheet or f"{control} > summary::before" in sheet, (
+            f"{control} has no indicator of its own")
+        assert f"{control} summary::marker" in sheet or f"{control} > summary::marker" in sheet, (
             f"{control} still shows the browser's marker as well as ours")
-        assert f"{control}[open] summary::before" in sheet, f"{control}'s triangle does not turn"
+        assert f"{control}[open] summary::before" in sheet or (
+            f"{control}[open] > summary::before" in sheet), f"{control}'s triangle does not turn"
+    # and a fold that uses the shared control carries its class rather than redrawing the
+    # triangle. "For the nerds" is in the markup, the facts on Today are built in drug-info.js
+    markup = (WEB / "index.html").read_text()
+    nerds = [line for line in markup.splitlines() if "story-nerds" in line]
+    assert nerds, "nothing uses the shared control in the markup, so this is watching nothing"
+    for line in nerds:
+        assert "disclose" in line, f"a fold draws its own control: {line.strip()[:80]}"
+    assert 'el("details", "fact disclose")' in (WEB / "js/drug-info.js").read_text()
 
 
 def test_the_lab_shows_exactly_one_curiosity_line_whatever_the_answer():
@@ -5263,6 +5288,11 @@ def test_a_name_that_changes_under_a_search_says_so_and_never_invents_the_reason
     folding and a brand name resolving are the same event and choosing between them would be a
     claim with nothing under it.
 
+    **And a second sentence, from a question this app did not used to ask.** Both records are
+    fetched now, so we know something we never knew from one: which elements are in the one and
+    not the other. That is a fact and it is checkable, and it is still not a reason. The line
+    names what is missing from the drawing and never why it is missing.
+
     Reaches: the sentence itself, through the app's own renameNote. Does not reach: whether
     PubChem returns the titles below for these searches, which the live probe covers.
     """
@@ -5288,6 +5318,28 @@ def test_a_name_that_changes_under_a_search_says_so_and_never_invents_the_reason
         ({"typed": "fenprocoumon", "searched": "phenprocoumon", "title": "Phenprocoumon",
           "shown": "phenprocoumon"},
          "Showing phenprocoumon, the EU spelling of fenprocoumon."),
+        # the substance sentence, which is the half we only learned by asking a second question.
+        # It names what is missing and still never names why it is missing
+        ({"typed": "sodium valproate", "title": "Valproic Acid", "shown": "valproic acid",
+          "substance": {"dropped": ["Na"], "metals": ["Na"], "kept": False,
+                        "parentTitle": "Valproic Acid"}},
+         "Showing valproic acid, which is the record PubChem returned for sodium valproate. "
+         "PubChem's parent compound for sodium valproate has no sodium in it."),
+        # the name did not change, so the first sentence stays away and the second still arrives
+        ({"typed": "carboplatin", "title": "carboplatin", "shown": "carboplatin",
+          "substance": {"dropped": ["N", "Pt"], "metals": ["Pt"], "kept": True,
+                        "parentTitle": "1,1-Cyclobutanedicarboxylic acid"}},
+         "PubChem's parent compound for carboplatin is 1,1-Cyclobutanedicarboxylic acid and has "
+         "no nitrogen or platinum in it, so the whole record is drawn instead."),
+        # an element we hold no name for keeps its symbol, and a symbol keeps its case
+        ({"typed": "lanthanum carbonate", "title": "lanthanum carbonate",
+          "shown": "lanthanum carbonate",
+          "substance": {"dropped": ["La"], "metals": ["La"], "kept": True, "parentTitle": ""}},
+         "PubChem's parent compound for lanthanum carbonate has no lanthanum in it, so the "
+         "whole record is drawn instead."),
+        # nothing was dropped, so there is nothing to say about the substance
+        ({"typed": "granisetron", "title": "Granisetron", "shown": "granisetron",
+          "substance": None}, ""),
     ]
     out = json.loads(subprocess.run(
         ["node", str(config.ROOT / "tests" / "rename_check.mjs")],
@@ -5296,14 +5348,78 @@ def test_a_name_that_changes_under_a_search_says_so_and_never_invents_the_reason
     for (case, want), got in zip(cases, out):
         assert got == want, f"{case['typed']}: expected {want!r}, got {got!r}"
 
-    # and the word we must never print, because we cannot know it from one request for the parent
+    # The words we must never print, because PubChem never told us them. Asking for both records
+    # tells us which elements differ and nothing at all about why, so naming an element is a fact
+    # and naming a salt is still a guess. The sentences live in the two functions renameNote calls,
+    # so the guard reads those: slicing renameNote alone would have read four lines and passed
+    # whatever the sentences said.
     note = (WEB / "js/lookup.js").read_text()
-    body = note[note.index("export function renameNote"):]
-    body = body[:body.index("\n}\n")]
-    for guess in ("salt", "brand"):
-        assert guess not in body.lower().replace("a salt folding", ""), (
-            f"renameNote names a {guess}, which PubChem never told us. cids_type=parent means "
-            "the fold happened before we saw the answer")
+    for name in ("function nameChanged", "function substanceNote"):
+        body = note[note.index(name):]
+        body = body[:body.index("\n}\n")]
+        for guess in ("salt", "brand", "counter ion", "hydrate"):
+            assert guess not in body.lower().replace("a salt folding", ""), (
+                f"{name} names a {guess}, which PubChem never told us. The two records differ by "
+                "an element, and why they differ is not in either of them")
+
+
+def test_a_structure_is_never_drawn_for_a_different_substance():
+    """Folding to the parent compound may not quietly change which substance is on screen.
+
+    `cids_type=parent` is defined as the largest organic covalent unit. For a salt or a brand name
+    that is exactly right and it is why the lookup asks for it. For a coordination compound it
+    hands back **the ligand with the metal taken out**, and the fragment rule cannot see that,
+    because one connected piece with its own conformer is precisely the case that is allowed. The
+    Molecule screen drew carboplatin as 1,1-cyclobutanedicarboxylic acid, in clean 3D, with no
+    platinum in it and nothing anywhere saying so.
+
+    The test is the element set and not the connectivity, and that is measured rather than
+    preferred: PubChem stores carboplatin's platinum as a free atom of degree 0, which is
+    indistinguishable from sodium valproate's sodium, so "was it bonded to anything" has nothing
+    to read. Two records are the same substance when they hold the same elements.
+
+    Reaches: foldCost and elementsOf through the app's own module, and that the gate is wired into
+    findCompound rather than only defined. Does not reach: PubChem's live answers, which the
+    probe covers, or what the scene then draws.
+    """
+    cases = [
+        # the fault this exists for. N and Pt are both gone, and Pt is a metal
+        ("C6H12N2O4Pt", "C6H8O4", ["N", "Pt"], ["Pt"]),
+        ("CLi2O3", "CH2O3", ["Li"], ["Li"]),          # lithium carbonate, answered as carbonic acid
+        ("C18H31GdN4O9", "C18H34N4O9", ["Gd"], ["Gd"]),   # gadobutrol, answered as "Butrol"
+        ("C18H15FeO9", "C6H6O3", ["Fe"], ["Fe"]),         # ferric maltol, answered as maltol
+        ("C8H15NaO2", "C8H16O2", ["Na"], ["Na"]),         # a salt, and sodium is a metal too
+        ("C27H39ClN2O4", "C27H38N2O4", ["Cl"], []),       # verapamil hydrochloride, no metal
+        ("C8H9NO2", "C8H9NO2", [], []),                   # nothing folded
+        # the same substance as a cation: one hydrogen and one charge, no element gone. The test
+        # is the element set and not the formula exactly so this stays quiet
+        ("C25H29N3O8", "C25H30N3O8+", [], []),
+    ]
+    out = json.loads(subprocess.run(
+        ["node", str(config.ROOT / "tests" / "fold_check.mjs")],
+        input=json.dumps([[whole, parent] for whole, parent, _, _ in cases]),
+        capture_output=True, text=True, check=True).stdout)
+    for (whole, parent, dropped, metals), got in zip(cases, out):
+        assert got["dropped"] == dropped, f"{whole} to {parent}: dropped {got['dropped']}, wanted {dropped}"
+        assert got["metals"] == metals, f"{whole} to {parent}: metals {got['metals']}, wanted {metals}"
+
+    # and the rule is wired in, not just defined. Both records are asked for, the fold is refused
+    # where it would take a metal out, and a name with no parent falls back to its own record
+    # instead of the screen claiming PubChem has never heard of it
+    lookup = (WEB / "js/lookup.js").read_text()
+    found = lookup[lookup.index("export async function findCompound"):]
+    found = found[:found.index("\n}\n")]
+    assert "cidFor(name, false)" in found and "cidFor(name, true)" in found, (
+        "findCompound has to ask for both records, or it cannot tell that the fold changed the "
+        "substance")
+    assert "cost.metals.length ? whole : parent" in found, (
+        "the fold has to be refused where it would take a metal out")
+    assert "PubChem does not know" in found and "!whole && !parent" in found, (
+        "that sentence may only be said when neither record exists. PubChem knows cisplatin")
+
+    # the non metals are one rule in two languages and they already have a test for that, so this
+    # one only checks that the fold reads the same set rather than a second copy of it
+    assert "NON_METALS.has(el)" in lookup[lookup.index("export function foldCost"):][:400]
 
 
 def test_the_molecule_screen_never_swaps_a_name_without_saying_so():
@@ -5384,3 +5500,173 @@ def test_the_eu_substance_table_is_moieties_and_carries_no_contact_details():
     script = (config.ROOT / "scripts" / "update_ema_products.py").read_text()
     assert 'column not in ("A", "B")' in script, (
         "the rebuild reads columns beyond A and B, which is where the contact details are")
+
+
+# one real chemical component, trimmed to what the builder reads, so the checks below run on the
+# format the dictionary actually publishes rather than on something shaped like it. These are the
+# ideal coordinates for cisplatin, which are square planar and cis. PDB data is CC0.
+CPT_CIF = """data_CPT
+#
+_chem_comp.id                                    CPT
+_chem_comp.name                                  Cisplatin
+_chem_comp.formula                               "Cl2 H6 N2 Pt"
+_chem_comp.pdbx_ideal_coordinates_details        MetalCoord
+_chem_comp.pdbx_modified_date                    2026-09-16
+#
+loop_
+_chem_comp_atom.comp_id
+_chem_comp_atom.atom_id
+_chem_comp_atom.type_symbol
+_chem_comp_atom.model_Cartn_x
+_chem_comp_atom.model_Cartn_y
+_chem_comp_atom.model_Cartn_z
+_chem_comp_atom.pdbx_model_Cartn_x_ideal
+_chem_comp_atom.pdbx_model_Cartn_y_ideal
+_chem_comp_atom.pdbx_model_Cartn_z_ideal
+CPT PT1 PT 9.157  7.362 35.129 9.216  6.946 35.079
+CPT N1  N  9.603  6.346 33.453 9.274  5.547 33.622
+CPT N2  N  7.233  7.331 34.594 7.315  7.261 34.469
+CPT H11 H  10.589 6.184 33.413 8.532  5.042 33.634
+CPT H12 H  9.121  5.470 33.456 9.981  5.005 33.728
+CPT H21 H  6.686  7.802 35.286 6.740  6.762 34.945
+CPT H22 H  7.125  7.792 33.713 7.216  7.048 33.603
+CPT CL2 CL 9.080  7.948 36.213 9.094  8.640 36.630
+CPT CL1 CL 10.583 7.390 35.485 11.345 6.433 35.781
+CPT H13 H  9.321  6.879 32.655 9.336  5.931 32.813
+CPT H23 H  6.925  6.383 34.514 7.086  8.123 34.571
+#
+loop_
+_chem_comp_bond.comp_id
+_chem_comp_bond.atom_id_1
+_chem_comp_bond.atom_id_2
+_chem_comp_bond.value_order
+_chem_comp_bond.pdbx_metal_coordination_flag
+CPT PT1 N1  SING Y
+CPT PT1 N2  SING Y
+CPT N1  H11 SING N
+CPT N1  H12 SING N
+CPT N1  H13 SING N
+CPT N2  H21 SING N
+CPT N2  H22 SING N
+CPT N2  H23 SING N
+CPT CL2 PT1 SING Y
+CPT CL1 PT1 SING Y
+#
+"""
+
+
+def test_a_measured_shape_is_checked_against_what_it_claims_to_be():
+    """The builder refuses coordinates that are not the geometry and the isomer we are naming.
+
+    For most of this app a wrong drawing is a drawing that looks wrong. For a square planar
+    complex it is the identity of the drug: **cisplatin and transplatin have the same formula,
+    the same bond list and the same canonical SMILES**, and the entire difference between a
+    cytotoxic drug and an inert compound is 90 degrees against 180. So a file whose chlorides sit
+    across the platinum is not a worse picture of cisplatin, it is a picture of something else
+    with cisplatin's name under it, and the build stops rather than writing it.
+
+    Two separate claims and the test breaks both. The **class** is square planar, which is what
+    MetalCoord's library decides from the metal environments it mined out of COD. The **isomer**
+    is which ligand sits at which vertex, which the class says nothing about, and for this drug
+    its own name is the claim.
+
+    Reaches: the parser on the format the dictionary really publishes, and every check, each one
+    broken on purpose. Does not reach: the live file, which the script checks at build time, and
+    whether the written JSON renders, which needs a browser.
+    """
+    import importlib.util
+    import math
+
+    spec = importlib.util.spec_from_file_location(
+        "build_metal", config.ROOT / "scripts/build_metal_structures.py")
+    build_metal = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(build_metal)
+
+    component = build_metal.parse_component(CPT_CIF)
+    assert component["formula"] == "Cl2H6N2Pt"
+    assert component["details"] == "MetalCoord"
+    site = build_metal.metal_site(component)
+    assert site["element"] == "Pt"
+    assert site["ligands"] == ["CL1", "CL2", "N1", "N2"]
+    # the measurement, not a quotation of it: square planar, and the chlorides adjacent
+    assert sorted(round(d) for d in site["angles"].values()) == [85, 90, 92, 92, 176, 176]
+    assert round(site["angles"][("CL1", "CL2")]) == 90, "cisplatin's chlorides are adjacent"
+    assert site["flatness"] < 0.1
+    build_metal.check_geometry(site, "square planar", ("CL1", "CL2"))  # the real file passes
+
+    def moved(swap):
+        """The same component with two atoms' coordinates exchanged."""
+        other = build_metal.parse_component(CPT_CIF)
+        where = {a["id"]: list(a["xyz"]) for a in other["atoms"]}
+        for atom in other["atoms"]:
+            if atom["id"] in swap:
+                atom["xyz"] = where[swap[atom["id"]]]
+        return build_metal.metal_site(other)
+
+    # transplatin. CL1 is trans to N2, so putting CL2 at N2's vertex puts the chlorides across the
+    # metal, and the formula, the bonds and the coordination class are all still correct
+    across = moved({"CL2": "N2", "N2": "CL2"})
+    assert round(across["angles"][("CL1", "CL2")]) == 176
+    with pytest.raises(ValueError, match="across the metal"):
+        build_metal.check_geometry(across, "square planar", ("CL1", "CL2"))
+
+    # the deposited coordinates, which are in the same file under the name that sounds like the
+    # measured one and which put a chloride 1.23 angstrom from the platinum. They pass the angle
+    # check and the flatness check both, so distance is the one that has to catch them
+    deposited = build_metal.parse_component(CPT_CIF)
+    rows = build_metal.cif_loop(CPT_CIF, "_chem_comp_atom")
+    where = {r["atom_id"]: [float(r[k]) for k in
+                            ("model_Cartn_x", "model_Cartn_y", "model_Cartn_z")] for r in rows}
+    for atom in deposited["atoms"]:
+        atom["xyz"] = where[atom["id"]]
+    bad = build_metal.metal_site(deposited)
+    assert round(min(bad["distances"].values()), 2) == 1.23
+    assert sum(1 for d in bad["angles"].values() if abs(d - 90) <= build_metal.TOLERANCE) == 4
+    with pytest.raises(ValueError, match="coordination sphere allows"):
+        build_metal.check_geometry(bad, "square planar", ("CL1", "CL2"))
+
+    # a component with no complete set of ideal coordinates is refused rather than falling back
+    holed = CPT_CIF.replace("9.216  6.946 35.079", "?      ?     ?")
+    with pytest.raises(ValueError, match="no complete set of ideal coordinates"):
+        build_metal.parse_component(holed)
+
+    # and the file that ships: the coordinates go in as the dictionary publishes them, less one
+    # translation, so every distance and angle in the written JSON is still the measured one
+    shape = build_metal.viewer_json(component, "cisplatin")
+    assert shape["coords"] == "PDB ideal" and shape["name"] == "cisplatin"
+    assert len(shape["atoms"]) == 11 and len(shape["bonds"]) == 10
+    heavy = {a[0] for a in shape["atoms"]} - {"H"}
+    assert heavy == {"Pt", "N", "Cl"}, "the metal is in the file, which is the whole point"
+    index = {a["id"]: i for i, a in enumerate(component["atoms"])}
+    here = [shape["atoms"][index["PT1"]], shape["atoms"][index["CL1"]]]
+    assert round(math.dist(here[0][1:], here[1][1:]), 2) == 2.30
+
+    # the table drives it, and every drug in it is one we can name
+    rows = build_metal.rows()
+    assert [r["drug"] for r in rows] == ["cisplatin", "carboplatin"]
+    for row in rows:
+        assert row["geometry"] in build_metal.CLASSES
+        assert len(row["adjacent"].split(";")) == 2 and row["why"].strip()
+
+
+def test_the_prepared_metal_shapes_are_the_drug_and_not_its_ligand():
+    """The two files that ship, read off disk the way the browser reads them.
+
+    They are the answer to the gate in `pipeline.can_be_drawn`, which keeps a molecule nobody has
+    placed off the hero. Nothing in that gate was edited to let these back in: it asks whether
+    anyone has placed these atoms, a prepared file is one of the ways the answer is yes, and
+    writing the file is what changed.
+    """
+    from halflife import pipeline
+    from halflife.molecules import structure
+
+    index = json.loads((WEB / "structures/index.json").read_text())
+    for cid, drug, atoms in ((5702198, "cisplatin", 11), (426756, "carboplatin", 25)):
+        assert cid in index, f"{drug} is not in the index the browser reads"
+        shape = json.loads((WEB / f"structures/{cid}.json").read_text())
+        assert shape["coords"] == "PDB ideal" and shape["name"] == drug
+        assert len(shape["atoms"]) == atoms
+        assert "Pt" in {a[0] for a in shape["atoms"]}, f"{drug} without its platinum is not {drug}"
+        # one connected piece, so it is not a shape we placed and the hero may lead with it
+        assert not structure.invented_shape(shape)
+        assert cid in pipeline.prepared_cids()

@@ -216,7 +216,7 @@ function showFound() {
 // this one was in the air, and throws the way findCompound does.
 async function fetchMolecule(query, id) {
   lookupStatus(`Looking up ${query}\u2026`);
-  const { cid, props } = await findCompound(query);
+  const { cid, props, substance } = await findCompound(query);
   if (id !== lookupId) return null;
   const name = displayName(props.Title, model?.names);
   lookupStatus(`Finding a 3D shape for ${name}\u2026`);
@@ -225,7 +225,7 @@ async function fetchMolecule(query, id) {
     onSlow: () => { if (id === lookupId) lookupStatus(`Calculating a 3D shape for ${name}. A big molecule can take a minute.`); },
   });
   if (id !== lookupId) return null;
-  return { mol: moleculeCard(cid, props, name), structure: shape, title: props.Title };
+  return { mol: moleculeCard(cid, props, name), structure: shape, title: props.Title, substance };
 }
 
 async function showLookup(query, view) {
@@ -250,7 +250,9 @@ async function showLookup(query, view) {
   try {
     const got = await fetchMolecule(query, id);
     if (!got) return;
-    found = { query, ...got, note: renameNote({ typed: query, title: got.title, shown: got.mol.name }) };
+    found = { query, ...got,
+              note: renameNote({ typed: query, title: got.title, shown: got.mol.name,
+                                 substance: got.substance }) };
     showFound();
   } catch (e) {
     if (id !== lookupId) return;
@@ -278,7 +280,8 @@ async function showLookup(query, view) {
       const got = await fetchMolecule(eu, id);
       if (!got) return;
       found = { query, ...got,
-                note: renameNote({ typed: query, searched: eu, title: got.title, shown: got.mol.name }) };
+                note: renameNote({ typed: query, searched: eu, title: got.title,
+                                   shown: got.mol.name, substance: got.substance }) };
       showFound();
     } catch (again) {
       if (id !== lookupId) return;

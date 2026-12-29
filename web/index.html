@@ -86,8 +86,14 @@
     <!-- The molecule's own facts are the detail, so they sit after the news rather than in front of
          it. The hero says what it is and the line under it says why it is here, which is the part
          that has to be above the fold; the ATC code and what it is used for are what you read once
-         the news has been read. The three cards were 64% of the way down the screen. -->
-    <section class="drug-info reveal" id="drug-info-today" aria-label="About this molecule"></section>
+         the news has been read. The three cards were 64% of the way down the screen.
+         They need a heading of their own, and it has to name the drug. With only an aria-label the
+         first thing after the third news card was an ATC chip floating on its own, which reads as
+         belonging to the news above it rather than to a molecule four screens up. app.js writes the
+         name into it, so the heading cannot say one drug while the hero says another. -->
+    <section class="drug-info reveal" id="drug-info-today" aria-labelledby="drug-info-today-title">
+      <h2 class="drug-info-title" id="drug-info-today-title"></h2>
+    </section>
     <a class="button-quiet drug-info-more reveal" id="drug-info-more" href="#molecule" hidden>Full text and properties</a>
 
 
@@ -165,7 +171,7 @@
          the atom legend were two h2 sections at the weight of the findings above them: a table of
          calculated numbers and a colour key are what a curious person digs for, not what the
          screen is about -->
-    <details class="story-nerds" id="molecule-nerds">
+    <details class="story-nerds disclose" id="molecule-nerds">
       <summary><span class="nerds-title">For the nerds</span><span class="nerds-sub">· properties, colours, provenance</span></summary>
       <p class="note" id="molecule-label-source"></p>
       <h3>Properties</h3>
@@ -363,7 +369,7 @@
       <div class="story-examples" id="examples"></div>
     </section>
 
-    <details class="story-nerds" id="nerds">
+    <details class="story-nerds disclose" id="nerds">
       <summary><span class="nerds-title">For the nerds</span><span class="nerds-sub" id="nerds-sub"></span></summary>
       <p class="note" id="nerds-about">The sliders and the two charts behind the illustrative AUC ratio: the ICH M12 static model, with fm, I/Ki and induction to play with.</p>
       <p class="note" id="nerds-transporter" hidden>A transporter interaction, so no ratio here. The static model in this lab covers enzymes.</p>

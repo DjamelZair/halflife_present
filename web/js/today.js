@@ -59,7 +59,7 @@ function renderMolecule(mol, structure) {
     ? `3D model of ${mol.name}. Drag sideways to turn it.`
     : `No 3D structure of ${mol.name} today.`);
   renderWhyToday(line, mol.reason);
-  byId("drug-info-more").hidden = !renderDrugInfo(info, mol, { clamp: true });
+  byId("drug-info-more").hidden = !renderDrugInfo(info, mol);
 }
 
 function tagFor(card) {

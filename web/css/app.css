@@ -520,6 +520,12 @@ h2 {
 }
 
 .interaction + .drug-info { margin-top: var(--space-xl); }
+.picks + .drug-info { margin-top: var(--space-xl); }
+
+/* It names the drug, because what sits above it on Today is the third news card and the hero is
+   four screens up. No size of its own: h2 already means "a section heading, not a page title" in
+   here, and giving this one more would make the molecule's facts outrank the news they follow. */
+.drug-info-title { margin: 0; }
 
 .atc {
   display: flex;
@@ -577,15 +583,55 @@ h2 {
 }
 
 
+/* The one disclosure control in this app.
+   It was a CSS triangle and a bold word, which is a heading with a decoration rather than
+   something you can tell is tappable, and there is no second visual language in here to reach
+   for: a chip is how this app already says "you can act on this", so the control is a chip's
+   surface and a chip's edge, with the same accent border a pressed ATC chip takes. One class,
+   because the Lab's nerds fold, the Molecule screen's and these facts all open the same way and
+   should not announce themselves three different ways. */
+.disclose > summary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-xs) var(--space-sm);
+  min-height: var(--touch);
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--chip-line);
+  border-radius: var(--radius-card);
+  background: var(--chip-bg);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: border-color var(--duration-fast) var(--ease-out);
+}
+
+/* display:grid drops the browser's own marker, which belongs to display:list-item, so the
+   triangle has to be drawn back or the control loses the one thing that says it opens */
+.disclose > summary::marker,
+.disclose > summary::-webkit-details-marker { content: none; display: none; }
+
+.disclose > summary:hover,
+.disclose > summary:focus-visible { border-color: var(--accent); }
+
+.disclose > summary::before {
+  content: "";
+  width: 0; height: 0;
+  border-left: 5px solid currentColor;
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.disclose[open] > summary::before { transform: rotate(90deg); }
+
 .fact {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-xs);
+  gap: var(--space-sm);
 }
 
-.fact h3 {
-  margin: 0;
+.fact-label {
+  justify-self: start;
   color: var(--accent);
   font-size: var(--text-xs);
   font-weight: 600;
@@ -593,27 +639,65 @@ h2 {
   text-transform: uppercase;
 }
 
+/* who said it, at a glance. Not a link: the citation in the body is the link, and it has room for
+   a 44 px target, which a tag this small never would */
+.fact-mark {
+  justify-self: end;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  text-align: right;
+}
+
 .fact-text { margin: 0; }
 
-.fact-clamp {
+/* the first couple of lines, in the closed state only, so the fold says what it is about rather
+   than only what it is called. Open, the body says it in full and the peek would be the same
+   words twice, three lines apart */
+.disclose[open] > summary > .fact-peek { display: none; }
+
+.fact-peek {
+  grid-column: 1 / -1;
   display: -webkit-box;
   overflow: hidden;
+  margin: 0;
+  color: var(--text-secondary);
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 5; /* the whole text is on the Molecule screen */
-  line-clamp: 5;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
+
+.disclose.fact > .fact-text,
+.disclose.fact > .fact-source { padding-inline: var(--space-md); }
+
+/* no control, so no surface: a box that looks like the one above it and does not open is worse
+   than no box. The head row is the same row, without the triangle's column. */
+.fact-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--space-sm);
+  margin: 0;
+}
+
+/* In a plain fact the citation is the marker, so it carries the 44 px rather than a row of its
+   own under the text. No auto margin pushing it right: space-between already puts it there when
+   it fits, and when it does not, a long source wraps to its own line starting at the left rather
+   than hanging indented under the heading. */
 
 .fact-source {
   display: inline-flex;
   align-items: center;
+  align-self: flex-start;
   min-height: var(--touch);
-  margin-block: calc(var(--space-sm) * -1);
   color: var(--text-secondary);
   font-size: var(--text-xs);
   text-underline-offset: 3px;
 }
 
-#drug-info-more { margin-top: var(--space-xs); }
+/* the citation used to be a 44 px row under the last fact and it was doing the job of a gap.
+   With it gone the button sat against the text, so the space is a space now. */
+#drug-info-more { margin-top: var(--space-md); }
 
 .why-today { color: var(--text-secondary); }
 

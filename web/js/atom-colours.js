@@ -17,8 +17,9 @@ export const ELEMENT_NAMES = {
   Br: "Bromine", I: "Iodine", P: "Phosphorus", B: "Boron", Si: "Silicon", Se: "Selenium",
   As: "Arsenic", Sb: "Antimony", Li: "Lithium", Na: "Sodium", Mg: "Magnesium", Al: "Aluminium",
   K: "Potassium", Ca: "Calcium", Mn: "Manganese", Fe: "Iron", Co: "Cobalt", Cu: "Copper",
-  Zn: "Zinc", Tc: "Technetium", Ag: "Silver", Gd: "Gadolinium", Pt: "Platinum", Au: "Gold",
-  Bi: "Bismuth", H: "Hydrogen",
+  Zn: "Zinc", Sr: "Strontium", Zr: "Zirconium", Tc: "Technetium", Ag: "Silver",
+  La: "Lanthanum", Gd: "Gadolinium", Pt: "Platinum", Au: "Gold", Bi: "Bismuth",
+  H: "Hydrogen",
 };
 
 export const PALETTES = {
@@ -100,6 +101,15 @@ export function colourFor(element) {
 /** Its name, or its symbol when we do not hold one. Never another element's name. */
 export function elementName(element) {
   return ELEMENT_NAMES[element] ?? element;
+}
+
+/** Its name in the middle of a sentence, where a symbol has to stay a symbol.
+ *
+ *  elementName falls back to the symbol on purpose, so lowercasing whatever it returns turns
+ *  lanthanum into "has no la in it". The case of a symbol is part of the symbol.
+ */
+export function elementWord(element) {
+  return element in ELEMENT_NAMES ? ELEMENT_NAMES[element].toLowerCase() : element;
 }
 
 /** True when this element is only getting the unnamed tone, which the legend says out loud. */
