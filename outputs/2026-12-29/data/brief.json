@@ -1,0 +1,166 @@
+{
+  "date": "2026-12-29",
+  "mode": "mistral",
+  "demo": false,
+  "status": {
+    "demo": false,
+    "counts": {
+      "clinic/PubMed": 26,
+      "clinic/bioRxiv": 4,
+      "clinic/ClinicalTrials.gov": 20,
+      "clinic/Lareb": 4,
+      "discovery/EMA": 8,
+      "discovery/FDA": 4,
+      "discovery/PubMed": 1,
+      "discovery/ClinicalTrials.gov": 47
+    },
+    "errors": {
+      "ChEMBL": "ChEMBL failed: HTTPSConnectionPool(host='www.ebi.ac.uk', port=443): Read timed out. (read timeout=30)"
+    },
+    "sources": {
+      "PubMed": 26,
+      "Preprints": 4,
+      "ClinicalTrials.gov": 20,
+      "Lareb": 4,
+      "EMA": 8,
+      "FDA": 4,
+      "PubMed discovery": 1,
+      "Phase 3 results": 47,
+      "EUDA": 0
+    },
+    "zero_streaks": {
+      "ClinicalTrials.gov": 0,
+      "EMA": 0,
+      "EUDA": 54,
+      "FDA": 0,
+      "Lareb": 0,
+      "Phase 3 results": 0,
+      "Preprints": 0,
+      "PubMed": 0,
+      "PubMed discovery": 0
+    }
+  },
+  "cards": [
+    {
+      "title": "Exposure Assessment Using Therapeutic Drug Monitoring in Mixed Candida glabrata and MDR E. coli Bloodstream Infection Complicated by Severe Renal Impairment: A Case Report.",
+      "what": "Severe renal impairment drastically alters antimicrobial pharmacokinetics, particularly in patients with concurrent fungal and multidrug-resistant (MDR) bacterial bloodstream infections. Although therapeutic drug monitoring (TDM) is increasingly advocated to individualize therapy, its value for exposure assessment supporting combined antifungal and antibacterial management in such complex scenarios remains poorly defined.",
+      "why": "TDM confirms therapeutic fluconazole exposure and adequate meropenem levels, informing dose adjustments.",
+      "pkpd_hook": "Fluconazole trough of 22.5 μg/mL and meropenem trough of 8.87 μg/mL",
+      "source": "PubMed, Infection and drug resistance",
+      "url": "https://doi.org/10.2147/IDR.S661712",
+      "peer_reviewed": true,
+      "original_title": "Exposure Assessment Using Therapeutic Drug Monitoring in Mixed Candida glabrata and MDR E. coli Bloodstream Infection Complicated by Severe Renal Impairment: A Case Report.",
+      "drugs": [
+        "fluconazole"
+      ],
+      "lane": "clinic",
+      "topic": "TDM",
+      "headline": "Therapeutic Drug Monitoring in Mixed fungal-bacterial Infection with Severe Renal Impairment"
+    },
+    {
+      "title": "Steady-state plasma concentrations of cycloserine/terizidone and psychiatric-neurological adverse events in patients with multidrug-resistant tuberculosis: exposure-response relationship and Construction of a risk-prediction nomogram.",
+      "what": "Cycloserine and its prodrug terizidone remain core companion drugs in regimens for multidrug-resistant tuberculosis (MDR-TB), yet their central-nervous-system toxicity is concentration-related and a common trigger for dose reduction or discontinuation. The plasma-exposure thresholds and the individual characteristics that drive psychiatric-neurological adverse events (pNAE) remain poorly quantified.",
+      "why": "Higher steady-state plasma concentrations of cycloserine/terizidone are associated with increased risk of psychiatric adverse events.",
+      "pkpd_hook": "Steady-state Cmax (peak plasma concentration) was higher in patients experiencing adverse events.",
+      "source": "PubMed, Frontiers in pharmacology",
+      "url": "https://doi.org/10.3389/fphar.2026.1936031",
+      "peer_reviewed": true,
+      "original_title": "Steady-state plasma concentrations of cycloserine/terizidone and psychiatric-neurological adverse events in patients with multidrug-resistant tuberculosis: exposure-response relationship and Construction of a risk-prediction nomogram.",
+      "drugs": [],
+      "lane": "clinic",
+      "topic": "PK",
+      "headline": "Cycloserine and terizidone plasma levels and psychiatric adverse events in MDR-TB patients"
+    },
+    {
+      "title": "A Study of MT-0551 in Patients With Systemic Sclerosis",
+      "what": "The study will verify the superiority of MT-0551 to placebo at 26 weeks after treatment initiation in systemic sclerosis (SSc) patients using the modified Rodnan Total Skin thickness Score (mRTSS) as a measure of skin thickening. The safety and pharmacokinetics will also be investigated.",
+      "why": "The study aims to demonstrate the superiority of MT-0551 over placebo in reducing skin thickening in systemic sclerosis patients after 26 weeks.",
+      "pkpd_hook": "Safety and pharmacokinetics of MT-0551 will also be investigated.",
+      "source": "ClinicalTrials.gov, Phase 3 results",
+      "url": "https://clinicaltrials.gov/study/NCT05198557?tab=results",
+      "peer_reviewed": true,
+      "original_title": "A Study of MT-0551 in Patients With Systemic Sclerosis",
+      "drugs": [
+        "inebilizumab"
+      ],
+      "lane": "discovery",
+      "topic": "",
+      "headline": "MT-0551 superiority in Systemic Sclerosis Patients"
+    }
+  ],
+  "molecule": {
+    "name": "lorlatinib",
+    "smiles": "C[C@@H]1C2=C(C=CC(=C2)F)C(=O)N(CC3=NN(C(=C3C4=CC(=C(N=C4)N)O1)C#N)C)C",
+    "source": "PubChem",
+    "url": "https://pubchem.ncbi.nlm.nih.gov/compound/71731823",
+    "Formula": "C21H19FN6O2",
+    "Molecular weight": 406.4,
+    "logP": 2.8,
+    "H bond donors": 1,
+    "H bond acceptors": 6,
+    "TPSA": 110.1,
+    "Rotatable bonds": 0,
+    "Rings": 4,
+    "Rule of five violations": 0,
+    "reason": {
+      "kind": "fda_table",
+      "text": "From the FDA interaction table",
+      "url": null
+    },
+    "atc": [
+      {
+        "code": "L01ED05",
+        "levels": [
+          {
+            "level": 1,
+            "code": "L",
+            "name": "Antineoplastic and immunomodulating agents"
+          },
+          {
+            "level": 2,
+            "code": "L01",
+            "name": "Antineoplastic agents"
+          },
+          {
+            "level": 3,
+            "code": "L01E",
+            "name": "Protein kinase inhibitors"
+          },
+          {
+            "level": 4,
+            "code": "L01ED",
+            "name": "Anaplastic lymphoma kinase (ALK) inhibitors"
+          }
+        ],
+        "substance": "lorlatinib"
+      }
+    ],
+    "atc_status": "assigned",
+    "atc_source": "ChEMBL",
+    "used_for": {
+      "text": "Lorlatinib is a cancer medicine used to treat adults with non-small cell lung cancer (NSCLC) when the disease is advanced and ALK-positive, which means that the cancer cells have certain changes affecting the gene responsible for a protein called ALK (anaplastic lymphoma kinase).",
+      "source": "EMA summary of one medicine with this substance",
+      "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/lorviqua"
+    },
+    "mechanisms": [
+      {
+        "text": "Lorlatinib is a kinase inhibitor with in vitro activity against ALK and ROS1 as well as TYK1, FER, FPS, TRKA, TRKB, TRKC, FAK, FAK2, and ACK. Lorlatinib demonstrated in vitro activity against multiple mutant forms of the ALK enzyme, including some mutations detected in tumors at the time of disease progression on crizotinib and other ALK inhibitors. In mice subcutaneously implanted with tumors harboring EML4 fusions with either ALK variant 1 or ALK mutations, including the G1202R and I1171T mutations detected in tumors at the time of disease progression on ALK inhibitors, administration of lorlatinib resulted in antitumor activity.",
+        "source": "FDA label",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2b34d62d-e02a-4af3-bc0d-1571dd4ee76d"
+      }
+    ]
+  },
+  "pair": {
+    "a": "dibenzepin",
+    "b": "tapentadol",
+    "kind": "body",
+    "sentences": [
+      "Both raise the amount of noradrenaline in the synapse."
+    ],
+    "fm": null,
+    "i_over_ki": null,
+    "induction_fold": null,
+    "illustrative_auc_ratio": null,
+    "category": null
+  }
+}

@@ -696,5 +696,101 @@
   "levoleucovorin": {
     "checked": "2026-12-27",
     "entries": []
+  },
+  "dibenzepin": {
+    "checked": "2026-12-29",
+    "entries": [
+      {
+        "code": "N06AA08",
+        "levels": [
+          {
+            "level": 1,
+            "code": "N",
+            "name": "NERVOUS SYSTEM"
+          },
+          {
+            "level": 2,
+            "code": "N06",
+            "name": "PSYCHOANALEPTICS"
+          },
+          {
+            "level": 3,
+            "code": "N06A",
+            "name": "ANTIDEPRESSANTS"
+          },
+          {
+            "level": 4,
+            "code": "N06AA",
+            "name": "Non-selective monoamine reuptake inhibitors"
+          }
+        ],
+        "substance": "dibenzepin",
+        "url": "https://atcddd.fhi.no/atc_ddd_index/?code=N06AA08"
+      }
+    ]
+  },
+  "tapentadol": {
+    "checked": "2026-12-29",
+    "entries": [
+      {
+        "code": "N02AX06",
+        "levels": [
+          {
+            "level": 1,
+            "code": "N",
+            "name": "NERVOUS SYSTEM"
+          },
+          {
+            "level": 2,
+            "code": "N02",
+            "name": "ANALGESICS"
+          },
+          {
+            "level": 3,
+            "code": "N02A",
+            "name": "OPIOIDS"
+          },
+          {
+            "level": 4,
+            "code": "N02AX",
+            "name": "Other opioids"
+          }
+        ],
+        "substance": "tapentadol",
+        "url": "https://atcddd.fhi.no/atc_ddd_index/?code=N02AX06"
+      }
+    ]
+  },
+  "lorcaserin": {
+    "checked": "2026-12-29",
+    "entries": [
+      {
+        "code": "A08AA11",
+        "levels": [
+          {
+            "level": 1,
+            "code": "A",
+            "name": "ALIMENTARY TRACT AND METABOLISM"
+          },
+          {
+            "level": 2,
+            "code": "A08",
+            "name": "ANTIOBESITY PREPARATIONS, EXCL. DIET PRODUCTS"
+          },
+          {
+            "level": 3,
+            "code": "A08A",
+            "name": "ANTIOBESITY PREPARATIONS, EXCL. DIET PRODUCTS"
+          },
+          {
+            "level": 4,
+            "code": "A08AA",
+            "name": "Centrally acting antiobesity products"
+          }
+        ],
+        "substance": "lorcaserin",
+        "url": "https://atcddd.fhi.no/atc_ddd_index/?code=A08AA11"
+      }
+    ]
   }
 }
