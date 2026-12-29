@@ -4,11 +4,30 @@ This is the hand curated part of the pharmacodynamic side, and it is deliberatel
 comes from an outside source: which targets a drug acts on, and whether its label warns about QT. This page
 exists so a pharmacist can check the one part we wrote ourselves and tell us where it is wrong.
 
+## Who says which drug acts on which target
+
+Two curated sources, named on every row they are behind, and never merged into one another.
+
+* **ChEMBL**, asked drug by drug for its curated mechanism of action.
+* **The IUPHAR/BPS Guide to PHARMACOLOGY**, asked target by target for approved human interactions
+  flagged as a ligand's primary target. Their database is licensed under the
+  [Open Database Licence](https://opendatacommons.org/licenses/odbl/) and their contents under
+  [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Everything derived from them is
+  kept in its own files, in `data/gtopdb/`, and is never written into a file holding anybody else's
+  rows, which is what keeps share alike off the rest of this project.
+  <https://www.guidetopharmacology.org/>
+
+**Neither may carry a number here.** A curated source says which target and which direction, and
+nothing about how strongly: a drug binds plenty of things in a plate that it never touches at a
+dose, and verapamil blocking hERG is the standing proof of what a binding figure would do to this
+page. Where the two point opposite ways about the same drug and target, the update stops and a
+person decides, with the paper written down in `data/source_conflicts.csv`.
+
 **For curiosity and learning, not for clinical decisions.** Nothing here is quantified. The lab will say
 that two drugs push the same way on the same part of the body. It will never say by how much, because we
 have no model that could carry that claim.
 
-Generated from `data/target_effects.csv` by `scripts/build_pd_docs.py` on 2026-12-22. Do not edit by hand.
+Generated from `data/target_effects.csv` by `scripts/build_pd_docs.py` on 2026-12-29. Do not edit by hand.
 
 ## What a row claims
 
@@ -53,6 +72,8 @@ Source: Arakawa R, Takano A, Halldin C. PET technology for drug development in p
 
 Matched from ChEMBL as `CHEMBL217`, "D(2) dopamine receptor".
 
+Matched from Guide to PHARMACOLOGY as `215`, "D2 receptor".
+
 
 ## Prolong the QT interval (heart)
 
@@ -62,11 +83,13 @@ Group id `prolongs-qt`. **The label decides who is in this group, not the target
 
 Block of the hERG potassium channel is the usual mechanism of acquired long QT. The same review warns that hERG assays throw false positives, drugs that block the channel in a dish and are not arrhythmogenic in people, which is why this group also needs the drug's own label to say so.
 
-A drug is in this group when the source files its action on this target as `blocker`. Seen and deliberately left out: `nan`.
+A drug is in this group when the source files its action on this target as `blocker`, `channel blocker`.
 
 Source: Witchel HJ. Drug-induced hERG block and long QT syndrome. Cardiovasc Ther 2011;29:251-9. PMID 20406244. [https://doi.org/10.1111/j.1755-5922.2010.00154.x](https://doi.org/10.1111/j.1755-5922.2010.00154.x)
 
 Matched from ChEMBL as `CHEMBL240`, "Voltage-gated inwardly rectifying potassium channel KCNH2".
+
+Matched from Guide to PHARMACOLOGY as `572`, "Kv11.1".
 
 
 ## Raise the amount of dopamine in the synapse (brain)
@@ -83,6 +106,8 @@ Source: Spencer TJ, Biederman J, Ciccone PE, et al. PET study examining pharmaco
 
 Matched from ChEMBL as `CHEMBL238`, "Sodium-dependent dopamine transporter".
 
+Matched from Guide to PHARMACOLOGY as `927`, "DAT".
+
 
 ## Raise the amount of noradrenaline in the synapse (brain)
 
@@ -97,6 +122,8 @@ A drug is in this group when the source files its action on this target as `inhi
 Source: Nyberg S, Jucaite A, Takano A, et al. Norepinephrine transporter occupancy in the human brain after oral administration of quetiapine XR. Int J Neuropsychopharmacol 2013;16:2235-44. PMID 23809226. [https://doi.org/10.1017/S1461145713000680](https://doi.org/10.1017/S1461145713000680)
 
 Matched from ChEMBL as `CHEMBL222`, "Sodium-dependent noradrenaline transporter".
+
+Matched from Guide to PHARMACOLOGY as `926`, "NET".
 
 
 ## Raise the amount of serotonin in the synapse (brain)
@@ -113,6 +140,8 @@ Source: Mikkelsen N, Damkier P, Pedersen SA. Serotonin syndrome, a focused revie
 
 Matched from ChEMBL as `CHEMBL228`, "Sodium-dependent serotonin transporter".
 
+Matched from Guide to PHARMACOLOGY as `928`, "SERT".
+
 
 ## Slow the heart's electrical conduction in the sinus and AV node (heart)
 
@@ -122,11 +151,19 @@ Group id `slows-conduction`.
 
 Blocking L-type calcium current in the sinus and AV node slows the pacemaker depolarisation and atrioventricular conduction.
 
-A drug is in this group when the source files its action on this target as `blocker`. Seen and deliberately left out: `nan`.
+A drug is in this group when the source files its action on this target as `blocker`. Seen and deliberately left out: `gating inhibitor`.
 
 Source: Mesirca P, Torrente AG, Mangoni ME. Functional role of voltage gated Ca2+ channels in heart automaticity. Front Physiol 2015;6:19. PMID 25698974. [https://doi.org/10.3389/fphys.2015.00019](https://doi.org/10.3389/fphys.2015.00019)
 
 Matched from ChEMBL as `CHEMBL2095229`, "Voltage-gated L-type calcium channel".
+
+Matched from Guide to PHARMACOLOGY as `528`, "Cav1.1".
+
+Matched from Guide to PHARMACOLOGY as `529`, "Cav1.2".
+
+Matched from Guide to PHARMACOLOGY as `530`, "Cav1.3".
+
+Matched from Guide to PHARMACOLOGY as `531`, "Cav1.4".
 
 ### Beta-1 adrenoceptor
 
@@ -138,25 +175,41 @@ Source: Corino VDA, Sandberg F, Mainardi LT, Platonov PG, Sornmo L. Noninvasive 
 
 Matched from ChEMBL as `CHEMBL213`, "Beta-1 adrenergic receptor".
 
+Matched from Guide to PHARMACOLOGY as `28`, "β1-adrenoceptor".
+
 ### HCN channel
 
 The funny current sets the slope of diastolic depolarisation in the sinus node, so blocking it lowers the firing rate.
 
-A drug is in this group when the source files its action on this target as `blocker`. Seen and deliberately left out: `nan`.
+A drug is in this group when the source files its action on this target as `blocker`.
 
 Source: DiFrancesco D. The role of the funny current in pacemaker activity. Circ Res 2010;106:434-46. PMID 20167941. [https://doi.org/10.1161/CIRCRESAHA.109.208041](https://doi.org/10.1161/CIRCRESAHA.109.208041)
 
 Matched from ChEMBL as `CHEMBL1250417`, "Potassium/sodium hyperpolarization-activated cyclic nucleotide-gated channel 4".
 
+Matched from Guide to PHARMACOLOGY as `400`, "HCN1".
+
+Matched from Guide to PHARMACOLOGY as `401`, "HCN2".
+
+Matched from Guide to PHARMACOLOGY as `402`, "HCN3".
+
+Matched from Guide to PHARMACOLOGY as `403`, "HCN4".
+
 ### Na/K-ATPase
 
 Rate slowing by digoxin is attributed to a vagotonic effect on the AV node rather than to a direct action in the node, so this one is indirect.
 
-A drug is in this group when the source files its action on this target as `inhibitor`. Seen and deliberately left out: `nan`.
+A drug is in this group when the source files its action on this target as `inhibitor`.
 
 Source: Cheng JWM, Rybak I. Use of digoxin for heart failure and atrial fibrillation in elderly patients. Am J Geriatr Pharmacother 2010;8:419-27. PMID 21335295. [https://doi.org/10.1016/j.amjopharm.2010.10.001](https://doi.org/10.1016/j.amjopharm.2010.10.001)
 
 Matched from ChEMBL as `CHEMBL2095186`, "Sodium/potassium-transporting ATPase".
+
+Matched from Guide to PHARMACOLOGY as `833`, "sodium/potassium-transporting ATPase subunit α-1".
+
+Matched from Guide to PHARMACOLOGY as `834`, "sodium/potassium-transporting ATPase subunit α-2".
+
+Matched from Guide to PHARMACOLOGY as `835`, "sodium/potassium-transporting ATPase subunit α-3".
 
 
 ## Why QT is not like the others

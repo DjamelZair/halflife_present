@@ -20,7 +20,7 @@ which part of the app.
 | **The molecule**: structure, properties, what it is used for, how it works | **PubChem** for the structure and properties, then **ChEMBL, EMA, FDA's novel approvals table and the openFDA label** for the words, with a **web search of trusted domains** as the last fallback for a gap | `molecules/drug_info.py`, `web/js/lookup.js`, `molecules/web_search.py` |
 | **The three morning cards** | **PubMed, bioRxiv, medRxiv, ClinicalTrials.gov, Lareb** for Clinic, **EMA and FDA** for Discovery, **EUDA through the HRB library** for the toxicology lane | `sources/` |
 | **"X is authorised in the EU"**, in the one place we have never heard of a drug | **EMA's Article 57 extract**, folded to active moieties. **Coverage only, never evidence**: it says something about us and nothing about the drug, and it never appears beside a finding or a silence | `data/eu_authorised.csv`, `web/js/eu.js` |
-| Nothing on screen | **The Guide to Pharmacology.** Key in hand, assessed, approved as *additive and never a replacement*, and **not built** | measured in this file, under the PD source note |
+| **Body effects**, the second curated source beside ChEMBL | **The Guide to Pharmacology**, crawled by target, approved human primary interactions only, never a binding number. Additive and never a replacement. Named on every row it is behind | `data/gtopdb/`, `scripts/update_pd_targets.py --source gtopdb`, `data/source_conflicts.csv` |
 
 Two things that are deliberately not in that table.
 
@@ -229,6 +229,31 @@ why there is never a combined three way ratio and never a number on a body findi
   should improve all three, because the name is now our table's own spelling rather than
   PubChem's, but that is reasoning and not a measurement.
   `test_the_heading_is_a_name_of_ours_and_never_pubchems_title`.
+
+* **A quoted source string goes in the fold, never in the sentence** (29 December 2026,
+  `renameNote` in `web/js/lookup.js`, `#lookup-filed` in `web/index.html`). The rule above says
+  the heading is never PubChem's title, and that left the title to the line under the field. For
+  carboplatin, which we hold under no name, that line read as five lines of which four were
+  **"Platinum(II),1-cyclobutanedicarboxylato)diammine-, cis-"**, a 53 character CAS style string
+  with an unbalanced bracket that PubChem itself put there.
+  **This is the rule the facts already follow, arriving one screen late.** An explanation never
+  outranks the thing it explains, and a source is an explanation. So `renameNote` answers with two
+  things now, `text` and `quoted`, because they are two kinds of thing: our own prose about what
+  happened, and a string of somebody else's the screen is repeating. The sentence says in one line
+  that another name exists, and the string sits in the app's **one** disclosure control, which is
+  `.disclose` and not a lighter thing invented here, because a lighter thing here would be the
+  fourth visual language.
+  `lookupStatus` sets the line and the fold together, so a quoted string can never outlive the
+  sentence that introduced it, which is what an error after a good lookup needs.
+  **It only ever appears for a drug we hold under no name at all**, so it is off for all 381 Lab
+  drugs and for every search that resolves to one of our own names.
+  **Measured**: carboplatin at 390 px in both themes, closed and open, and the fold's label at
+  7.83:1 in dark and 6.59:1 in light against the chip it sits on. Four break tests, each red then
+  green, and one of them found the wiring unguarded: every assertion was about what `renameNote`
+  returned and none about whether anything put it on screen, so blanking the write stayed green.
+  **Did not measure**: the line at 200% text zoom, and what the fold does for a title with no
+  break opportunity at all, which `overflow-wrap: anywhere` should handle and which was read
+  rather than rendered.
 
 * **A drawing is a claim, so no atom sits where only we put it** (28 December 2026,
   `structure.viewer_json`, `structure.invented_shape`, `lookup.flatIfInPieces`,
@@ -681,6 +706,143 @@ why there is never a combined three way ratio and never a number on a body findi
   a first crawl got this wrong; the bulk downloads all redirect to `/login.jsp` and the API key does not
   open them, so `/interactions?approved=true&primaryTarget=true` is the bulk tool; the limit is about 60
   requests a minute; and the key goes in the `GTP-API-Key` header, never a URL.
+* **The Guide to Pharmacology is built, and the crawl is by target because the drug side is
+  worthless** (29 December 2026, `crawl_gtopdb` and `remap_gtopdb` in
+  `scripts/update_pd_targets.py`, `data/gtopdb/`, `pd._both`). Approved since before Christmas and
+  unbuilt for five days, which made it the largest piece of content still owed.
+  **114 rows, 91 drugs, over seven of our nine targets.** Three filters and each does a job:
+  `species=Human`, because a rabbit L-type row is not a claim about a person; `approved=true`,
+  because a phase 1 compound in the picker is noise; and `primaryTarget=true`, because that
+  endpoint is an interaction table that carries affinities and the flag is **their own statement
+  that the ligand acts through this target**, which is the line between a mechanism and a plate.
+  **No affinity column is read anywhere**, which the evidence hierarchy requires and which
+  verapamil on hERG is the standing proof of.
+  **It added 18 drugs that were in the Lab by no route at all**, olanzapine, carvedilol,
+  trifluoperazine, loxapine, flupentixol, promazine, amisulpride, perospirone, pipotiazine,
+  dapoxetine, dosulepin, lofepramine, mazindol, nomifensine, sibutramine, bunolol, bupranolol and
+  practolol; **and a group ChEMBL had not given to nine more**, doxepin, haloperidol, labetalol,
+  asenapine, pimozide, clomipramine, desipramine, trimipramine and dexamfetamine. Body pairs went
+  from 2,709 to **3,479**. **The recorded December estimate was 28 and the real number is 18**,
+  and the earlier figure came from a sample rather than a crawl, so this one replaces it.
+  **chlorpromazine does not arrive**, although it was named as one of the headline additions: they
+  hold no approved human primary row for it on any of our targets. Neither does phenelzine, which
+  is the trap recorded under the serotonin group and which has therefore not sprung.
+  **Reachability**: nothing new was needed. Every one of the 27 is in `table_json()["drugs"]` and
+  therefore in the picker, `pd.all_pairs` is derived from the groups so they enter the alternating
+  interaction of the day by themselves, and the group pages list them. This is what it looks like
+  when the universe widens rather than a view being added.
+  **ChEMBL's accession is the wrong key for a protein family, and that nearly became a
+  measurement.** Asking them for `accession=CHEMBL2095186`, our Na/K-ATPase id, returns the
+  alpha-3, alpha-4 and gamma subunits and **not alpha-1**, which is the subunit carrying digoxin,
+  digitoxin, deslanoside and acetyldigitoxin. A crawl keyed on the ChEMBL id would have reported
+  digoxin as absent from GtoPdb, which is a mapping failure wearing a measurement's clothes. So
+  `remap_gtopdb` resolves every target **by UniProt accession**, one per real protein, and writes
+  `data/gtopdb/gtopdb_target_aliases.csv`. **A subunit with no rows stays in that file**: a target
+  we asked about and that answered nothing is a different thing from one nobody asked about.
+  **Both gates fired, which is the first time either has had a real second source to fire on.**
+  The action gate stopped on two words nobody had ruled on, `channel blocker` on hERG and `gating
+  inhibitor` on L-type calcium, and **their own words were kept rather than translated into
+  ChEMBL's**, because a mapping written in the adapter is a decision hidden in code while one
+  written in `data/target_effects.csv` is a decision a person can read. Both were decided and both
+  are **provably zero claim**: `channel blocker` joins the hERG row, whose group is label required
+  so it admits nobody, and the only two drugs are dofetilide and ibutilide, already in the QT group
+  on their labels; `gating inhibitor` goes to `ignores` because a gating modifier is not a pore
+  blocker, and its only drug is nitrendipine, which has no ATC code and which the tissue gate's
+  conservative default refuses anyway.
+  **Then the contradiction gate caught exactly the case it was written for, before it existed.**
+  Dexamfetamine on the dopamine and noradrenaline transporters: ChEMBL files a releasing agent,
+  GtoPdb an inhibitor, and our rows claim blockade, so one source keeps it out and the other walks
+  it in. ChEMBL wins, and **the decision lives in `data/source_conflicts.csv` with its paper**
+  rather than as a hand deletion from a generated file, which the next crawl would undo. It is
+  applied in `pd.canonical`, so the generated tables stay exactly as the sources gave them.
+  **The licence boundary is two files and a test.** Their database is ODbL and their contents CC
+  BY-SA 4.0, and share alike only stays off this repo while everything derived from them is
+  separable and labelled. So `data/gtopdb/` holds their rows and their alias map and nothing else
+  ever holds either, `data/gtopdb/README.md` says whose data it is, `pd._both` puts the files
+  together in memory and writes no combined file, and every row carries `source_name`, which is
+  the attribution, the thing the Lab prints beside each target chip, and the thing
+  `contradictions` reads. `data/source_conflicts.csv` names them and is **ours**, so it sits
+  outside that folder: deciding which source to overrule is our editorial act and none of their
+  data is in it. `test_everything_derived_from_gtopdb_stays_in_its_own_files`.
+  **No Europe filter**, as decided: carvedilol and chlorpromazine are old nationally authorised
+  drugs and dropping them would be wrong, so "approved" means approved somewhere and the row says
+  who claims it.
+  **One rule over the table rather than one special case.** Their ligand list holds
+  `(-)-sulpiride`, one enantiomer of a drug we already hold under its own name. Folding it onto
+  sulpiride would claim an enantiomer's action for the racemate and we hold no INN for it, so any
+  name filed under a bracketed stereochemical descriptor is **dropped, and the count is printed**
+  so the drop is never silent.
+  **Measured**: the full crawl, live; the 18 and the nine, against the universe as it was before
+  the crawl rather than after, which the first attempt got wrong because `load_targets` had
+  already been widened; both gates red then satisfied; five break tests on the key and the licence,
+  each red then green; `doxepin` reaching the Lab by a real route for the first time.
+  **Did not measure**: anything their service would say about our nine targets in a month, since
+  nothing re-runs this; whether their ligand names map cleanly to INN beyond the stereo rule, which
+  was read rather than counted; and the labels of the new drugs, which is the next entry.
+* **The agreement check between the two conduction routes, re-run after GtoPdb, and it is not the
+  check it sounds like** (29 December 2026, `scripts/check_conduction_routes.py`,
+  `scripts/update_conduction_labels.py`). The overlap was three drugs when the second door was
+  built, which was too few to mean anything, so the standing plan was to re-run it once the
+  universe widened.
+  **First it had to be able to see the new drugs at all.** `update_conduction_labels.py` read
+  `data/pd_targets.csv` directly, so the six drugs the target route had just gained had never had
+  their labels asked for, and the first re-run came back at three again. That is the "cannot tell
+  absence from not looking" fault in a new file: the number had not moved because nobody had
+  looked. It reads `pd.load_targets()` now, which sees both sources, and the crawl went from 345
+  drugs to **371**.
+  **Measured: 4 agree, 17 disagree, 3 label only, 12 unaskable.** Of the 33 drugs the target route
+  puts in the group after the tissue gate, four are confirmed by their own label (carvedilol,
+  digoxin, landiolol, verapamil), seventeen have a readable US label that says nothing about
+  conduction, and twelve have no single ingredient US label at all, which is our geographic bound
+  showing up as a number: bunolol, bupranolol, celiprolol, oxprenolol, practolol, pronetalol,
+  metipranolol and levobetaxolol are European. **Of the 21 where both routes could speak, 19%
+  agree.**
+  **And that figure is not a validity score, which is the thing worth writing down.** The two
+  routes do not measure the same thing. The target route says a drug blocks beta-1 or L-type
+  calcium at the node, which is textbook; the label route says FDA's US label happens to carry a
+  bradycardia sentence in the sections we scan. A beta blocker whose label has no such sentence
+  still slows conduction. So a low overlap is the expected answer, and the number that actually
+  says what the second door is worth is the **three** drugs it admits on their label alone with no
+  qualifying target annotated anywhere: amiodarone, ceritinib and crizotinib. Reading 19% as
+  "the routes disagree 81% of the time" would be the same error as reading the old 100% as
+  agreement.
+  **Carvedilol arrived by both routes on the same day**, which is the only genuinely new
+  cross check the widening produced, and it is a good one: GtoPdb put it in on beta-1 blockade and
+  its own label says it caused bradycardia in 2, 9 and 6.5% of three trial populations.
+  **The matcher produced its third false positive and it was the most dangerous one.**
+  Olanzapine's label was matched on a sentence headed Orthostatic Hypotension that lists
+  bradycardia among the symptoms of it and attributes them to alpha-1 blockade in the same breath.
+  A reflex response during dose titration is not the drug slowing the sinus and AV node. It
+  matters more than brigatinib and fluvoxamine did because **GtoPdb had just put olanzapine in the
+  Lab**, so it would have arrived carrying one true group and one false one on the same card. It
+  is in `EXCLUDED` with its reason and pinned by
+  `test_every_conduction_exclusion_carries_the_reason_it_was_excluded`, which is renamed from
+  `test_quinidine_is_...` because the count has now changed once and a test named for its cases
+  only guards those cases. **Three exclusions is deliberately still a list and not a rule**: the
+  three look nothing like one another and a regex covering all of them would be invented.
+  **Did not measure**: the QT route the same way, which has its own label gate and was not
+  re-crawled; whether the 17 silent labels say something in a section the matcher does not read;
+  and the 12 European drugs against any European label source, since we have none.
+* **A drug is never kept out of one group twice, and the screen found it rather than a test**
+  (29 December 2026, `table_json` in `pd.py`). Browse's conduction page printed **Dobutamine**
+  twice and **Pindolol** twice in its kept-out list and said **18 drugs we kept out** where there
+  were 16. Until GtoPdb landed every drug had exactly one row per target, so a duplicate refusal
+  could not happen, nothing was looking for one, and the second source created the bug in a
+  function nobody edited.
+  **The key is the target and the reason, and the action is deliberately not in it**, because the
+  two sources word the same non-joining direction differently, agonist against partial agonist,
+  and no screen prints which word was used. Two wordings of one refusal are one refusal.
+  **The wrong number passed the rule that exists to catch wrong numbers.** "No count on the browse
+  screen is typed into its prose" held perfectly: 18 was counted off the list as the page drew. The
+  list was wrong, so the count was faithfully wrong, which is the proxy failure one layer up from
+  where that rule looks.
+  **Found by opening the screen**, which is the practice rule paying for itself in the same session
+  it was written down in: 426 tests green, the data correct, the claim correct, and one drug name
+  printed twice.
+  `test_a_drug_is_never_kept_out_of_one_group_twice`, broken twice, each red then green.
+  **Did not measure**: the other five group pages after the fix, of which two were rendered before
+  it and had no duplicates to lose; and whether the Lab's own silence text ever showed the same
+  drug twice, which it reads from the same list and therefore should have.
 * **The QT group is decided by the label, never by the channel.** Blocking hERG in a dish and prolonging QT
   in a person are different claims, and the review we cite says hERG assays throw false positives.
   Verapamil blocks hERG and is not a QT drug. So a drug joins the QT group when its own FDA label warns
@@ -795,9 +957,15 @@ why there is never a combined three way ratio and never a number on a body findi
     serotonin by routes we cannot reach and are in none of our tables: monoamine oxidase inhibitors,
     linezolid, methylene blue, serotonin receptor agonists such as the triptans, opioids with
     serotonergic action such as tramadol, lithium, St John's wort. **Phenelzine is the trap in this
-    group**: GtoPdb would bring it in on transporter rows, and a monoamine oxidase inhibitor appearing
-    in the serotonin group must not read as the MAO gap closing. It arrives by a different mechanism
-    entirely, exactly as tapentadol does by the noradrenaline transporter. The group is therefore structurally
+    group**: a monoamine oxidase inhibitor appearing in the serotonin group must not read as the MAO
+    gap closing. It would arrive by a different mechanism entirely, exactly as tapentadol does by the
+    noradrenaline transporter.
+    **Measured when GtoPdb landed on 29 December 2026: phenelzine did not arrive, and the trap has
+    not sprung.** Their crawl is by target and monoamine oxidase is not one of ours, so it returned
+    no row for it at all. Nothing that joined the serotonin group that day comes by a route this
+    note names either: dapoxetine, dosulepin and lofepramine are all transporter drugs and all
+    honest members. **The warning stands rather than being closed**, because the day an alias row
+    for MAO is added the drug walks in and the group's list will look as if the gap went away. The group is therefore structurally
     incomplete, on purpose, and the app must never let its silence read as reassurance. `#pd-none` in
     the Lab says so in words whenever a pair produces nothing, and the generated `docs/PD_TARGETS.md`
     names the classes we cannot reach. **The group never says serotonin syndrome**, not in its id, its
@@ -1116,7 +1284,7 @@ why there is never a combined three way ratio and never a number on a body findi
   * **Dropped: the fingerprint neighbour idea.** **Kept: the refusals worksheet**, as what it is,
     a way to find mistakes in our own table, because the 40 recorded refusals are where our
     errors live rather than the sources'. The GtoPdb crawl is already measured at 28 drugs that
-    are in the Lab by no route and waits on GtoPdb itself.
+    are in the Lab by no route and waits on GtoPdb itself. **GtoPdb landed on 29 December 2026** and the real figure was 18, so the worksheet is now the thing waiting rather than the source.
 * Parked until after Christmas, do not lose it: retrieval evaluation. A grading page plus
   `scripts/eval_ranking.py` to score `rank.py` on precision@3 and nDCG@3 against graded judgements, source
   coverage against the complete FDA and EMA lists, and Mistral faithfulness from the guard pass rates in
@@ -1193,6 +1361,19 @@ code.** And more generally, before believing any measurement you wrote this afte
 case whose answer you already know and watch it get that one right. A ratio of exactly 1.00 for
 text on its own background is not a finding, it is a bug, and so is any figure that is suspiciously
 round, suspiciously extreme or suspiciously unanimous.
+
+**And when instruments disagree, the outlier is the instrument far more often than it is the
+finding** (29 December 2026, the rule in full is at the top of `docs/RULES.md`). Four more
+instrument faults landed in one day and three of them were caught this way. A faked network test
+driving the shipped code, a live run of the same code and the app's own console all said
+levothyroxine sodium folded; one DOM reader said it had not, and that reader was sampling a twenty
+second lookup at seven seconds. **The reflex to resist is re-running the dissenter**, because a
+broken instrument is deterministic and says the same thing every time, which feels like
+confirmation. The other two faults that day were the same shape one layer down: a measurement of
+what GtoPdb adds, taken with a reader that had already been widened to include GtoPdb, so it
+answered zero; and an agreement check whose baseline came from a file the crawl no longer wrote
+to. **Both read the after state and called it the before state**, which is the control problem in
+a measurement rather than in a screenshot.
 
 ## A value used as a proxy for something it is not is a bug waiting on an unrelated edit
 

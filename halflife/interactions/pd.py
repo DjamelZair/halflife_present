@@ -29,6 +29,8 @@ from __future__ import annotations
 import hashlib
 from datetime import date
 
+from pathlib import Path
+
 import pandas as pd
 
 from halflife import config
@@ -56,13 +58,26 @@ QT_GROUP = "prolongs-qt"
 CONDUCTION_GROUP = "slows-conduction"
 
 
+def _both(ours: Path, gtopdb: Path) -> pd.DataFrame:
+    """One table out of our file and the Guide to Pharmacology's own, kept apart on disk.
+
+    Their database is ODbL and their content CC BY-SA 4.0, and share alike only stays off the rest
+    of this repo while every file derived from them is separable and labelled. So nothing of
+    theirs is ever written into a file that also holds ChEMBL's rows, and the two are put together
+    here, in memory, where no file is created. The `source_name` column still says which row came
+    from where, which `contradictions` depends on and which is also the attribution.
+    """
+    tables = [pd.read_csv(f, keep_default_na=False) for f in (ours, gtopdb) if f.exists()]
+    return pd.concat(tables, ignore_index=True) if len(tables) > 1 else tables[0]
+
+
 def load_targets() -> pd.DataFrame:
-    """Which targets each drug acts on, as the outside source gave them."""
-    return pd.read_csv(config.PD_TARGET_TABLE, keep_default_na=False)
+    """Which targets each drug acts on, as the outside sources gave them."""
+    return _both(config.PD_TARGET_TABLE, config.GTOPDB_TARGET_TABLE)
 
 
 def load_aliases() -> pd.DataFrame:
-    return pd.read_csv(config.TARGET_ALIAS_TABLE, keep_default_na=False)
+    return _both(config.TARGET_ALIAS_TABLE, config.GTOPDB_ALIAS_TABLE)
 
 
 def load_effects() -> pd.DataFrame:
@@ -151,12 +166,34 @@ def tissue_verdict(drug: str, gate: str, atc: dict[str, list[str]], tissue: pd.D
     return f"tissue-{hit.iloc[0]['verdict']}"
 
 
+def load_conflicts() -> pd.DataFrame:
+    """Where two curated sources point opposite ways, which source we kept and why.
+
+    Ours, not either source's, so it lives in data/ rather than data/gtopdb/. One row per drug and
+    canonical target, each with the paper the decision rests on, because this is the one place the
+    app overrules a source and a decision with no reason beside it is the thing this project does
+    not do. `contradictions` refuses to let the update finish while a clash has no row here.
+    """
+    return pd.read_csv(config.SOURCE_CONFLICT_TABLE, keep_default_na=False)
+
+
 def canonical(targets: pd.DataFrame, aliases: pd.DataFrame) -> pd.DataFrame:
-    """Adds our canonical target name. A target nobody has mapped keeps an empty one and makes no finding."""
+    """Adds our canonical target name. A target nobody has mapped keeps an empty one and makes no finding.
+
+    Then drops the losing side of every clash we have already ruled on. **In the loader rather
+    than in the file**, because the files are generated: deleting a row from one of them by hand
+    would be undone by the next crawl and nobody would notice, which is a fix that rots. The
+    decision sits in data/source_conflicts.csv with its paper, and the generated tables stay
+    exactly as the sources gave them.
+    """
     key = {(r.source_name, str(r.source_target_id)): r.target for r in aliases.itertuples()}
     out = targets.copy()
     out["target"] = [key.get((r.source_name, str(r.source_target_id)), "") for r in out.itertuples()]
-    return out
+    if not config.SOURCE_CONFLICT_TABLE.exists():
+        return out
+    ruled = {(r.drug.lower(), r.target, r.drop) for r in load_conflicts().itertuples()}
+    keep = [(r.drug.lower(), r.target, r.source_name) not in ruled for r in out.itertuples()]
+    return out[keep].reset_index(drop=True)
 
 
 def acts_on(drug: str, rows: pd.DataFrame) -> pd.DataFrame:
@@ -165,7 +202,14 @@ def acts_on(drug: str, rows: pd.DataFrame) -> pd.DataFrame:
 
 
 def listed(cell: str) -> set[str]:
-    """One cell of target_effects.csv holding several actions, written a|b|c."""
+    """One cell of target_effects.csv holding several actions, written a|b|c.
+
+    An empty cell read without `keep_default_na=False` arrives as a float, and str() turns that
+    into the word "nan", which is how "Seen and deliberately left out: `nan`" reached a page the
+    app links to. A cell holding no actions holds no actions whichever way it was read.
+    """
+    if cell is None or cell != cell:  # NaN is the only value that is not equal to itself
+        return set()
     return {part.strip() for part in str(cell).split("|") if part.strip()}
 
 
@@ -341,6 +385,21 @@ def table_json() -> dict:
         # refused the calcium route, and printing "not in this group" beside its own finding would be
         # both confusing and untrue. The claim is what the drug is in, not how many ways it got there
         why = [w for w in why if w["effect"] not in groups]
+        # one refusal per target per reason, and the action is deliberately not in the key. Before
+        # GtoPdb landed every drug had one row per target, so this could not happen and nothing was
+        # looking; with a second source browse printed pindolol's chip twice under one rule and
+        # counted it twice in "18 drugs we kept out", because ChEMBL and GtoPdb word the same
+        # non-joining direction differently. A refusal says "this drug acts on this target in a way
+        # that does not join", and no screen prints which word the source used, so two wordings of
+        # one refusal are one refusal. The first row wins, which is ChEMBL wherever both hold it,
+        # because the concatenation puts ours first
+        seen, once = set(), []
+        for w in why:
+            key = (w["target"], w["why"], w["effect"])
+            if key not in seen:
+                seen.add(key)
+                once.append(w)
+        why = once
         if why:
             unclaimed[drug] = why
     return {

@@ -12,7 +12,13 @@ plate that it never touches at a normal dose, and verapamil on hERG is the examp
 """
 
 import argparse
+import html
+import json
+import re
 import sys
+import time
+import urllib.error
+import urllib.request
 from datetime import date
 from pathlib import Path
 
@@ -47,29 +53,158 @@ def from_chembl(drug: str) -> list[dict]:
     return rows
 
 
-def from_gtopdb(drug: str) -> list[dict]:
-    """The Guide to Pharmacology. Not written yet, and not guessed at either.
+GTOPDB_TARGET_PAGE = ("https://www.guidetopharmacology.org/GRAC/ObjectDisplayForward"
+                      "?objectId={id}")
+GTOPDB_SOURCE = "Guide to PHARMACOLOGY"
+# (-)-sulpiride, (R)-fluoxetine and the like: one enantiomer of something we hold under its own
+# name. A rule over the table rather than a list of the ones we have met
+STEREO = re.compile(r"^\(\s*[-+±RSrs,\s]+\s*\)-")
 
-    Their REST API went behind registration and an API key in 2026 and every route, the web service, the
-    downloads and the ligand pages themselves, now redirects to a login. I cannot reach it, so I cannot see
-    what its JSON actually looks like, and writing a parser against field names I have imagined would put
-    invented facts in the one place this project refuses to have them.
 
-    What this needs when the key arrives, all of it from their own published documentation:
-      * the key in a GTP-API-Key header, from the environment, never committed, never logged
-      * {base}/ligands?name=<inn> to find the ligand id
-      * {base}/ligands/{id}/interactions for its targets, with the interaction type as the action
-      * at most about 60 requests a minute
-      * rows written with source_name "Guide to PHARMACOLOGY", and its data kept in its own files, because
-        the content is CC BY-SA 4.0 and share alike only stays off the rest of the repo while the sources
-        are separable
-      * alias rows in data/target_aliases.csv for its target ids, which is the only other change needed
+def gtopdb_get(path: str):
+    """One request to the Guide to Pharmacology, with the key in a header and never in the URL.
+
+    The repo is public and the app is static, so the key only ever exists in this script's
+    environment. A header rather than a query parameter is the whole reason an error from here can
+    be logged normally: `requests` puts the URL in its exception text, which is what makes the
+    search key next door unloggable. `test_the_gtopdb_key_can_never_reach_a_url` fails if any file
+    in this repo puts it in one.
     """
-    raise SystemExit("The Guide to Pharmacology adapter is not written. See the docstring in this function, "
-                     "and halflife/interactions/pd.py, for exactly what it needs.")
+    if not config.GTOPDB_API_KEY:
+        raise SystemExit("No GTOPDB_API_KEY in the environment. It goes in .env, never in a file "
+                         "that git tracks.")
+    url = config.GTOPDB_SERVICES + path
+    time.sleep(config.GTOPDB_SECONDS_BETWEEN)  # their limit is about 60 a minute
+    request = urllib.request.Request(
+        url, headers={**config.HTTP_HEADERS, "GTP-API-Key": config.GTOPDB_API_KEY})
+    try:
+        with urllib.request.urlopen(request, timeout=60) as answer:
+            return json.load(answer)
+    except urllib.error.HTTPError as e:
+        # an accession they have never heard of is a 404 rather than an empty list, and that is an
+        # answer rather than a failure. Anything else is a real problem and keeps its text
+        if e.code == 404:
+            return []
+        raise
 
 
-SOURCES = {"chembl": from_chembl, "gtopdb": from_gtopdb}
+def plain(name: str) -> str:
+    """Their target names carry HTML: K<SUB>v</SUB>11.1, &beta;<sub>1</sub>-adrenoceptor."""
+    text = re.sub(r"<[^>]+>", "", name or "")
+    return html.unescape(text).strip()
+
+
+def gtopdb_targets() -> list[dict]:
+    """Our nine canonical targets as Guide to Pharmacology target ids, read off their own alias file.
+
+    **Mapped by accession and never by name**, which CLAUDE.md records as how a first crawl got
+    this wrong. The ids themselves are resolved by `--remap` below and written into
+    data/gtopdb/gtopdb_target_aliases.csv, so a crawl reads a file rather than asking twice.
+    """
+    rows = pd.read_csv(config.GTOPDB_ALIAS_TABLE, keep_default_na=False)
+    return rows.to_dict("records")
+
+
+def crawl_gtopdb() -> list[dict]:
+    """Every approved human primary interaction on a target we hold an effect row for.
+
+    **The target side, not the drug side, and that is the only reason this source is worth having.**
+    Asked drug by drug it loses half the heart: a sample of 30 drugs that carry a body effect today
+    keeps 15 and loses 11, verapamil and bisoprolol among them. Asked target by target it finds
+    drugs that are in the Lab by no route at all, which is what it is for.
+
+    Three filters, and each one is doing a job:
+      * `species=Human`, because a rabbit L-type calcium row is not a claim about a person
+      * `approved=true`, because a phase 1 compound in the picker is noise to a pharmacist
+      * `primaryTarget=true`, because this endpoint is an interaction table and carries affinities.
+        The flag is their own statement that the ligand is thought to **act** through this target,
+        which is the line between a mechanism and a plate. **No affinity column is ever read**, by
+        this function or any other: the evidence hierarchy says a curated source may say which
+        target and which direction and may never carry a number, and verapamil on hERG is the
+        standing proof of what a binding number would do here.
+    """
+    rows, dropped = [], []
+    for alias in gtopdb_targets():
+        found = gtopdb_get(f"/targets/{alias['source_target_id']}/interactions"
+                           "?species=Human&approved=true&primaryTarget=true")
+        print(f"  {alias['target']:<26} {plain(alias['source_target_name']):<22} "
+              f"{len(found):>3} approved human primary", flush=True)
+        for row in found:
+            name = (row.get("ligandName") or "").strip()
+            if not name:
+                continue
+            # a ligand filed under a stereochemical descriptor is a different substance from the
+            # name we hold, and folding "(-)-sulpiride" onto sulpiride would claim one
+            # enantiomer's action for the racemate. We hold no INN for it either, so it is
+            # dropped rather than renamed, and the count is printed so a drop is never silent
+            if STEREO.match(name):
+                dropped.append(name)
+                continue
+            # their ligand names are often the salt and sometimes a US spelling, same as ChEMBL's
+            drug = to_inn(strip_salt(name.lower())).lower()
+            rows.append({
+                "drug": drug, "source_name": GTOPDB_SOURCE,
+                "source_target_id": str(alias["source_target_id"]),
+                "target_name": plain(row.get("targetName")),
+                # their own word for the direction, lowercased and never translated into ChEMBL's.
+                # A mapping written here would be a decision hidden in code; left as it is, an
+                # action nobody has ruled on stops the update and the decision goes in a data file
+                "action": (row.get("type") or "").strip().lower(),
+                "url": GTOPDB_TARGET_PAGE.format(id=alias["source_target_id"]),
+            })
+    if dropped:
+        print(f"\n  dropped {len(dropped)} ligands filed under a stereochemical descriptor, "
+              f"which is a substance we hold no name for: {', '.join(sorted(set(dropped)))}")
+    return rows
+
+
+def remap_gtopdb() -> None:
+    """Rebuild the GtoPdb alias file from UniProt accessions, printing what each one reached.
+
+    **ChEMBL's accession is the wrong key for a protein family and this found it.** Asking GtoPdb
+    for `accession=CHEMBL2095186`, our Na/K-ATPase id, returns the alpha-3, alpha-4 and gamma
+    subunits and **not alpha-1**, which is the one carrying digoxin, acetyldigitoxin, deslanoside
+    and digitoxin. A crawl keyed on the ChEMBL id would have reported digoxin as absent from
+    GtoPdb, which is a mapping failure wearing the clothes of a measurement.
+
+    So the key is UniProt, one accession per real protein, listed here because that list is a
+    decision about what each of our canonical targets means and belongs somewhere a person reads.
+    Subunits with no rows at all stay in the file on purpose: a target we asked about and that
+    answered nothing is a different thing from a target we never asked about, and keeping it means
+    the next GtoPdb release is picked up without anyone remembering to add it.
+    """
+    members = {
+        # the four Cav1.x alpha subunits are what "L-type" means
+        "L-type calcium channel": ["Q13698", "Q13936", "Q01668", "O60840"],
+        "Beta-1 adrenoceptor": ["P08588"],
+        "HCN channel": ["O60741", "Q9UL51", "Q9P1Z3", "Q9Y3Q4"],
+        # alpha-1 is the one digoxin is filed against, and the one the ChEMBL id missed
+        "Na/K-ATPase": ["P05023", "P50993", "P13637"],
+        "hERG": ["Q12809"],
+        "Serotonin transporter": ["P31645"],
+        "D2 dopamine receptor": ["P14416"],
+        "Dopamine transporter": ["Q01959"],
+        "Noradrenaline transporter": ["P23975"],
+    }
+    rows = []
+    for target, accessions in members.items():
+        for accession in accessions:
+            for found in gtopdb_get(f"/targets?accession={accession}&database=UniProt"):
+                rows.append({"source_name": GTOPDB_SOURCE,
+                             "source_target_id": found["targetId"],
+                             "target": target,
+                             "source_target_name": plain(found.get("name")),
+                             "uniprot": accession})
+                print(f"  {target:<26} {accession}  ->  {found['targetId']} "
+                      f"{plain(found.get('name'))}", flush=True)
+    table = pd.DataFrame(rows).drop_duplicates(subset=["source_target_id"])
+    config.GTOPDB_ALIAS_TABLE.parent.mkdir(parents=True, exist_ok=True)
+    table.sort_values(["target", "source_target_id"]).to_csv(config.GTOPDB_ALIAS_TABLE, index=False)
+    print(f"\n{len(table)} Guide to Pharmacology targets written to {config.GTOPDB_ALIAS_TABLE}")
+
+
+SOURCES = {"chembl": from_chembl}          # asked drug by drug
+TARGET_SOURCES = {"gtopdb": crawl_gtopdb}  # asked target by target, which is the point of it
 
 APPROVED = 4  # ChEMBL's max_phase for a medicine that actually reached the market
 
@@ -107,9 +242,45 @@ def pd_universe() -> tuple[list[str], set[str]]:
     return fda + sorted(extra), extra
 
 
+COLUMNS = ["drug", "source_name", "source_target_id", "target_name", "action", "url", "retrieved"]
+
+
+def write_rows(rows: list[dict], into: Path, only: list[str] | None) -> pd.DataFrame:
+    """One source's rows into its own file, replacing only that source's own previous ones.
+
+    A source never touches another source's rows, so a cache can hold two at once and stay
+    separable, which the Guide to Pharmacology's licence asks for and which `contradictions`
+    needs anyway: it compares what two sources said, and that only works while both are there.
+    """
+    table = pd.DataFrame(rows)
+    if table.empty:
+        raise SystemExit("no rows at all, something is wrong with the source")
+    table["retrieved"] = date.today().isoformat()
+    if into.exists():
+        kept = pd.read_csv(into, keep_default_na=False)
+        stale = kept["source_name"] == table["source_name"].iloc[0]
+        if only:
+            stale &= kept["drug"].isin(only)
+        table = pd.concat([kept[~stale], table])
+    table = table[COLUMNS].drop_duplicates().sort_values(["drug", "source_target_id"])
+    into.parent.mkdir(parents=True, exist_ok=True)
+    table.to_csv(into, index=False)
+    return table
+
+
 def main(source: str, only: list[str] | None) -> None:
+    if source in TARGET_SOURCES:
+        # the target side asks about targets, so --only and the drug universe mean nothing here
+        if only:
+            raise SystemExit(f"--only picks drugs, and {source} is crawled by target")
+        print(f"crawling {source} by target")
+        table = write_rows(TARGET_SOURCES[source](), config.GTOPDB_TARGET_TABLE, None)
+        print(f"\n{table['drug'].nunique()} drugs, {len(table)} rows into "
+              f"{config.GTOPDB_TARGET_TABLE}")
+        check_the_gates(source)
+        return
+
     fetch = SOURCES[source]
-    today = date.today().isoformat()
     if only:
         drugs, extra = only, set()
     else:
@@ -124,30 +295,23 @@ def main(source: str, only: list[str] | None) -> None:
             failed.append(f"{drug}: {type(e).__name__} {e}")
         if n % 25 == 0:
             print(f"{n} of {len(drugs)}", flush=True)
-    table = pd.DataFrame(rows)
-    if table.empty:
-        raise SystemExit("no rows at all, something is wrong with the source")
-    table["retrieved"] = today
-    # a source only ever replaces its own rows, so a cache can hold two sources at once. with --only it
-    # replaces just those drugs, otherwise a quick fix for one drug would throw the other two hundred away
-    if config.PD_TARGET_TABLE.exists():
-        kept = pd.read_csv(config.PD_TARGET_TABLE, keep_default_na=False)
-        stale = kept["source_name"] == table["source_name"].iloc[0]
-        if only:
-            stale &= kept["drug"].isin(only)
-        table = pd.concat([kept[~stale], table])
-    columns = ["drug", "source_name", "source_target_id", "target_name", "action", "url", "retrieved"]
-    table[columns].drop_duplicates().sort_values(["drug", "source_target_id"]).to_csv(
-        config.PD_TARGET_TABLE, index=False)
+    table = write_rows(rows, config.PD_TARGET_TABLE, only)
     print(f"\n{table['drug'].nunique()} of {len(drugs)} drugs have at least one target, {len(table)} rows")
     if failed:
         print(f"\nCould not ask about {len(failed)}:\n  " + "\n  ".join(failed))
 
+    check_the_gates(source)
+
+
+def check_the_gates(source: str) -> None:
+    """The two things that stop an update, run whichever way the source was crawled."""
     # the source can start using an action nobody has ruled on, and an unruled action is how a dopamine
     # agonist joined a group about blocking dopamine receptors. the rows are written, the decision is not
     # mine to guess, so this stops here and says what has to be decided
     effects = pd_side.load_effects()
-    mapped = pd_side.canonical(pd.read_csv(config.PD_TARGET_TABLE, keep_default_na=False), pd_side.load_aliases())
+    # both files, because the contradiction gate compares what two sources said about the
+    # same drug and can only see a disagreement while both are in front of it
+    mapped = pd_side.canonical(pd_side.load_targets(), pd_side.load_aliases())
     undecided = pd_side.undecided_actions(effects, mapped)
     if undecided:
         lines = "\n  ".join(f"{target}: {', '.join(sorted(actions))}" for target, actions in undecided.items())
@@ -177,7 +341,13 @@ def main(source: str, only: list[str] | None) -> None:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--source", default="chembl", choices=sorted(SOURCES))
+    parser.add_argument("--source", default="chembl",
+                        choices=sorted({**SOURCES, **TARGET_SOURCES}))
+    parser.add_argument("--remap", action="store_true",
+                        help="rebuild the Guide to Pharmacology target ids from UniProt")
     parser.add_argument("--only", nargs="*", help="just these drugs, added to what is already cached")
     args = parser.parse_args()
-    main(args.source, args.only)
+    if args.remap:
+        remap_gtopdb()
+    else:
+        main(args.source, args.only)

@@ -192,10 +192,20 @@ function putInScene(next) {
   }
 }
 
-function lookupStatus(text) {
+/** The line under the field, and the fold that holds anything in it we are quoting.
+ *
+ *  One function sets both, so a quoted string can never outlive the sentence that introduced it:
+ *  every other caller passes no second argument and therefore closes the fold, which is what an
+ *  error after a successful lookup needs.
+ */
+function lookupStatus(text, quoted = "") {
   const status = document.getElementById("lookup-status");
   status.textContent = text ?? "";
   status.hidden = !text;
+  const filed = document.getElementById("lookup-filed");
+  document.getElementById("lookup-filed-name").textContent = quoted;
+  filed.hidden = !quoted;
+  filed.open = false;
 }
 
 function showToday() {
@@ -210,7 +220,7 @@ function showFound() {
   document.getElementById("lookup-name").value = found.mol.name;
   // one place decides what the line under the field says once a molecule is up, so a note about
   // the search survives a cache hit and a return from Today the same way the molecule does
-  lookupStatus(found.note ?? null);
+  lookupStatus(found.note?.text ?? null, found.note?.quoted ?? "");
 }
 
 /** Every drug the app holds a name for, lowercase to our own spelling.

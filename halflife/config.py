@@ -29,6 +29,15 @@ QT_LABEL_TABLE = DATA_DIR / "qt_labels.csv"          # the clinical half of the 
 CONDUCTION_LABEL_TABLE = DATA_DIR / "conduction_labels.csv"  # the second way into the conduction group
 CONDUCTION_CRAWL = OUTPUT_ROOT / "conduction_crawl.json"     # who was asked, so silence can be counted
 TISSUE_ACCESS_TABLE = DATA_DIR / "tissue_access.csv"         # the hand curated half of the tissue gate
+# The Guide to Pharmacology, in its own two files and nowhere else. Its database is ODbL and its
+# contents are CC BY-SA 4.0, and share alike only stays off the rest of this repo while every file
+# derived from it is separable and labelled. So it never shares a file with ChEMBL, and the two
+# loaders in pd.py read both and keep the source_name column that says which row came from where
+# ours and not either source's, so it sits outside the gtopdb folder: which curated source we
+# kept where two pointed opposite ways, with the paper the decision rests on
+SOURCE_CONFLICT_TABLE = DATA_DIR / "source_conflicts.csv"
+GTOPDB_TARGET_TABLE = DATA_DIR / "gtopdb" / "gtopdb_targets.csv"
+GTOPDB_ALIAS_TABLE = DATA_DIR / "gtopdb" / "gtopdb_target_aliases.csv"
 
 # clean white look with dark navy as the main colour, he likes navy
 # one place to change it, everything else reads from here
@@ -110,6 +119,12 @@ TRIALS_QUERY = "drug interaction OR pharmacokinetics"
 # api keys, only read from the environment, never hardcoded
 NCBI_EMAIL = os.getenv("NCBI_EMAIL", "")
 NCBI_API_KEY = os.getenv("NCBI_API_KEY", "")
+# the Guide to Pharmacology. It goes in a GTP-API-Key header and never in a URL, so an error's
+# text is safe to log, which is the whole reason for choosing the header over a query parameter.
+# test_the_gtopdb_key_can_never_reach_a_url fails if any code puts it in one
+GTOPDB_API_KEY = os.getenv("GTOPDB_API_KEY", "")
+GTOPDB_SERVICES = "https://www.guidetopharmacology.org/services"
+GTOPDB_SECONDS_BETWEEN = 1.1  # their limit is about 60 a minute
 SERPAPI_KEY = os.getenv("SERPAPI_KEY", "")  # optional, without it the web search is skipped
 
 # the language model is Mistral 7B on our own machine through Ollama, no paid api and nothing from Claude.

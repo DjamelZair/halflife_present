@@ -87,6 +87,33 @@ Two corollaries worth keeping:
   the shipped `findCompound`, rather than rebuilding the decision in the test, which is the same
   mistake one layer down.
 
+### The outlier is the instrument far more often than it is the finding
+
+> **A measurement that disagrees with every other reading of the same thing is the thing to
+> doubt.**
+
+The rule above says how to build an instrument. This one says what to do when you already have
+several and they do not agree, which is the moment the first rule cannot help you, because by then
+every one of them has been written and each looks reasonable.
+
+It was earned the same day. `levothyroxine sodium` was read four ways: a faked-network test driving
+the shipped `findCompound`, a live run of the real rule against PubChem, and the app's own console
+tracing the decision in the browser, all three saying the name folded, against one DOM reader
+saying it had not. I re-ran the DOM reader. It was sampling a page whose lookup takes about twenty
+seconds, at seven, and then at twenty six against a render that had not finished, so it kept
+reporting an intermediate state as the answer. The app had been right the whole time.
+
+**A disagreement between instruments is itself a measurement, and it points at the odd one out.**
+Three independent paths agreeing is strong; one path dissenting is a defect report about that path.
+The reflex to resist is re-running the dissenter, because a broken instrument is usually
+deterministic and will say the same thing every time, which feels like confirmation.
+
+Two of the day's four instrument faults were the same underlying shape, **the instrument read
+before the thing had finished happening**: this one, and the blank canvas screenshot taken before
+the scene had painted. So when an instrument disagrees, ask what it could have caught the system
+mid-way through, and settle it with the slowest and most independent reading available, which here
+was a screenshot.
+
 ## What is broken right now
 
 Four things, found by this sweep. Three are fixed in the same commit; one is not.
@@ -307,6 +334,11 @@ every colour `DESIGN.md` names existing in `tokens.css` exactly as the spec writ
 | A metal only stops the fold when the parent is not a drug | **Tested, new** | `test_a_metal_only_stops_the_fold_when_the_parent_is_not_a_drug`. The question is whether the parent is a drug, never whether the dropped atom is a spectator, which no formula can answer. 11 of the 17 salt names that drew flat now fold. Six break tests
 | The salt words are one list in two languages | **Tested, new** | `test_the_salt_words_are_the_same_list_in_the_browser_as_in_the_pipeline`. Compares the words and the folding, both ends, against `scripts/update_ema_products.py`
 | A token is never read to answer a question it does not hold | **Tested, new** | `test_a_token_is_never_read_to_answer_a_question_it_does_not_hold`. A tripwire, verified by restoring the historical `glow` bug. The rule it serves is at the top of this file
+| A drug is never kept out of one group twice | **Tested, new** | `test_a_drug_is_never_kept_out_of_one_group_twice`. A second source made a duplicate refusal possible in a function nobody edited, and browse printed two chips and a count of 18 where there were 16. Found by opening the screen, not by the suite. Two break tests |
+| The Guide to Pharmacology keeps its own files, so share alike stays off the rest of the repo | **Tested, new** | `test_everything_derived_from_gtopdb_stays_in_its_own_files`. Their database is ODbL and their contents CC BY-SA 4.0, so `data/gtopdb/` holds everything of theirs, the folder's README says whose it is, and the loaders put the files together in memory and write nothing combined. Two break tests |
+| The Guide to Pharmacology key goes in a header and never in a URL | **Tested, widened** | `test_a_gtopdb_key_can_never_reach_a_url`. Written on 24 December against an empty room; the adapter landed on 29 December, so it now also drives the real request and reads what was sent. The live half caught a break the source scan missed |
+| A quoted source string goes in the fold, never in the sentence | **Tested, new** | Inside `test_the_heading_is_a_name_of_ours_and_never_pubchems_title`. Carboplatin's PubChem title is 53 characters of CAS with an unbalanced bracket and made one line into five. An explanation never outranks the thing it explains, and a source is an explanation. Four break tests |
+| Two curated sources pointing opposite ways is decided in data, with its paper | **Tested, new** | `data/source_conflicts.csv`, applied in `pd.canonical`. Deleting the losing row from a generated file by hand would be undone by the next crawl, which is a fix that rots |
 | A measured shape is checked against the geometry and the isomer it claims to be | **Tested, new** | `test_a_measured_shape_is_checked_against_what_it_claims_to_be`. For a square planar complex the coordinates are the identity of the drug, so the build refuses a file that is the other isomer, the deposited set with its 1.23 angstrom chloride, or a generated tetrahedron. The distance check is there because the angles alone passed the broken file |
 | Every prepared shape says where its coordinates came from | **Tested, widened** | `test_prepared_shapes_are_real_structures`. Two answers allowed, a calculation and a measurement, so a third source cannot arrive without somebody deciding what it may claim |
 | A name that changes under a search says so, and the substance sentence names what is missing and never why | **Tested, widened** | `test_a_name_that_changes_under_a_search_says_so_and_never_invents_the_reason`. The guard against the words salt and brand now reads the two functions that hold the sentences: the refactor that split them left it slicing a four line wrapper and guarding nothing |

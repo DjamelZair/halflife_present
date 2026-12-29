@@ -1,6 +1,8 @@
 """Tests that run without internet. I run these before every push: pytest -q"""
 
 import difflib
+import importlib.util
+import io
 import json
 import logging
 import os
@@ -11,6 +13,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 from datetime import date, datetime, timedelta, timezone
+from unittest import mock
 
 import pytest
 import requests
@@ -3441,16 +3444,72 @@ def test_the_conduction_label_matcher_keeps_the_three_and_refuses_the_two():
             f"{drug}: expected {'a match' if should_match else 'no match'}, got {got!r}")
 
 
-def test_quinidine_is_a_deliberate_exclusion_with_its_reason_written_down():
-    """It genuinely is a conduction drug, so its absence needs a reason someone can read.
+def test_a_drug_is_never_kept_out_of_one_group_twice():
+    """Two sources agreeing that a direction does not join is one refusal, not two.
 
-    Its label says bradycardia "in patients with the sick sinus syndrome", which is a claim about a
-    subpopulation where the other three are claims about the drug. Letting one conditional claim into
-    a set of unconditional ones is how a rule starts to rot."""
-    from scripts.update_conduction_labels import EXCLUDED
-    assert "quinidine" in EXCLUDED and "sick sinus" in EXCLUDED["quinidine"]
+    Found on 29 December 2026 by opening the browse screen after GtoPdb landed, not by a test: the
+    conduction group printed **Dobutamine** and **Pindolol** twice each in its kept-out list and
+    said "18 drugs we kept out" where there were 16. Until that day every drug had exactly one row
+    per target, so a duplicate refusal could not happen and nothing was looking for one.
+
+    The key is the target and the reason. The **action is deliberately not in it**, because ChEMBL
+    and GtoPdb word the same non-joining direction differently (agonist against partial agonist)
+    and no screen prints which word was used, so two wordings of one refusal are one refusal.
+
+    The count on browse is derived from this list, so a duplicate here is a wrong number there, and
+    the no-typed-numbers rule cannot catch it: the number was computed correctly off a wrong list.
+    """
+    from collections import Counter
     from halflife.interactions import pd as pd_side
-    assert "quinidine" not in set(pd_side.load_conduction()["drug"])
+    table = pd_side.table_json()
+    effects = {r.target: r.effect for r in pd_side.load_effects().itertuples()}
+
+    for drug, reasons in table["unclaimed"].items():
+        seen = Counter((r["target"], r["why"], r["effect"]) for r in reasons)
+        twice = [k for k, n in seen.items() if n > 1]
+        assert not twice, f"{drug} is refused more than once for {twice}"
+
+    # and the question browse actually asks: who is in this group's kept-out list, by group
+    per_group: dict[str, list[str]] = {}
+    for drug, reasons in table["unclaimed"].items():
+        for reason in reasons:
+            # a direction refusal carries no effect, so browse reads the group back off the target
+            group = reason["effect"] or effects.get(reason["target"], "")
+            assert group, f"{drug}'s refusal on {reason['target']} lands in no group"
+            per_group.setdefault(group, []).append(drug)
+    for group, drugs in per_group.items():
+        repeated = [d for d, n in Counter(drugs).items() if n > 1]
+        assert not repeated, f"{group} lists {repeated} more than once, so its count is wrong too"
+
+
+def test_every_conduction_exclusion_carries_the_reason_it_was_excluded():
+    """A drug the matcher found and a person threw out needs a reason someone can read.
+
+    **quinidine** genuinely is a conduction drug, and its label says bradycardia "in patients with
+    the sick sinus syndrome", which is a claim about a subpopulation where the others are claims
+    about the drug. One conditional claim in a set of unconditional ones is how a rule rots.
+
+    **olanzapine** arrived on 29 December 2026, in the re-crawl GtoPdb's widened universe forced,
+    and is the third false positive this matcher has produced. Its sentence is headed Orthostatic
+    Hypotension and lists bradycardia among the symptoms of it, attributed in the same breath to
+    alpha-1 blockade. A reflex response during dose titration is not the drug slowing the sinus and
+    AV node. It matters more than the other two because GtoPdb had just put olanzapine in the Lab,
+    so it would have arrived with one true group and one false one on the same card.
+
+    The name is the rule and not the count, because the count has now changed once.
+    """
+    from scripts.update_conduction_labels import EXCLUDED
+    from halflife.interactions import pd as pd_side
+    assert "quinidine" in EXCLUDED and "sick sinus" in EXCLUDED["quinidine"]
+    assert "olanzapine" in EXCLUDED and "orthostatic" in EXCLUDED["olanzapine"].lower()
+    held = set(pd_side.load_conduction()["drug"])
+    for drug, reason in EXCLUDED.items():
+        assert drug not in held, f"{drug} is excluded and in the table anyway"
+        assert len(reason) > 60, f"{drug}'s exclusion has no reason worth reading"
+
+    # and the exclusion is narrow: olanzapine keeps the group it genuinely belongs to
+    assert "blocks-dopamine-receptors" in pd_side.table_json()["drugs"].get("olanzapine", {}), (
+        "throwing out the false conduction reading took the true dopamine one with it")
 
 
 def test_the_two_label_gates_are_opposite_shapes_and_the_reason_is_written_down():
@@ -3625,10 +3684,22 @@ def test_every_drug_we_hold_a_source_row_for_can_be_typed_into_the_lab():
     typeable = fda | set(table["drugs"]) | set(table["unclaimed"]) | known
     assert not (known - typeable), "we hold rows for a drug nobody can type into the Lab"
 
-    # the case that paid for the term, pinned by name so it cannot quietly go back to being invisible
+    # The case that paid for the term, still pinned by name. **It is no longer the case it was**,
+    # and that is the Guide to Pharmacology arriving rather than this test rotting: doxepin's only
+    # ChEMBL mechanism was the histamine H1 receptor, which has no effect row, so it was in the
+    # Lab by no route at all and the known set was the only thing holding it. GtoPdb files it as
+    # an inhibitor of the noradrenaline and serotonin transporters, so it is in two groups now
+    # and arrives the ordinary way.
     assert "doxepin" in known
-    assert "doxepin" not in table["drugs"] and "doxepin" not in table["unclaimed"]
     assert "doxepin" not in fda, "doxepin has an FDA row now, so this test is pinning the wrong drug"
+    assert "doxepin" in table["drugs"], (
+        "doxepin lost its groups again, so it is back to being reachable only by the safety net")
+
+    # And the net now catches nobody, which is the thing to say out loud rather than to enjoy.
+    # An assertion over an empty set passes for the wrong reason, so the count is pinned: if a
+    # later source puts a drug back in this position the number moves and somebody reads this
+    orphans = known - set(table["drugs"]) - set(table["unclaimed"]) - fda
+    assert not orphans, f"reachable only through the known set: {sorted(orphans)}"
 
     lab = (config.ROOT / "web/js/lab.js").read_text(encoding="utf-8")
     assert "...known])" in lab, "the Lab does not join the known set into its drug list"
@@ -4412,8 +4483,13 @@ def test_a_gtopdb_key_can_never_reach_a_url():
     pass it in the GTP-API-Key header, never as a URL query parameter, and write a test that fails
     if the key can appear in a URL anywhere in the code.
 
-    The adapter is not written yet, so today this guards an empty room. That is the point: the rule
-    arrives before the code does, instead of after someone has already shipped the mistake.
+    Written on 24 December 2026, when the adapter did not exist, so it guarded an empty room. That
+    was the point: the rule arrived before the code did. **The adapter landed on 29 December and
+    the room is no longer empty**, so the second half below drives the real request and reads what
+    it sent, because a source scan cannot see a key a library puts in a URL for us.
+
+    Reaches: every tracked .py file, and the request `gtopdb_get` really builds. Does not reach: a
+    key a library writes into a URL of its own, and whether their service would accept it in one.
     """
     key_names = re.compile(r"\bGTP[_-]?API[_-]?KEY\b|\bGTOPDB[_A-Z]*KEY\b", re.I)
     url_shape = re.compile(r"https?://|params\s*=|urlencode|\?[a-z_]+=", re.I)
@@ -4430,6 +4506,35 @@ def test_a_gtopdb_key_can_never_reach_a_url():
                 offenders.append(f"{rel}:{number}: a key in a Guide to Pharmacology URL")
     assert not offenders, ("the Guide to Pharmacology key can reach a URL:\n  "
                            + "\n  ".join(offenders))
+
+    # and the request the shipped adapter really builds. A scan reads what the code says; this
+    # reads what it sends, which is the thing the rule is actually about
+    sent = {}
+
+    class FakeAnswer:
+        def __enter__(self):
+            return io.BytesIO(b"[]")
+
+        def __exit__(self, *_):
+            return False
+
+    def fake_open(request, timeout=0):
+        sent["url"] = request.full_url
+        sent["headers"] = {k.lower(): v for k, v in request.header_items()}
+        return FakeAnswer()
+
+    spec = importlib.util.spec_from_file_location(
+        "update_pd_targets", config.ROOT / "scripts" / "update_pd_targets.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    secret = "not-a-real-key-0123456789"
+    with mock.patch.object(module.urllib.request, "urlopen", fake_open), \
+         mock.patch.object(module.config, "GTOPDB_API_KEY", secret), \
+         mock.patch.object(module.time, "sleep", lambda _: None):
+        module.gtopdb_get("/targets/215/interactions?species=Human")
+    assert secret not in sent["url"], f"the key reached the URL: {sent['url']}"
+    assert sent["headers"].get("gtp-api-key") == secret, (
+        f"the key is not in the GTP-API-Key header, only {sorted(sent['headers'])}")
 
     claude = (config.ROOT / "CLAUDE.md").read_text()
     assert "GTP-API-Key" in claude and "never a URL" in claude, (
@@ -5346,7 +5451,9 @@ def test_a_name_that_changes_under_a_search_says_so_and_never_invents_the_reason
         input=json.dumps([c for c, _ in cases]),
         capture_output=True, text=True, check=True).stdout)
     for (case, want), got in zip(cases, out):
-        assert got == want, f"{case['typed']}: expected {want!r}, got {got!r}"
+        assert got["text"] == want, f"{case['typed']}: expected {want!r}, got {got['text']!r}"
+        # none of these is a drug we hold under no name, so none of them quotes PubChem at all
+        assert got["quoted"] == "", f"{case['typed']}: quoted {got['quoted']!r} and should not"
 
     # The words we must never print, because PubChem never told us them. Asking for both records
     # tells us which elements differ and nothing at all about why, so naming an element is a fact
@@ -5445,10 +5552,29 @@ def test_the_molecule_screen_never_swaps_a_name_without_saying_so():
     assert app.count("renameNote({") == 2, (
         "a path that draws a found molecule no longer asks what to say about its name")
     assert "searched: eu" in app, "the retry does not tell renameNote which word it searched with"
-    # the note belongs to the found molecule, so a cache hit and a return from Today say it too
-    assert "lookupStatus(found.note ?? null);" in app, (
+    # the note belongs to the found molecule, so a cache hit and a return from Today say it too.
+    # Read out of showFound rather than matched as a string: the exact call changed the day the
+    # quoted title moved into its own fold, and a literal would have failed for the wrong reason
+    drawing = app[app.index("function showFound"):]
+    drawing = drawing[:drawing.index("\n}\n")]
+    assert "lookupStatus(found.note" in drawing, (
         "the note is set on the path that found the molecule rather than on the one that draws it, "
         "so coming back to the same search shows the molecule with no reason for its name")
+    # and the quoted half reaches the page, in the app's one disclosure control. A break test
+    # found this unguarded: every assertion here was about renameNote's answer and none about
+    # whether anything put it on screen, so blanking the write stayed green
+    assert 'getElementById("lookup-filed-name").textContent = quoted' in app, (
+        "renameNote hands back the string PubChem files the record under and nothing writes it")
+    page = (WEB / "index.html").read_text()
+    tag = page.index('id="lookup-filed"')
+    assert "disclose" in page[tag - 90:tag], (
+        "the fold is not the app's own disclosure control, which makes it the fourth one")
+    # one function sets the line and the fold together, so a quoted string can never outlive the
+    # sentence that introduced it: an error after a good lookup has to clear both
+    status = app[app.index("function lookupStatus"):]
+    status = status[:status.index("\n}\n")]
+    assert "filed.hidden" in status, "the fold is not hidden by the function that sets the line"
+
     # and the retry is the second call, never the first: an ordinary name is never looked up twice
     first = app.index("const got = await fetchMolecule(query, id);")
     retry = app.index("const got = await fetchMolecule(eu, id);")
@@ -5738,6 +5864,38 @@ def test_the_heading_is_a_name_of_ours_and_never_pubchems_title():
             assert got["name"] != case["title"] or case["typed"].lower() == case["title"].lower(), (
                 f"{case['typed']}: the title became the heading with nothing of ours behind it")
 
+    # And the string itself never goes in the sentence. Carboplatin is the case: PubChem files it
+    # under a 53 character CAS style name with an unbalanced bracket in it, and quoting that
+    # inline made one line into five, four of which were a machine's filing name. A source is an
+    # explanation and an explanation never outranks the thing it explains, so the sentence says
+    # in one line that another name exists and the fold holds it.
+    filed = [
+        {"typed": "carboplatin", "title": "Platinum(II),1-cyclobutanedicarboxylato)diammine-, "
+                                          "cis-", "shown": "carboplatin", "ours": False},
+        {"typed": "cisplatin", "title": "azane;dichloroplatinum", "shown": "cisplatin",
+         "ours": False},
+        # a drug we hold: the heading is sourced, so PubChem's filing name is trivia and the
+        # fold must not appear at all. 21 of the 23 bad titles are this case
+        {"typed": "tylenol", "title": "Acetaminophen", "shown": "paracetamol", "ours": True},
+        # nothing changed, so there is no sentence and nothing to fold
+        {"typed": "caffeine", "title": "Caffeine", "shown": "caffeine", "ours": False},
+    ]
+    notes = json.loads(subprocess.run(
+        ["node", str(config.ROOT / "tests" / "rename_check.mjs")],
+        input=json.dumps(filed), capture_output=True, text=True, check=True).stdout)
+    for case, got in zip(filed[:2], notes[:2]):
+        assert got["quoted"] == case["title"], (
+            f"{case['typed']}: the fold holds {got['quoted']!r} and not PubChem's title")
+        assert case["title"] not in got["text"], (
+            f"{case['typed']}: the title is back in the sentence, which is what grew it to five "
+            f"lines: {got['text']!r}")
+        assert len(got["text"]) < 110, (
+            f"{case['typed']}: the line under the field is {len(got['text'])} characters and has "
+            "to stay one sentence")
+    assert notes[2]["quoted"] == "" and notes[2]["text"], (
+        "a drug we hold needs no fold: its heading is ours and PubChem's filing name is trivia")
+    assert notes[3] == {"text": "", "quoted": ""}, "case alone is not a renaming and folds nothing"
+
     # and the universe is read off the tables rather than typed, so it grows with them
     app = (WEB / "js/app.js").read_text()
     held = app[app.index("function heldNames"):]
@@ -5848,9 +6006,10 @@ def test_a_metal_only_stops_the_fold_when_the_parent_is_not_a_drug():
              "substance": {"dropped": ["N", "Pt"], "metals": ["Pt"], "kept": True,
                            "parentTitle": "1,1-Cyclobutanedicarboxylic acid"}},
         ]), capture_output=True, text=True, check=True).stdout)
-    assert "Valproic Acid" in notes[0] and "no sodium in it" in notes[0], notes[0]
-    assert "1,1-Cyclobutanedicarboxylic acid" in notes[1], notes[1]
-    assert "whole record is drawn" in notes[1] and "whole record is drawn" not in notes[0]
+    assert "Valproic Acid" in notes[0]["text"] and "no sodium in it" in notes[0]["text"], notes[0]
+    assert "1,1-Cyclobutanedicarboxylic acid" in notes[1]["text"], notes[1]
+    assert "whole record is drawn" in notes[1]["text"]
+    assert "whole record is drawn" not in notes[0]["text"]
 
 
 def test_the_salt_words_are_the_same_list_in_the_browser_as_in_the_pipeline():
@@ -5952,3 +6111,41 @@ def test_a_token_is_never_read_to_answer_a_question_it_does_not_hold():
         "a token is being read to decide something it does not name:\n  " + "\n  ".join(offenders)
         + "\n\nIf you can write the token's meaning as two sentences, it is two tokens. Name the "
           "real question, give it its own token, and read that everywhere.")
+
+
+def test_everything_derived_from_gtopdb_stays_in_its_own_files():
+    """Their database is ODbL and their contents CC BY-SA 4.0, so share alike only stays off the
+    rest of this repo while every file derived from them is separable and labelled.
+
+    Two halves, and the second is the one that would rot quietly. **Nothing of theirs is written
+    into a file that holds anybody else's rows**, which this checks by reading every data file and
+    failing if their source name appears outside their own folder. And **the folder says what it
+    is**, because a separable file nobody can tell apart from the rest is not separable to a
+    person reading the repo.
+
+    Reaches: every CSV in data/. Does not reach: whether their licence still says this, which is a
+    thing to re-read rather than to test.
+    """
+    gtopdb = "Guide to PHARMACOLOGY"
+    for path in sorted((config.DATA_DIR).rglob("*.csv")):
+        text = path.read_text(encoding="utf-8")
+        if gtopdb not in text:
+            continue
+        if path.parent.name == "gtopdb":
+            continue
+        # our own adjudication may name them, because saying which source we overruled is the
+        # whole content of that file and none of their data is in it
+        assert path.name == "source_conflicts.csv", (
+            f"{path.relative_to(config.ROOT)} holds Guide to Pharmacology rows outside "
+            "data/gtopdb/, which is how share alike spreads into the rest of the repo")
+
+    readme = config.GTOPDB_TARGET_TABLE.parent / "README.md"
+    assert readme.exists(), "data/gtopdb/ has no README saying whose data it is"
+    words = readme.read_text(encoding="utf-8")
+    for must in ("CC BY-SA 4.0", "Open Database Licence", "guidetopharmacology.org"):
+        assert must in words, f"the folder's README does not name {must}"
+
+    # and the app says it too, on the page it links to from every group
+    page = (config.ROOT / "docs" / "PD_TARGETS.md").read_text(encoding="utf-8")
+    for must in ("CC BY-SA 4.0", "Guide to PHARMACOLOGY", "guidetopharmacology.org"):
+        assert must in page, f"the generated target page does not name {must}"

@@ -70,6 +70,7 @@ sys.path.insert(0, str(ROOT))
 
 from halflife import config  # noqa: E402
 from halflife.interactions import cyp  # noqa: E402
+from halflife.interactions import pd as pd_side  # noqa: E402
 from halflife.names import to_inn  # noqa: E402
 from scripts.update_qt_labels import (  # noqa: E402
     DAILYMED, DENIES, LEADING_NUMBER, LEADING_SHOUT, label_for, sentences,
@@ -89,8 +90,14 @@ MENTIONS = re.compile(SLOWING, re.I)
 
 # a drug whose label says it, but on a condition. see the note at the top: these are listed here rather
 # than silently dropped, so the reason survives the next person reading the data file
+# Three shapes now, each with its own reason, and deliberately a list rather than a rule: the three
+# look nothing like one another and a rule covering all of them would be invented rather than found.
+# When a fourth arrives, read the three again before reaching for a regex.
 EXCLUDED = {"quinidine": "the sentence is conditioned on sick sinus syndrome, so it is a claim about a "
-                         "subpopulation rather than about the drug"}
+                         "subpopulation rather than about the drug",
+            "olanzapine": "the sentence is about orthostatic hypotension and names bradycardia as one "
+                          "symptom of it, attributed in the same breath to alpha-1 blockade. A reflex "
+                          "response during dose titration is not the drug slowing the sinus and AV node"}
 
 
 def slowing_sentence(label: dict, drug: str, others: set[str]) -> str:
@@ -119,9 +126,11 @@ def slowing_sentence(label: dict, drug: str, others: set[str]) -> str:
 def main(only: list[str] | None) -> None:
     today = date.today().isoformat()
     everyone = [d for d in cyp.all_drugs() if " and " not in d and d.lower() not in cyp.VAGUE]
-    if config.PD_TARGET_TABLE.exists():
-        extra = set(pd.read_csv(config.PD_TARGET_TABLE, keep_default_na=False)["drug"]) - set(everyone)
-        everyone += sorted(extra)
+    # through pd.py's loader, which reads the Guide to Pharmacology's file as well as ChEMBL's.
+    # Reading one file here is how the first agreement check after GtoPdb landed came back at 3
+    # again: the six drugs the target route had just gained never had their labels asked for
+    extra = set(pd_side.load_targets()["drug"]) - set(everyone)
+    everyone += sorted(extra)
     drugs = only or everyone
     others = {d for d in cyp.all_drugs() if " and " not in d and len(d) > 5}
     # which drugs were actually looked at matters as much as which ones matched. The target route and

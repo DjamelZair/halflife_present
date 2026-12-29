@@ -1,0 +1,18 @@
+source_name,source_target_id,target,source_target_name,uniprot
+Guide to PHARMACOLOGY,28,Beta-1 adrenoceptor,β1-adrenoceptor,P08588
+Guide to PHARMACOLOGY,215,D2 dopamine receptor,D2 receptor,P14416
+Guide to PHARMACOLOGY,927,Dopamine transporter,DAT,Q01959
+Guide to PHARMACOLOGY,400,HCN channel,HCN1,O60741
+Guide to PHARMACOLOGY,401,HCN channel,HCN2,Q9UL51
+Guide to PHARMACOLOGY,402,HCN channel,HCN3,Q9P1Z3
+Guide to PHARMACOLOGY,403,HCN channel,HCN4,Q9Y3Q4
+Guide to PHARMACOLOGY,528,L-type calcium channel,Cav1.1,Q13698
+Guide to PHARMACOLOGY,529,L-type calcium channel,Cav1.2,Q13936
+Guide to PHARMACOLOGY,530,L-type calcium channel,Cav1.3,Q01668
+Guide to PHARMACOLOGY,531,L-type calcium channel,Cav1.4,O60840
+Guide to PHARMACOLOGY,833,Na/K-ATPase,sodium/potassium-transporting ATPase subunit α-1,P05023
+Guide to PHARMACOLOGY,834,Na/K-ATPase,sodium/potassium-transporting ATPase subunit α-2,P50993
+Guide to PHARMACOLOGY,835,Na/K-ATPase,sodium/potassium-transporting ATPase subunit α-3,P13637
+Guide to PHARMACOLOGY,926,Noradrenaline transporter,NET,P23975
+Guide to PHARMACOLOGY,928,Serotonin transporter,SERT,P31645
+Guide to PHARMACOLOGY,572,hERG,Kv11.1,Q12809

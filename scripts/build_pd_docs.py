@@ -26,6 +26,25 @@ This is the hand curated part of the pharmacodynamic side, and it is deliberatel
 comes from an outside source: which targets a drug acts on, and whether its label warns about QT. This page
 exists so a pharmacist can check the one part we wrote ourselves and tell us where it is wrong.
 
+## Who says which drug acts on which target
+
+Two curated sources, named on every row they are behind, and never merged into one another.
+
+* **ChEMBL**, asked drug by drug for its curated mechanism of action.
+* **The IUPHAR/BPS Guide to PHARMACOLOGY**, asked target by target for approved human interactions
+  flagged as a ligand's primary target. Their database is licensed under the
+  [Open Database Licence](https://opendatacommons.org/licenses/odbl/) and their contents under
+  [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Everything derived from them is
+  kept in its own files, in `data/gtopdb/`, and is never written into a file holding anybody else's
+  rows, which is what keeps share alike off the rest of this project.
+  <https://www.guidetopharmacology.org/>
+
+**Neither may carry a number here.** A curated source says which target and which direction, and
+nothing about how strongly: a drug binds plenty of things in a plate that it never touches at a
+dose, and verapamil blocking hERG is the standing proof of what a binding figure would do to this
+page. Where the two point opposite ways about the same drug and target, the update stops and a
+person decides, with the paper written down in `data/source_conflicts.csv`.
+
 **For curiosity and learning, not for clinical decisions.** Nothing here is quantified. The lab will say
 that two drugs push the same way on the same part of the body. It will never say by how much, because we
 have no model that could carry that claim.
@@ -100,8 +119,12 @@ leaving a gap that looks like a bug.
 
 
 def main() -> None:
-    effects = pd.read_csv(config.TARGET_EFFECT_TABLE)
-    aliases = pd.read_csv(config.TARGET_ALIAS_TABLE)
+    # through pd.py's own loaders rather than read_csv here, which is how "Seen and deliberately
+    # left out: `nan`" got into a public page: an empty cell came back as a float and str() made
+    # it the word nan. The loaders also read the Guide to Pharmacology's alias file, which a
+    # second read_csv here would have silently left out of the generated page
+    effects = pd_side.load_effects()
+    aliases = pd_side.load_aliases()
     lines = [HEAD.format(today=date.today().isoformat())]
     for effect, rows in effects.groupby("effect", sort=True):
         first = rows.iloc[0]

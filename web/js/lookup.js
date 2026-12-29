@@ -177,12 +177,24 @@ export function displayName(title, names = {}, { typed = "", held = null } = {})
  * never learn that a fold happened, only that the record came back under another name. A salt
  * folding and a brand name resolving are the same event from here, and guessing which would be
  * a claim of ours with nothing under it. So that case names both ends and says who did it.
+ *
+ * It answers with two things, because they are two kinds of thing. `text` is our own prose about
+ * what happened, and `quoted` is a string of PubChem's that the screen is repeating. Carboplatin
+ * is why they came apart: its title is "Platinum(II),1-cyclobutanedicarboxylato)diammine-, cis-",
+ * a 53 character CAS style string with an unbalanced bracket in it, and quoting it inline pushed
+ * one sentence to five lines of which four were a machine's filing name. An explanation never
+ * outranks the thing it explains, and a quoted source string is an explanation, so it goes in
+ * the fold and the sentence says in one line that there is one.
  */
 export function renameNote({ typed = "", searched = "", title = "", shown = "",
                              substance = null, ours = true }) {
-  const renamed = nameChanged({ typed, searched, title, shown })
-    || matchedNote({ typed, title, shown, ours });
-  return [renamed, substanceNote(substance, typed)].filter(Boolean).join(" ");
+  const matched = matchedNote({ typed, title, shown, ours });
+  const renamed = nameChanged({ typed, searched, title, shown }) || matched;
+  return {
+    text: [renamed, substanceNote(substance, typed)].filter(Boolean).join(" "),
+    // only the branch that is about PubChem's filing name has one to show
+    quoted: matched ? title : "",
+  };
 }
 
 /** The heading is the typed word and nothing of ours is under it, so PubChem's match is named.
@@ -191,12 +203,13 @@ export function renameNote({ typed = "", searched = "", title = "", shown = "",
  *  filing name is trivia, and printing it would put a brand on screen for 21 of the 23 drugs
  *  whose title is not the INN. Where it comes from the typed string there is nothing under it
  *  at all, so the record it was matched to is the one thing worth saying. PubChem's title is a
- *  quote with its source named, which is why a brand may appear in it.
+ *  quote with its source named, which is why a brand may appear in it, and it is the string the
+ *  caller puts in the fold rather than in the sentence.
  */
 function matchedNote({ typed = "", title = "", shown = "", ours = true }) {
   const same = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
   if (ours || !typed || !title || same(typed, title) || !same(typed, shown)) return "";
-  return `${shown} is the word you typed. PubChem matched it to its record for ${title}.`;
+  return `${shown} is the word you typed, and PubChem files its record under another name.`;
 }
 
 function nameChanged({ typed = "", searched = "", title = "", shown = "" }) {

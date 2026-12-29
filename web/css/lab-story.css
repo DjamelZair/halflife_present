@@ -561,6 +561,12 @@
 .pd-targets li { font-size: var(--text-xs); line-height: 1.4; }
 
 .pd-src { margin: 0; color: var(--text-secondary); font-size: var(--text-xs); }
+
+/* Inside a target chip the source is a name and a name does not break in half. With one source
+   this never showed, because ChEMBL is one short word; the Guide to PHARMACOLOGY arrived and the
+   chip wrapped after "Guide to". The line may still break before it, which is a chip on two
+   lines rather than a name on two lines. */
+.pd-targets .pd-src { white-space: nowrap; }
 .pd-rests { margin-top: var(--space-md); }
 
 /* FDA's own sentence, never ours, so it looks quoted */

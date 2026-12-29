@@ -751,7 +751,24 @@ h2 {
 }
 
 .lookup-status[hidden],
+.lookup-filed[hidden],
 .lookup-back[hidden] { display: none; }
+
+/* PubChem's own filing name. It only appears for a drug we hold under no name at all, where the
+   line above has just said that one exists, and it is .disclose because that is the one control
+   in this app that opens: a lighter thing of its own here would be the fourth. */
+.lookup-filed { align-self: flex-start; max-width: 100%; }
+
+.lookup-filed > summary { font-size: var(--text-sm); color: var(--text-secondary); }
+
+/* a CAS style name is one token with no spaces to break at, so without this it sets the page's
+   own width and a phone scrolls sideways */
+.quoted {
+  margin: var(--space-sm) var(--space-md) 0;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
 
 .lookup-back { align-self: flex-start; }
 

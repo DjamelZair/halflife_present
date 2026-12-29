@@ -118,6 +118,12 @@
     </div>
     <datalist id="lookup-list"></datalist>
     <p class="lookup-status" id="lookup-status" role="status" hidden></p>
+    <!-- PubChem's own filing name, which can be a 53 character CAS string with a stray bracket in
+         it, so it is quoted in the fold and the line above says in one sentence that it exists -->
+    <details class="disclose lookup-filed" id="lookup-filed" hidden>
+      <summary><span>The name PubChem files it under</span></summary>
+      <p class="quoted" id="lookup-filed-name"></p>
+    </details>
     <button class="button-quiet lookup-back" id="lookup-back" type="button" hidden>Back to today's molecule</button>
   </form>
   <section class="stage" id="molecule-stage" aria-labelledby="molecule-title">
