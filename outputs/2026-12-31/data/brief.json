@@ -1,0 +1,173 @@
+{
+  "date": "2026-12-31",
+  "mode": "mistral",
+  "demo": false,
+  "status": {
+    "demo": false,
+    "counts": {
+      "clinic/PubMed": 47,
+      "clinic/bioRxiv": 8,
+      "clinic/medRxiv": 3,
+      "clinic/ClinicalTrials.gov": 20,
+      "clinic/Lareb": 4,
+      "discovery/EMA": 8,
+      "discovery/FDA": 4,
+      "discovery/PubMed": 8,
+      "discovery/ClinicalTrials.gov": 49
+    },
+    "errors": {},
+    "sources": {
+      "PubMed": 47,
+      "Preprints": 11,
+      "ClinicalTrials.gov": 20,
+      "Lareb": 4,
+      "EMA": 8,
+      "FDA": 4,
+      "PubMed discovery": 9,
+      "Phase 3 results": 49,
+      "EUDA": 0
+    },
+    "zero_streaks": {
+      "ClinicalTrials.gov": 0,
+      "EMA": 0,
+      "EUDA": 56,
+      "FDA": 0,
+      "Lareb": 0,
+      "Phase 3 results": 0,
+      "Preprints": 0,
+      "PubMed": 0,
+      "PubMed discovery": 0
+    }
+  },
+  "cards": [
+    {
+      "title": "Therapeutic Drug Monitoring in Adolescents and Children With Inflammatory Bowel Disease.",
+      "what": "Proactive longitudinal therapeutic drug monitoring (TDM) is the standard of care for pediatric patients with inflammatory bowel disease (IBD). This is important because children and adolescents have variable pharmacokinetics as they grow with more rapid drug clearance, most notably in younger and smaller patients.",
+      "why": "Children and adolescents with IBD have variable pharmacokinetics, aggressive disease, and higher tissue cytokine burden. Proactive TDM can mitigate these factors to maintain remission and optimize growth.",
+      "pkpd_hook": "Proactive TDM helps manage drug clearance variations in younger and smaller patients.",
+      "source": "PubMed, Gastroenterology & hepatology",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43245676/",
+      "peer_reviewed": true,
+      "original_title": "Therapeutic Drug Monitoring in Adolescents and Children With Inflammatory Bowel Disease.",
+      "drugs": [],
+      "lane": "clinic",
+      "topic": "TDM",
+      "headline": "Proactive therapeutic Drug Monitoring in Children and Adolescents with Inflammatory Bowel Disease"
+    },
+    {
+      "title": "Pretomanid therapeutic drug monitoring and treatment of a pediatric patient with multidrug-resistant tuberculosis.",
+      "what": "Access to bedaqualine, pretomanid, linezolid and moxifloxacin (BPaLM) for multidrug-resistant tuberculosis is limited in children <14 years old by insufficient pharmacokinetic/dosing data for pretomanid. Therapeutic drug monitoring of pretomanid at steady state in an 11-year-old, 39 kg child provides useful clinical data and exemplifies the potential for TDM to facilitate access to BPaLM for select younger children.",
+      "why": "Monitoring pretomanid levels in an 11-year-old child provides clinical data for potential use of BPaLM in select younger children.",
+      "pkpd_hook": "Steady state pretomanid levels measured in a pediatric patient.",
+      "source": "PubMed, Journal of clinical tuberculosis and other mycobacterial diseases",
+      "url": "https://doi.org/10.1016/j.jctube.2026.100641",
+      "peer_reviewed": true,
+      "original_title": "Pretomanid therapeutic drug monitoring and treatment of a pediatric patient with multidrug-resistant tuberculosis.",
+      "drugs": [],
+      "lane": "clinic",
+      "topic": "TDM",
+      "headline": "Pretomanid therapeutic drug monitoring and treatment of a pediatric patient"
+    },
+    {
+      "title": "INcreased Sun Exposure Without Pain In Research Participants With EPP or XLP",
+      "what": "To investigate the efficacy of MT-7117 on time to onset and severity of first prodromal symptoms (burning, tingling, itching, or stinging) associated with sunlight exposure in adults and adolescents with EPP or XLP.",
+      "why": "Study investigates MT-7117's impact on sun-related symptoms in EPP or XLP patients.",
+      "pkpd_hook": "Unknown (focuses on symptom onset and severity)",
+      "source": "ClinicalTrials.gov, Phase 3 results",
+      "url": "https://clinicaltrials.gov/study/NCT06144840?tab=results",
+      "peer_reviewed": true,
+      "original_title": "INcreased Sun Exposure Without Pain In Research Participants With EPP or XLP",
+      "drugs": [
+        "dersimelagon"
+      ],
+      "lane": "discovery",
+      "topic": "",
+      "headline": "Sun Exposure effectiveness for epp/xlp patients' first symptoms"
+    }
+  ],
+  "molecule": {
+    "name": "metoclopramide",
+    "smiles": "CCN(CC)CCNC(=O)C1=CC(=C(C=C1OC)N)Cl",
+    "source": "PubChem",
+    "url": "https://pubchem.ncbi.nlm.nih.gov/compound/4168",
+    "Formula": "C14H22ClN3O2",
+    "Molecular weight": 299.8,
+    "logP": 2.0,
+    "H bond donors": 2,
+    "H bond acceptors": 4,
+    "TPSA": 67.6,
+    "Rotatable bonds": 7,
+    "Rings": 1,
+    "Rule of five violations": 0,
+    "reason": {
+      "kind": "interaction",
+      "text": "In today's interaction: blonanserin and metoclopramide",
+      "url": "#lab?a=blonanserin&b=metoclopramide"
+    },
+    "atc": [
+      {
+        "code": "A03FA01",
+        "levels": [
+          {
+            "level": 1,
+            "code": "A",
+            "name": "Alimentary tract and metabolism"
+          },
+          {
+            "level": 2,
+            "code": "A03",
+            "name": "Drugs for functional gastrointestinal disorders"
+          },
+          {
+            "level": 3,
+            "code": "A03F",
+            "name": "Propulsives"
+          },
+          {
+            "level": 4,
+            "code": "A03FA",
+            "name": "Propulsives"
+          }
+        ],
+        "substance": "metoclopramide"
+      }
+    ],
+    "atc_status": "assigned",
+    "atc_source": "ChEMBL",
+    "used_for": {
+      "text": "Diabetic Gastroparesis (Diabetic Gastric Stasis) Metoclopramide is indicated for the relief of symptoms associated with acute and recurrent diabetic gastric stasis. The Prevention of Nausea and Vomiting Associated with Emetogenic Cancer Chemotherapy Metoclopramide Injection, USP is indicated for the prophylaxis of vomiting associated with emetogenic cancer chemotherapy. The Prevention of Postoperative Nausea and Vomiting Metoclopramide Injection, USP is indicated for the prophylaxis of postoperative nausea and vomiting in those circumstances where nasogastric suction is undesirable.",
+      "source": "FDA label",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=373ba08b-33ad-49fc-28a7-928e89a65314"
+    },
+    "mechanisms": [
+      {
+        "text": "Dopamine D2 receptor antagonist",
+        "source": "ChEMBL",
+        "url": "https://www.ebi.ac.uk/chembl/explore/compound/CHEMBL86"
+      },
+      {
+        "text": "Serotonin 3a (5-HT3a) receptor antagonist",
+        "source": "ChEMBL",
+        "url": "https://www.ebi.ac.uk/chembl/explore/compound/CHEMBL86"
+      },
+      {
+        "text": "Serotonin 4 (5-HT4) receptor agonist",
+        "source": "ChEMBL",
+        "url": "https://www.ebi.ac.uk/chembl/explore/compound/CHEMBL86"
+      }
+    ]
+  },
+  "pair": {
+    "a": "blonanserin",
+    "b": "metoclopramide",
+    "kind": "body",
+    "sentences": [
+      "Both block dopamine receptors on the receiving neuron."
+    ],
+    "fm": null,
+    "i_over_ki": null,
+    "induction_fold": null,
+    "illustrative_auc_ratio": null,
+    "category": null
+  }
+}
