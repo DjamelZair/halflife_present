@@ -1,0 +1,163 @@
+{
+  "date": "2027-01-01",
+  "mode": "mistral",
+  "demo": false,
+  "status": {
+    "demo": false,
+    "counts": {
+      "clinic/PubMed": 46,
+      "clinic/bioRxiv": 9,
+      "clinic/medRxiv": 3,
+      "clinic/ClinicalTrials.gov": 20,
+      "clinic/Lareb": 3,
+      "discovery/EMA": 8,
+      "discovery/FDA": 4,
+      "discovery/PubMed": 9,
+      "discovery/ClinicalTrials.gov": 49
+    },
+    "errors": {},
+    "sources": {
+      "PubMed": 46,
+      "Preprints": 12,
+      "ClinicalTrials.gov": 20,
+      "Lareb": 3,
+      "EMA": 8,
+      "FDA": 4,
+      "PubMed discovery": 12,
+      "Phase 3 results": 49,
+      "EUDA": 0
+    },
+    "zero_streaks": {
+      "ClinicalTrials.gov": 0,
+      "EMA": 0,
+      "EUDA": 57,
+      "FDA": 0,
+      "Lareb": 0,
+      "Phase 3 results": 0,
+      "Preprints": 0,
+      "PubMed": 0,
+      "PubMed discovery": 0
+    }
+  },
+  "cards": [
+    {
+      "title": "Individualized cefuroxime dosing using therapeutic drug monitoring in class 3 obesity and renal impairment: A case report.",
+      "what": "Obesity and renal impairment can complicate antibiotic dosing due to their potentially opposing effects on drug exposure. We report the case of a woman with class 3 obesity (BMI 87 kg/m2) and acute kidney injury who was treated with cefuroxime for recurrent erysipelas following an allergic reaction to initial therapy.",
+      "why": "Therapeutic drug monitoring (TDM) was used to adjust cefuroxime dose in a patient with class 3 obesity and acute kidney injury, despite impaired renal function.",
+      "pkpd_hook": "High-dose cefuroxime was administered to achieve adequate antimicrobial exposure, but the predefined pharmacokinetic/pharmacodynamic target was not achieved based on total plasma concentrations.",
+      "source": "PubMed, British journal of clinical pharmacology",
+      "url": "https://doi.org/10.1002/bcp.70994",
+      "peer_reviewed": true,
+      "original_title": "Individualized cefuroxime dosing using therapeutic drug monitoring in class 3 obesity and renal impairment: A case report.",
+      "drugs": [],
+      "lane": "clinic",
+      "topic": "TDM",
+      "headline": "Individualized cefuroxime dosing for obese patient with renal impairment"
+    },
+    {
+      "title": "Australian-New Zealand Guideline for Therapeutic Drug Monitoring during tuberculosis treatment, endorsed by Australasian Society for Infectious Diseases (ASID), Advanced Pharmacy Australia (AdPha), Australasian Clinical Tuberculosis Network (ACTnet) and Australian Society for Antimicrobials (ASA).",
+      "what": "Optimal exposure to anti-tuberculosis (TB) drugs is important to achieve clinical cure, prevent resistance and reduce the risk of relapse. However, multiple factors can affect the pharmacokinetics of anti-TB drugs, which can lead to suboptimal exposure and poorer outcomes.",
+      "why": "This guideline provides insights on when therapeutic drug monitoring may be needed, pharmacokinetic-pharmacodynamic considerations, expected drug exposure ranges, and sampling strategies.",
+      "pkpd_hook": "The guideline discusses important pharmacokinetic-pharmacodynamic considerations for drugs used in both drug-susceptible and resistant TB.",
+      "source": "PubMed, Internal medicine journal",
+      "url": "https://doi.org/10.1111/imj.70688",
+      "peer_reviewed": true,
+      "original_title": "Australian-New Zealand Guideline for Therapeutic Drug Monitoring during tuberculosis treatment, endorsed by Australasian Society for Infectious Diseases (ASID), Advanced Pharmacy Australia (AdPha), Australasian Clinical Tuberculosis Network (ACTnet) and Australian Society for Antimicrobials (ASA).",
+      "drugs": [],
+      "lane": "clinic",
+      "topic": "TDM",
+      "headline": "Guideline for Therapeutic Drug Monitoring during Tuberculosis treatment"
+    },
+    {
+      "title": "Efficacy and Safety of Seralutinib in Adult Subjects With PAH (PROSERA)",
+      "what": "The primary objective of the study is to determine the effect of seralutinib on improving exercise capacity in subjects with World Health Organization (WHO) Group 1 PAH who are functional class (FC) II or III. The secondary objective for this trial is to determine time to clinical worsening.",
+      "why": "Study aims to evaluate seralutininb's effect on exercise capacity in specified PAH patients",
+      "pkpd_hook": "No pharmacokinetic or pharmacodynamic points mentioned in the abstract",
+      "source": "ClinicalTrials.gov, Phase 3 results",
+      "url": "https://clinicaltrials.gov/study/NCT05934526?tab=results",
+      "peer_reviewed": true,
+      "original_title": "Efficacy and Safety of Seralutinib in Adult Subjects With PAH (PROSERA)",
+      "drugs": [
+        "seralutinib"
+      ],
+      "lane": "discovery",
+      "topic": "",
+      "headline": "Efficacy and Safety of Seralutinib in Adult Subjects With PAH"
+    }
+  ],
+  "molecule": {
+    "name": "enzalutamide",
+    "smiles": "CC1(C(=O)N(C(=S)N1C2=CC(=C(C=C2)C(=O)NC)F)C3=CC(=C(C=C3)C#N)C(F)(F)F)C",
+    "source": "PubChem",
+    "url": "https://pubchem.ncbi.nlm.nih.gov/compound/15951529",
+    "Formula": "C21H16F4N4O2S",
+    "Molecular weight": 464.4,
+    "logP": 3.99,
+    "H bond donors": 1,
+    "H bond acceptors": 4,
+    "TPSA": 76.4,
+    "Rotatable bonds": 3,
+    "Rings": 3,
+    "Rule of five violations": 0,
+    "reason": {
+      "kind": "interaction",
+      "text": "In today's interaction: indinavir and enzalutamide",
+      "url": "#lab?a=indinavir&b=enzalutamide"
+    },
+    "atc": [
+      {
+        "code": "L02BB04",
+        "levels": [
+          {
+            "level": 1,
+            "code": "L",
+            "name": "Antineoplastic and immunomodulating agents"
+          },
+          {
+            "level": 2,
+            "code": "L02",
+            "name": "Endocrine therapy"
+          },
+          {
+            "level": 3,
+            "code": "L02B",
+            "name": "Hormone antagonists and related agents"
+          },
+          {
+            "level": 4,
+            "code": "L02BB",
+            "name": "Anti-androgens"
+          }
+        ],
+        "substance": "enzalutamide"
+      }
+    ],
+    "atc_status": "assigned",
+    "atc_source": "ChEMBL",
+    "used_for": {
+      "text": "Enzalutamide is a cancer medicine used to treat men with prostate cancer. It can be used: together with hormone therapy (treatment to lower production of testosterone) when the cancer is metastatic (has spread to other parts of the body) and is hormone-sensitive (a cancer that depends on a hormone, such as testosterone, to grow); for metastatic cancer that is castration-resistant (worsens despite treatment to lower production of testosterone or after surgical removal of the testes) and when either: treatment with docetaxel (a cancer medicine) has not worked or no longer works, or; hormone therapy has not worked, and the patient has either no symptoms or mild symptoms and does not yet require chemotherapy (another type of cancer treatment).",
+      "source": "EMA summary of one medicine with this substance",
+      "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/xtandi"
+    },
+    "mechanisms": [
+      {
+        "text": "Androgen Receptor antagonist",
+        "source": "ChEMBL",
+        "url": "https://www.ebi.ac.uk/chembl/explore/compound/CHEMBL1082407"
+      }
+    ]
+  },
+  "pair": {
+    "a": "indinavir",
+    "b": "enzalutamide",
+    "kind": "clearance",
+    "sentences": [
+      "enzalutamide is a strong inducer of CYP3A and indinavir is a sensitive substrate of CYP3A, so indinavir exposure can be lower."
+    ],
+    "fm": 0.9,
+    "i_over_ki": 0.0,
+    "induction_fold": 10.0,
+    "illustrative_auc_ratio": 0.11,
+    "category": "strong decrease"
+  }
+}

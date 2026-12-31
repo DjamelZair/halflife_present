@@ -503,3 +503,12 @@ date,source,items,failed
 2026-12-31,Preprints,11,False
 2026-12-31,PubMed,47,False
 2026-12-31,PubMed discovery,9,False
+2027-01-01,ClinicalTrials.gov,20,False
+2027-01-01,EMA,8,False
+2027-01-01,EUDA,0,False
+2027-01-01,FDA,4,False
+2027-01-01,Lareb,3,False
+2027-01-01,Phase 3 results,49,False
+2027-01-01,Preprints,12,False
+2027-01-01,PubMed,46,False
+2027-01-01,PubMed discovery,12,False
