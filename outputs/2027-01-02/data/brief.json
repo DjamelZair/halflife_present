@@ -1,0 +1,161 @@
+{
+  "date": "2027-01-02",
+  "mode": "mistral",
+  "demo": false,
+  "status": {
+    "demo": false,
+    "counts": {
+      "clinic/PubMed": 41,
+      "clinic/bioRxiv": 8,
+      "clinic/Lareb": 3,
+      "discovery/EMA": 8,
+      "discovery/FDA": 1,
+      "discovery/PubMed": 5,
+      "discovery/ClinicalTrials.gov": 46
+    },
+    "errors": {},
+    "sources": {
+      "PubMed": 41,
+      "Preprints": 8,
+      "ClinicalTrials.gov": 0,
+      "Lareb": 3,
+      "EMA": 8,
+      "FDA": 1,
+      "PubMed discovery": 8,
+      "Phase 3 results": 46,
+      "EUDA": 0
+    },
+    "zero_streaks": {
+      "ClinicalTrials.gov": 1,
+      "EMA": 0,
+      "EUDA": 58,
+      "FDA": 0,
+      "Lareb": 0,
+      "Phase 3 results": 0,
+      "Preprints": 0,
+      "PubMed": 0,
+      "PubMed discovery": 0
+    }
+  },
+  "cards": [
+    {
+      "title": "A phase I, randomized, three-period crossover study to evaluate the effect of food on the pharmacokinetics, pharmacodynamics, and safety of DT-678 in healthy Chinese volunteers.",
+      "what": "DT-678 is a novel antiplatelet prodrug that releases the active metabolite of clopidogrel upon exposure to glutathione, independent of hepatic CYP2C19 enzymes, offering a potential strategy to overcome clopidogrel resistance. This Phase I, single-center, randomized, open-label, three-period, three-sequence crossover study evaluated the effect of food on the pharmacokinetics (PK), exploratory endpoint analyses (platelet aggregation [PA] and inhibition of platelet aggregation [IPA]), and safety of DT-678 in healthy Chinese volunteers.",
+      "why": "Food significantly delays absorption rate (reduced Cmax and delayed Tmax) for DT-678, a novel antiplatelet prodrug.",
+      "pkpd_hook": "Fasting administration might be associated with an exploratory pharmacodynamic response.",
+      "source": "PubMed, Frontiers in pharmacology",
+      "url": "https://doi.org/10.3389/fphar.2026.2036450",
+      "peer_reviewed": true,
+      "original_title": "A phase I, randomized, three-period crossover study to evaluate the effect of food on the pharmacokinetics, pharmacodynamics, and safety of DT-678 in healthy Chinese volunteers.",
+      "drugs": [
+        "clopidogrel"
+      ],
+      "lane": "clinic",
+      "topic": "PK",
+      "headline": "Evaluating food effects on DT-678 pharmacokinetics and safety"
+    },
+    {
+      "title": "Tacrolimus intra-patient variability in solid organ transplantation: metrics, determinants, clinical outcomes, and management strategies.",
+      "what": "Tacrolimus intra-patient variability (IPV) has emerged as an important prognostic marker in solid organ transplantation. Although multiple metrics have been used to quantify IPV, the coefficient of variation remains the most widely applied index.",
+      "why": "High tacrolimus intra-patient variability is linked to adverse post-transplant outcomes.",
+      "pkpd_hook": "Coefficient of variation remains the most widely applied index for measuring variability.",
+      "source": "PubMed, Frontiers in pharmacology",
+      "url": "https://doi.org/10.3389/fphar.2026.2036486",
+      "peer_reviewed": true,
+      "original_title": "Tacrolimus intra-patient variability in solid organ transplantation: metrics, determinants, clinical outcomes, and management strategies.",
+      "drugs": [
+        "tacrolimus"
+      ],
+      "lane": "clinic",
+      "topic": "Clinic",
+      "headline": "Tacrolimus intra-patient variability in solid organ transplantation"
+    },
+    {
+      "title": "Semaglutide, cagrilintide approved by the FDA",
+      "what": "",
+      "why": "",
+      "pkpd_hook": "",
+      "source": "FDA, Novel drug approval",
+      "url": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=220573",
+      "peer_reviewed": true,
+      "original_title": "Semaglutide, cagrilintide approved by the FDA",
+      "drugs": [
+        "semaglutide, cagrilintide"
+      ],
+      "lane": "discovery",
+      "topic": "",
+      "headline": "Semaglutide, cagrilintide approved by the FDA"
+    }
+  ],
+  "molecule": {
+    "name": "digitoxin",
+    "smiles": "C[C@@H]1[C@H]([C@H](C[C@@H](O1)O[C@@H]2[C@H](O[C@H](C[C@@H]2O)O[C@@H]3[C@H](O[C@H](C[C@@H]3O)O[C@H]4CC[C@]5([C@@H](C4)CC[C@@H]6[C@@H]5CC[C@]7([C@@]6(CC[C@@H]7C8=CC(=O)OC8)O)C)C)C)C)O)O",
+    "source": "PubChem",
+    "url": "https://pubchem.ncbi.nlm.nih.gov/compound/441207",
+    "Formula": "C41H64O13",
+    "Molecular weight": 765.0,
+    "logP": 3.25,
+    "H bond donors": 5,
+    "H bond acceptors": 13,
+    "TPSA": 182.8,
+    "Rotatable bonds": 7,
+    "Rings": 8,
+    "Rule of five violations": 2,
+    "reason": {
+      "kind": "interaction",
+      "text": "In today's interaction: bunolol and digitoxin",
+      "url": "#lab?a=bunolol&b=digitoxin"
+    },
+    "atc": [
+      {
+        "code": "C01AA04",
+        "levels": [
+          {
+            "level": 1,
+            "code": "C",
+            "name": "Cardiovascular system"
+          },
+          {
+            "level": 2,
+            "code": "C01",
+            "name": "Cardiac therapy"
+          },
+          {
+            "level": 3,
+            "code": "C01A",
+            "name": "Cardiac glycosides"
+          },
+          {
+            "level": 4,
+            "code": "C01AA",
+            "name": "Digitalis glycosides"
+          }
+        ],
+        "substance": "digitoxin"
+      }
+    ],
+    "atc_status": "assigned",
+    "atc_source": "ChEMBL",
+    "used_for": null,
+    "mechanisms": [
+      {
+        "text": "Sodium/potassium-transporting ATPase inhibitor",
+        "source": "ChEMBL",
+        "url": "https://www.ebi.ac.uk/chembl/explore/compound/CHEMBL254219"
+      }
+    ]
+  },
+  "pair": {
+    "a": "bunolol",
+    "b": "digitoxin",
+    "kind": "body",
+    "sentences": [
+      "Both slow the heart's electrical conduction in the sinus and AV node."
+    ],
+    "fm": null,
+    "i_over_ki": null,
+    "induction_fold": null,
+    "illustrative_auc_ratio": null,
+    "category": null
+  }
+}

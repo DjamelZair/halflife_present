@@ -1,5 +1,5 @@
 {
-  "last_search": "2026-12-26",
+  "last_search": "2027-01-01",
   "drugs": {
     "carbetocin": {
       "searched": "2026-11-12",
@@ -40,6 +40,11 @@
         "source": "MedlinePlus, web search snippet",
         "url": "https://medlineplus.gov/druginfo/meds/a682238.html"
       },
+      "mechanism": null
+    },
+    "digitoxin": {
+      "searched": "2027-01-01",
+      "used_for": null,
       "mechanism": null
     }
   }
